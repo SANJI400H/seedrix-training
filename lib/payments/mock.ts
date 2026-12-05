@@ -10,11 +10,13 @@ export class MockGateway implements PaymentGateway {
     const origin = new URL(input.successUrl).origin;
     const url = new URL("/api/payments/webhook", origin);
     url.searchParams.set("invoice", input.invoiceId);
-    url.searchParams.set("ref", `mock_${input.invoiceNumber}`);
+    // unique per checkout, like a real provider order reference
+    const ref = `mock_${input.invoiceNumber}_${Date.now().toString(36)}`;
+    url.searchParams.set("ref", ref);
     url.searchParams.set("method", input.method);
     return {
       redirectUrl: url.toString(),
-      providerRef: `mock_${input.invoiceNumber}`,
+      providerRef: ref,
     };
   }
 
@@ -24,6 +26,7 @@ export class MockGateway implements PaymentGateway {
       invoiceId: "",
       status: "ignored" as const,
       method: "unknown" as const,
+      amountAed: null,
     };
   }
 }

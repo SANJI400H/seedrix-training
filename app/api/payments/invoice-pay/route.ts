@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getPaymentGateway } from "@/lib/payments/provider";
+import { getPaymentGateway, paymentProvider, PaymentsUnavailableError } from "@/lib/payments/provider";
+import { amountDue } from "@/lib/payments/settle-plan";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
 const schema = z.object({
@@ -29,15 +30,29 @@ export async function POST(request: Request) {
   if (error || !invoice) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
-  if (invoice.status === "paid") {
+  if (invoice.status === "cancelled" || invoice.status === "draft") {
+    return NextResponse.json({ error: "not_payable" }, { status: 409 });
+  }
+  // charge what is still owed, not the original total (bills can be part-paid)
+  const due = amountDue(invoice);
+  if (due <= 0) {
     return NextResponse.json({ error: "already_paid" }, { status: 409 });
+  }
+
+  let gateway;
+  try {
+    gateway = getPaymentGateway();
+  } catch (err) {
+    if (err instanceof PaymentsUnavailableError) {
+      return NextResponse.json({ error: "payments_unavailable" }, { status: 503 });
+    }
+    throw err;
   }
 
   const origin = new URL(request.url).origin;
   const successUrl = `${origin}/${parsed.data.locale}/payment?paid=1&invoice=${invoice.id}`;
-  const gateway = getPaymentGateway();
   const session = await gateway.createCheckout({
-    amountAed: Number(invoice.total_aed),
+    amountAed: due,
     invoiceNumber: invoice.invoice_number,
     invoiceId: invoice.id,
     method: parsed.data.method,
@@ -49,10 +64,10 @@ export async function POST(request: Request) {
 
   await supabase.from("payments").insert({
     invoice_id: invoice.id,
-    provider: process.env.PAYMENT_PROVIDER ?? "mock",
+    provider: paymentProvider(),
     provider_ref: session.providerRef,
     method: parsed.data.method,
-    amount_aed: invoice.total_aed,
+    amount_aed: due,
     status: "pending",
   });
 

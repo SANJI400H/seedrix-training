@@ -50,6 +50,7 @@ export async function POST(request: Request) {
   const input = parsed.data;
   const mobile = composeMobile(input.countryCode, input.nationalNumber);
   const supabase = getSupabaseAdmin();
+  let stored = false;
 
   if (supabase) {
     const base = {
@@ -69,17 +70,23 @@ export async function POST(request: Request) {
       console.error("inquiry insert", error);
       return NextResponse.json({ error: "store_failed" }, { status: 500 });
     }
+    stored = true;
   } else {
-    console.warn("Supabase not configured — inquiry accepted without persist", {
-      email: input.email,
-      mobile,
-    });
+    console.warn("Supabase not configured — inquiry not stored", { mobile });
   }
 
+  let emailed = false;
   try {
-    await notifyInquiry(input);
+    emailed = await notifyInquiry(input);
   } catch (err) {
     console.error("inquiry email", err);
+  }
+
+  // Never tell a family "we have your request" when it reached no one: the form then
+  // shows its error message with the WhatsApp button instead.
+  if (!stored && !emailed && process.env.NODE_ENV === "production") {
+    console.error("inquiry LOST: not stored and team email not sent", { mobile });
+    return NextResponse.json({ error: "not_delivered" }, { status: 503 });
   }
 
   return NextResponse.json({ ok: true });

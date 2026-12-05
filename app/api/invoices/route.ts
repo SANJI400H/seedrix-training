@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase";
@@ -18,7 +19,9 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   const secret = process.env.INVOICE_ADMIN_SECRET;
-  if (!secret || request.headers.get("x-admin-secret") !== secret) {
+  const given = Buffer.from(request.headers.get("x-admin-secret") ?? "");
+  const expected = Buffer.from(secret ?? "");
+  if (!secret || given.length !== expected.length || !timingSafeEqual(given, expected)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { checkoutSchema } from "@/lib/validation";
 import { PACKAGES, packagePriceAed, splitVat } from "@/lib/packages";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { getPaymentGateway } from "@/lib/payments/provider";
+import { getPaymentGateway, paymentProvider, PaymentsUnavailableError } from "@/lib/payments/provider";
 
 export async function POST(request: Request) {
   const json = await request.json().catch(() => null);
@@ -22,6 +22,17 @@ export async function POST(request: Request) {
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     return NextResponse.json({ error: "not_configured" }, { status: 503 });
+  }
+
+  // check payments are configured before an invoice number is used up
+  let gateway;
+  try {
+    gateway = getPaymentGateway();
+  } catch (err) {
+    if (err instanceof PaymentsUnavailableError) {
+      return NextResponse.json({ error: "payments_unavailable" }, { status: 503 });
+    }
+    throw err;
   }
 
   const pkg = PACKAGES[parsed.data.packageCode];
@@ -67,7 +78,6 @@ export async function POST(request: Request) {
   const successUrl = `${origin}/${parsed.data.locale}/payment?paid=1&invoice=${invoice.id}`;
   const cancelUrl = `${origin}/${parsed.data.locale}/payment`;
 
-  const gateway = getPaymentGateway();
   const session = await gateway.createCheckout({
     amountAed: money.totalAed,
     invoiceNumber: invoice.invoice_number,
@@ -81,7 +91,7 @@ export async function POST(request: Request) {
 
   await supabase.from("payments").insert({
     invoice_id: invoice.id,
-    provider: process.env.PAYMENT_PROVIDER ?? "mock",
+    provider: paymentProvider(),
     provider_ref: session.providerRef,
     method: parsed.data.method,
     amount_aed: money.totalAed,

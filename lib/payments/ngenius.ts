@@ -1,4 +1,5 @@
-import type { PaymentGateway, PaymentMethod } from "./provider";
+import { timingSafeEqual } from "node:crypto";
+import type { PaymentGateway, PaymentMethod, WebhookEvent } from "./provider";
 
 /**
  * Network International N-Genius Online.
@@ -92,39 +93,105 @@ export class NGeniusGateway implements PaymentGateway {
     return { redirectUrl, providerRef: json.reference };
   }
 
-  async parseWebhook(rawBody: string, headers: Headers) {
-    const secret = process.env.NGENIUS_WEBHOOK_SECRET;
-    if (secret) {
-      const header = headers.get("x-ngenius-webhook-secret");
-      if (header !== secret) {
-        throw new Error("Invalid N-Genius webhook secret");
-      }
-    }
-    const json = JSON.parse(rawBody) as {
-      eventName?: string;
-      order?: {
-        reference?: string;
-        merchantDefinedData?: { invoiceId?: string };
-        _embedded?: { payment?: Array<{ paymentMethod?: { name?: string } }> };
-      };
-    };
-    const paid = (json.eventName ?? "").toUpperCase().includes("CAPTURED");
-    const methodName =
-      json.order?._embedded?.payment?.[0]?.paymentMethod?.name?.toLowerCase() ??
-      "";
-    const method: PaymentMethod | "unknown" = methodName.includes("tabby")
-      ? "tabby"
-      : methodName.includes("tamara")
-        ? "tamara"
-        : methodName
-          ? "card"
-          : "unknown";
-
-    return {
-      providerRef: json.order?.reference ?? "",
-      invoiceId: json.order?.merchantDefinedData?.invoiceId ?? "",
-      status: paid ? ("paid" as const) : ("ignored" as const),
-      method,
-    };
+  /** Reads the order straight from N-Genius, so nothing in a webhook body is trusted. */
+  private async fetchOrder(reference: string): Promise<NGeniusOrder> {
+    const token = await this.accessToken();
+    const outlet = process.env.NGENIUS_OUTLET_ID;
+    if (!outlet) throw new Error("NGENIUS_OUTLET_ID missing");
+    const res = await fetch(
+      `${this.base()}/transactions/outlets/${outlet}/orders/${encodeURIComponent(reference)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.ni-payment.v2+json",
+        },
+        cache: "no-store",
+      },
+    );
+    if (!res.ok) throw new Error(`N-Genius order lookup failed (${res.status})`);
+    return (await res.json()) as NGeniusOrder;
   }
+
+  async parseWebhook(rawBody: string, headers: Headers): Promise<WebhookEvent> {
+    const secret = process.env.NGENIUS_WEBHOOK_SECRET;
+    if (!secret) {
+      throw new WebhookRejectedError("NGENIUS_WEBHOOK_SECRET is not set", 503);
+    }
+    if (!safeEqual(headers.get("x-ngenius-webhook-secret") ?? "", secret)) {
+      throw new WebhookRejectedError("Invalid N-Genius webhook secret", 401);
+    }
+
+    let body: { order?: { reference?: string } };
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      throw new WebhookRejectedError("Webhook body is not JSON", 400);
+    }
+    const reference = body.order?.reference;
+    if (!reference || !/^[A-Za-z0-9-]{1,80}$/.test(reference)) {
+      return { providerRef: "", invoiceId: "", status: "ignored", method: "unknown", amountAed: null };
+    }
+
+    return readOrder(await this.fetchOrder(reference));
+  }
+}
+
+export class WebhookRejectedError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+function safeEqual(a: string, b: string) {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ab.length === bb.length && timingSafeEqual(ab, bb);
+}
+
+export type NGeniusOrder = {
+  reference?: string;
+  merchantDefinedData?: { invoiceId?: string };
+  amount?: { currencyCode?: string; value?: number };
+  _embedded?: {
+    payment?: Array<{
+      state?: string;
+      paymentMethod?: { name?: string };
+      amount?: { currencyCode?: string; value?: number };
+    }>;
+  };
+};
+
+/** Paid states for SALE (CAPTURED) and PURCHASE (PURCHASED) orders. */
+const PAID_STATES = new Set(["CAPTURED", "PURCHASED"]);
+
+/** Turns an order fetched from N-Genius into a webhook event. Pure, so it is unit-tested. */
+export function readOrder(order: NGeniusOrder): WebhookEvent {
+  const payment = order._embedded?.payment?.find((p) =>
+    PAID_STATES.has((p.state ?? "").toUpperCase()),
+  );
+  const methodName = (
+    payment?.paymentMethod?.name ??
+    order._embedded?.payment?.[0]?.paymentMethod?.name ??
+    ""
+  ).toLowerCase();
+  const method: PaymentMethod | "unknown" = methodName.includes("tabby")
+    ? "tabby"
+    : methodName.includes("tamara")
+      ? "tamara"
+      : methodName
+        ? "card"
+        : "unknown";
+  const money = payment?.amount ?? order.amount;
+  const amountAed =
+    money && (money.currencyCode ?? "AED").toUpperCase() === "AED" && typeof money.value === "number"
+      ? Math.round(money.value) / 100
+      : null;
+
+  return {
+    providerRef: order.reference ?? "",
+    invoiceId: order.merchantDefinedData?.invoiceId ?? "",
+    status: payment && amountAed != null ? "paid" : "ignored",
+    method,
+    amountAed,
+  };
 }

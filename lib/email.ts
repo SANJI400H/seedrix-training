@@ -13,7 +13,8 @@ function fromAddress() {
   return process.env.RESEND_FROM ?? `Seedrix Training <${site.email}>`;
 }
 
-export async function notifyInquiry(input: InquiryInput) {
+/** Emails the team and the family. Returns true when the team email was accepted by Resend. */
+export async function notifyInquiry(input: InquiryInput): Promise<boolean> {
   const resend = getResend();
   const mobile = composeMobile(input.countryCode, input.nationalNumber);
   const team = process.env.SEEDRIX_TEAM_EMAIL ?? site.email;
@@ -46,10 +47,10 @@ export async function notifyInquiry(input: InquiryInput) {
 
   if (!resend) {
     console.info("[email:dev] inquiry", { mobile, email: input.email, locale: input.locale });
-    return;
+    return false;
   }
 
-  await Promise.all([
+  const [teamResult] = await Promise.all([
     resend.emails.send({
       from: fromAddress(),
       to: team,
@@ -63,6 +64,8 @@ export async function notifyInquiry(input: InquiryInput) {
       html: wrapEmail(clientBody, isAr),
     }),
   ]);
+  if (teamResult.error) console.error("inquiry team email", teamResult.error);
+  return !teamResult.error;
 }
 
 export async function sendPaymentConfirmation(opts: {

@@ -177,6 +177,7 @@ function LookupForm() {
     invoiceNumber: string;
     service: string;
     totalAed: number;
+    amountDueAed: number;
     status: string;
     recruitName: string | null;
   } | null>(null);
@@ -227,12 +228,19 @@ function LookupForm() {
           <p className="text-sm">
             {t("invoiceAmount")}: AED {invoice.totalAed}
           </p>
+          {invoice.amountDueAed > 0 && invoice.amountDueAed !== Number(invoice.totalAed) ? (
+            <p className="text-sm font-bold">
+              {t("amountDue")}: AED {invoice.amountDueAed}
+            </p>
+          ) : null}
           {invoice.recruitName ? (
             <p className="text-sm">
               {t("invoiceRecruit")}: {invoice.recruitName}
             </p>
           ) : null}
-          {invoice.status === "paid" ? (
+          {invoice.status === "cancelled" ? (
+            <p className="mt-3 font-bold">{t("statusCancelled")}</p>
+          ) : invoice.amountDueAed <= 0 ? (
             <p className="mt-3 font-bold text-seedrix-green">{t("alreadyPaid")}</p>
           ) : (
             <Button asChild className="mt-4 w-full">
