@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Analytics } from "@vercel/analytics/react";
 import { routing } from "@/i18n/routing";
 import { notoSansArabic, sansation } from "@/lib/fonts";
 import { Header } from "@/components/marketing/header";
@@ -57,6 +56,14 @@ export default async function LocaleLayout({ children, params }: Props) {
       className={`${sansation.variable} ${notoSansArabic.variable}`}
     >
       <body className="min-h-screen bg-seedrix-white text-seedrix-black antialiased">
+        {/* Supabase's default invite / reset emails land on the site root with the
+            session in the #hash; hand those over to the staff portal. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'if(/(^|[#&])(access_token|error_description)=/.test(location.hash)){location.replace("/admin/auth/callback"+location.hash)}',
+          }}
+        />
         <NextIntlClientProvider messages={messages}>
           <Header />
           <main id="content">{children}</main>
@@ -64,7 +71,6 @@ export default async function LocaleLayout({ children, params }: Props) {
           <WhatsAppFloat />
           <AttributionCapture />
         </NextIntlClientProvider>
-        <Analytics />
       </body>
     </html>
   );
