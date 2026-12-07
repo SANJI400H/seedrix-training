@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { getTranslations } from "next-intl/server";
 import { checkoutSchema } from "@/lib/validation";
-import { PACKAGES, packagePriceAed, splitVat } from "@/lib/packages";
+import { PACKAGES, publishedPriceToInvoice } from "@/lib/packages";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { loadSettings } from "@/lib/portal/data";
 import { getPaymentGateway, paymentProvider, PaymentsUnavailableError } from "@/lib/payments/provider";
 
 export async function POST(request: Request) {
@@ -9,14 +11,6 @@ export async function POST(request: Request) {
   const parsed = checkoutSchema.safeParse(json);
   if (!parsed.success) {
     return NextResponse.json({ error: "invalid" }, { status: 400 });
-  }
-
-  const price = packagePriceAed(parsed.data.packageCode);
-  if (price == null) {
-    return NextResponse.json(
-      { error: "rates_pending" },
-      { status: 409 },
-    );
   }
 
   const supabase = getSupabaseAdmin();
@@ -36,9 +30,11 @@ export async function POST(request: Request) {
   }
 
   const pkg = PACKAGES[parsed.data.packageCode];
-  const money = splitVat(price, false);
-  const description =
-    parsed.data.locale === "ar" ? pkg.descriptionAr : pkg.descriptionEn;
+  const settings = await loadSettings(supabase);
+  const vatOn = settings.vat_enabled && !!settings.trn;
+  const money = publishedPriceToInvoice(pkg.priceAed, vatOn ? settings.vat_rate : null);
+  const tc = await getTranslations({ locale: parsed.data.locale, namespace: "catalog" });
+  const description = `${tc(`${pkg.code}.name`)} — ${tc(`${pkg.code}.details`)}`;
 
   const { data: numberRow, error: numErr } = await supabase.rpc(
     "next_invoice_number",
@@ -64,7 +60,7 @@ export async function POST(request: Request) {
       client_mobile: parsed.data.mobile,
       client_email: parsed.data.email,
       package_code: parsed.data.packageCode,
-      hours: pkg.hours,
+      hours: pkg.classes,
     })
     .select("*")
     .single();

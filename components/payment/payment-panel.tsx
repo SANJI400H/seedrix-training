@@ -7,19 +7,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 
+export type CheckoutOption = { code: string; label: string; priceAed: number };
+
 export function PaymentPanel({
   locale,
-  price10,
-  price20,
+  options,
+  selected,
   paidInvoiceId,
 }: {
   locale: string;
-  price10: number | null;
-  price20: number | null;
+  options: CheckoutOption[];
+  selected?: string;
   paidInvoiceId?: string;
 }) {
   const t = useTranslations("paymentPage");
-  const ratesReady = price10 != null && price20 != null;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
@@ -51,11 +52,7 @@ export function PaymentPanel({
             {t("pathATitle")}
           </h2>
           <p className="mt-2 text-sm leading-relaxed">{t("pathABody")}</p>
-          {ratesReady ? (
-            <CheckoutForm locale={locale} price10={price10!} price20={price20!} />
-          ) : (
-            <p className="mt-6 text-sm leading-relaxed">{t("ratesPending")}</p>
-          )}
+          <CheckoutForm locale={locale} options={options} selected={selected} />
         </section>
         <section className="rounded-[12px] border border-seedrix-darkest/10 p-6">
           <h2 className="text-xl font-bold text-seedrix-dark-green">
@@ -71,12 +68,12 @@ export function PaymentPanel({
 
 function CheckoutForm({
   locale,
-  price10,
-  price20,
+  options,
+  selected,
 }: {
   locale: string;
-  price10: number;
-  price20: number;
+  options: CheckoutOption[];
+  selected?: string;
 }) {
   const t = useTranslations("paymentPage");
   const tf = useTranslations("form");
@@ -116,14 +113,14 @@ function CheckoutForm({
         <select
           name="packageCode"
           required
+          defaultValue={options.some((o) => o.code === selected) ? selected : options[0]?.code}
           className="mt-2 flex h-11 w-full rounded-[8px] border border-seedrix-darkest/15 px-3"
         >
-          <option value="online-10">
-            {t("hours10")} — AED {price10}
-          </option>
-          <option value="online-20">
-            {t("hours20")} — AED {price20}
-          </option>
+          {options.map((o) => (
+            <option key={o.code} value={o.code}>
+              {o.label} — AED {o.priceAed.toLocaleString("en-US")}
+            </option>
+          ))}
         </select>
       </div>
       <div>

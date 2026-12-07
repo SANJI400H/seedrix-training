@@ -1,4 +1,4 @@
--- Seedrix Training — inquiries, invoices, payments
+-- Seedrix Learning — inquiries, invoices, payments
 -- Apply in the Supabase SQL editor (service role used by Next.js API routes).
 -- RLS is on; anon/authenticated have no policies. All access is via service_role.
 

@@ -1,4 +1,4 @@
--- Seedrix Training — staff portal (CRM + finance ledger)
+-- Seedrix Learning — staff portal (CRM + finance ledger)
 -- Apply AFTER 001_init.sql, in the Supabase SQL editor. Safe to re-run.
 --
 -- Security model

@@ -1,27 +1,27 @@
 {
   "meta": {
-    "homeTitle": "Seedrix Training — vetted tutors across the UAE",
-    "homeDescription": "UAE tutoring: languages, school support, test prep, and special educational support. A consultant contacts you within 10 minutes.",
-    "servicesTitle": "Services — Seedrix Training",
-    "servicesDescription": "Languages, school academic support, special educational support, shadow teaching, test preparation, and online or home tutoring across all seven Emirates.",
-    "pricingTitle": "Pricing — Seedrix Training",
-    "pricingDescription": "Transparent tutoring rates for VIP home, online, and school academic follow-up. Custom quotes for special needs, shadow teaching, and test prep.",
-    "aboutTitle": "About us — Seedrix Training",
+    "homeTitle": "Home & Online Tutors in Dubai, Abu Dhabi & across the UAE | Seedrix Learning",
+    "homeDescription": "Vetted private tutors across all seven emirates: languages, school support, IELTS and SAT, and special educational support. At home or online — a consultant calls you within 10 minutes.",
+    "servicesTitle": "Services — Seedrix Learning",
+    "servicesDescription": "Tutoring for families across the UAE — languages, school support, IELTS and SAT, special educational support and shadow teaching — plus qualified trainers for companies and professionals.",
+    "pricingTitle": "Pricing — Seedrix Learning",
+    "pricingDescription": "Published prices: online private classes from AED 1,200 a month, home tutoring from AED 1,800 a month in any emirate, IELTS and TOEFL online AED 1,500. Pay by card, Tabby or Tamara.",
+    "aboutTitle": "About us — Seedrix Learning",
     "aboutDescription": "Seedrix LLC connects families with vetted independent tutors across the UAE.",
-    "registerTitle": "Register now — Seedrix Training",
+    "registerTitle": "Register now — Seedrix Learning",
     "registerDescription": "Tell us what you need. A Seedrix consultant will contact you within 10 minutes.",
-    "paymentTitle": "Pay securely — Seedrix Training",
+    "paymentTitle": "Pay securely — Seedrix Learning",
     "paymentDescription": "Pay by card, Tabby, or Tamara. Every payment is matched to an official Seedrix invoice. We do not accept cash.",
-    "contactTitle": "Contact — Seedrix Training",
+    "contactTitle": "Contact — Seedrix Learning",
     "contactDescription": "Call, WhatsApp, or send an inquiry. A Seedrix consultant will contact you within 10 minutes.",
-    "termsTitle": "Terms & Conditions — Seedrix Training",
-    "termsDescription": "Enrollment, payment, deferral, attendance, and refund terms for Seedrix Training.",
-    "privacyTitle": "Privacy policy — Seedrix Training",
-    "privacyDescription": "How Seedrix Training collects, uses, and retains personal data under UAE PDPL.",
-    "thankYouTitle": "We have your request — Seedrix Training",
+    "termsTitle": "Terms & Conditions — Seedrix Learning",
+    "termsDescription": "Enrollment, payment, deferral, attendance, and refund terms for Seedrix Learning.",
+    "privacyTitle": "Privacy policy — Seedrix Learning",
+    "privacyDescription": "How Seedrix Learning collects, uses, and retains personal data under UAE PDPL.",
+    "thankYouTitle": "We have your request — Seedrix Learning",
     "thankYouDescription": "A Seedrix consultant will contact you within 10 minutes.",
-    "invoiceTitle": "Pay invoice — Seedrix Training",
-    "ogAlt": "Seedrix Training — qualified tutors, matched to your child, across every Emirate."
+    "invoiceTitle": "Pay invoice — Seedrix Learning",
+    "ogAlt": "Seedrix Learning — qualified tutors, matched to your child, across every Emirate."
   },
   "nav": {
     "services": "Services",
@@ -32,14 +32,15 @@
     "payment": "Payment",
     "switchTo": "عربي",
     "switchLabel": "Switch language",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "business": "For business"
   },
   "common": {
     "whatsappFloat": "WhatsApp"
   },
   "hero": {
     "headline": "Qualified tutors, matched to your child, across every Emirate.",
-    "subheadline": "Languages, school support, test preparation, and special educational support — delivered at home or online, with a trainer we've personally vetted.",
+    "subheadline": "Languages, school support, test preparation, and special educational support — at home or online, with an independent tutor we've personally vetted.",
     "cta": "Register now — get matched in minutes",
     "whatsappCta": "Message us on WhatsApp",
     "trust": "A Seedrix consultant will contact you within 10 minutes of submitting your details.",
@@ -47,7 +48,7 @@
   },
   "who": {
     "title": "Who we are",
-    "body": "Seedrix Training is a UAE education provider connecting families with vetted, independent tutors across languages, academic support, and test preparation — delivered how and where it works for you.",
+    "body": "Seedrix Learning is a learning platform run by Seedrix LLC. We connect families with vetted, independent tutors — each holding their own UAE private teacher work permit — across languages, academic support, and test preparation, at home or online.",
     "badgeLicense": "Sharjah Media City licensed",
     "badgeEmirates": "All 7 Emirates",
     "badgeDelivery": "Home & online delivery",
@@ -67,7 +68,11 @@
     "testPrepBody": "IELTS, TOEFL, SAT, MSAT, CAT4, university admission and immigration tests",
     "onlineHome": "Online & home tutoring",
     "onlineHomeBody": "Delivered wherever works, across all seven Emirates",
-    "learnMore": "Learn more"
+    "learnMore": "Learn more",
+    "corporate": "Corporate training",
+    "corporateBody": "Qualified trainers for your team: business English and Arabic, communication, leadership and digital skills",
+    "career": "Career & professional development",
+    "careerBody": "One-to-one coaching for professionals: business English, interviews, presentations and workplace skills"
   },
   "how": {
     "title": "How it works",
@@ -81,19 +86,21 @@
     "step4Body": "Sessions begin as soon as you're ready"
   },
   "pricingSnapshot": {
-    "title": "Pricing snapshot",
-    "vipTitle": "VIP Home Tutoring",
-    "vipRate": "from AED [X]/hour",
-    "onlineTitle": "Online Tutoring",
-    "onlineRate": "from AED [X]/hour",
-    "followTitle": "School Academic Follow-Up",
-    "followRate": "from AED [X]/month",
-    "seeFull": "See full pricing"
+    "title": "Simple, published prices",
+    "onlineTitle": "Online private classes",
+    "followTitle": "Home tutoring · Grades 7–12",
+    "seeFull": "See all prices",
+    "fromMonth": "from AED {price} / month",
+    "perMonth": "AED {price} / month",
+    "onlineNote": "12 one-to-one online classes a month, English or any other language. IELTS and TOEFL from AED 1,500.",
+    "foundationTitle": "Home tutoring · Grades 1–6",
+    "foundationNote": "A teacher comes to your home in any emirate: 12 classes a month, 3 days a week, all school subjects.",
+    "followNote": "School follow-up at home in any emirate, 3 days a week."
   },
   "why": {
     "title": "Why Seedrix",
     "vettedTitle": "Vetted trainers",
-    "vettedBody": "Every trainer is personally reviewed before we match them to your child. Special-needs and shadow-teaching trainers are credential-verified.",
+    "vettedBody": "Every tutor is reviewed before we match them to your child, including a valid UAE private teacher work permit. Special-needs and shadow-teaching tutors are credential-verified.",
     "flexTitle": "Flexible scheduling",
     "flexBody": "Home or online, across all seven Emirates, around the timetable that actually works for your family.",
     "priceTitle": "Transparent pricing",
@@ -143,7 +150,9 @@
       "shadow-teacher": "Shadow Teacher",
       "test-prep": "Test Prep",
       "online-tutoring": "Online Tutoring",
-      "not-sure": "Not sure yet"
+      "not-sure": "Not sure yet",
+      "corporate-training": "Corporate training",
+      "career-development": "Career development"
     },
     "emirates": {
       "dubai": "Dubai",
@@ -162,7 +171,7 @@
     "q2": "What areas do you cover?",
     "a2": "All seven Emirates: Dubai, Abu Dhabi, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah, and Fujairah. Sessions are delivered at home or online.",
     "q3": "How are trainers vetted?",
-    "a3": "We review credentials and experience before any match. Trainers for special educational support and shadow teaching are credential-verified before they are introduced to a family.",
+    "a3": "We check each tutor's UAE private teacher work permit, credentials, and experience before any match. Tutors for special educational support and shadow teaching are credential-verified before they are introduced to a family.",
     "q4": "Can I change my trainer?",
     "a4": "Yes. Tell your consultant if the match isn't right. Seedrix may also reassign a qualified trainer when needed, to the same qualification standard.",
     "q5": "What payment methods do you accept?",
@@ -188,8 +197,12 @@
   },
   "servicesPage": {
     "title": "Services",
-    "intro": "Six ways we support learners — at home or online, matched to a trainer we've vetted.",
-    "cta": "Register for this service"
+    "intro": "Seedrix is a platform that connects you with the right qualified, independent tutor or trainer for what you need, then manages the schedule, invoicing and payment.",
+    "cta": "Register for this service",
+    "familyTitle": "For families and students",
+    "familyIntro": "Tutoring at home or online across all seven emirates, matched by a consultant who calls you within 10 minutes.",
+    "professionalTitle": "For professionals and businesses",
+    "professionalIntro": "Tell us the skill and the goal. We find qualified trainers for your company or for your own career, and manage the engagement end to end."
   },
   "serviceDetail": {
     "covers": "What this covers",
@@ -201,67 +214,152 @@
     "languages": {
       "title": "Languages",
       "covers": "English, Arabic, French, Spanish, German, Italian, Chinese, Japanese, Russian, and further languages on request — from first words through exam-level fluency.",
-      "who": "Children, teens, and adults who need a language for school, work, relocation, or family life in the UAE."
+      "who": "Children, teens, and adults who need a language for school, work, relocation, or family life in the UAE.",
+      "metaTitle": "Language Tutors in the UAE — English, Arabic, French & more | Seedrix",
+      "summary": "One-to-one language classes with a vetted, permit-holding tutor, at home or online, from AED 1,200 a month for 12 private classes.",
+      "metaDescription": "Private English, Arabic, French, Spanish and German tutors in Dubai, Abu Dhabi, Sharjah and across the UAE. 12 online private classes from AED 1,200 a month.",
+      "faq1q": "How much do private language classes cost?",
+      "faq1a": "Online private English or any other language is AED 1,200 for 12 one-to-one classes in a month, or AED 3,000 for three months. Home lessons are quoted on the call.",
+      "faq2q": "Which languages can I learn?",
+      "faq2a": "English, Arabic, French, Spanish, German, Italian, Chinese, Japanese, Russian and more on request, for children and adults, from beginner to exam level.",
+      "faq3q": "Can adults learn Arabic for work or daily life?",
+      "faq3a": "Yes. We match tutors for spoken Gulf Arabic, Modern Standard Arabic and business Arabic, one-to-one at home or online."
     },
     "school-support": {
       "title": "School academic support",
       "covers": "UAE/Ministry, British, and American curricula. Major subjects, grade-level catch-up, and ongoing academic follow-up.",
-      "who": "Students who need structured help keeping pace with school — or stretching ahead — with a trainer who knows the curriculum."
+      "who": "Students who need structured help keeping pace with school — or stretching ahead — with a trainer who knows the curriculum.",
+      "metaTitle": "School Tutors in the UAE — British, American & MoE Curricula | Seedrix",
+      "summary": "A vetted tutor who knows your child's curriculum — UAE Ministry, British or American — at home in any emirate from AED 1,800 a month.",
+      "metaDescription": "Home tutors for Grades 1–12 in Dubai, Abu Dhabi, Sharjah and every emirate: British, American and UAE Ministry curricula. Grades 1–6 from AED 1,800 a month, Grades 7–12 AED 2,200.",
+      "faq1q": "How much does a home tutor cost?",
+      "faq1a": "Grades 1–6: AED 1,800 a month for 12 classes (3 days a week, all subjects). Grades 7–12: AED 2,200 a month, 3 days a week. The teacher comes to your home in any emirate.",
+      "faq2q": "Which curricula do your tutors teach?",
+      "faq2a": "UAE Ministry of Education, British (including GCSE and A level) and American (including AP), in English or Arabic. Tell us the school and grade so we match the right tutor.",
+      "faq3q": "What happens if the tutor isn't the right fit?",
+      "faq3a": "Tell your consultant and we re-match you with another vetted tutor to the same standard."
     },
     "special-needs": {
       "title": "Special educational support",
-      "covers": "Autism support, developmental and behavioral support, speech and communication, writing difficulties, and reading and learning difficulties.",
-      "who": "Families who need a trainer experienced in specialised educational support, matched carefully rather than from a generic pool."
+      "covers": "Autism support, developmental and behavioral support, speech and communication, writing difficulties, and reading and learning difficulties. This is educational support, not clinical therapy; where a child needs therapy, we refer you to a licensed provider.",
+      "who": "Families who need a trainer experienced in specialised educational support, matched carefully rather than from a generic pool.",
+      "metaTitle": "Special Educational Support Tutors in the UAE | Seedrix",
+      "summary": "Educational support for children with autism, learning, reading, writing or communication difficulties, from tutors whose credentials we verify before any introduction.",
+      "metaDescription": "Special educational support tutors in Dubai, Abu Dhabi and across the UAE for autism, ADHD, dyslexia and learning difficulties. Credential-verified tutors, at home or in school.",
+      "faq1q": "Is this therapy?",
+      "faq1a": "No. It is educational support delivered by a qualified tutor. If your child needs speech, occupational or behavioural therapy, we refer you to a licensed provider.",
+      "faq2q": "How do you choose the tutor?",
+      "faq2a": "We verify the tutor's credentials and experience with your child's needs before any introduction, and the consultant discusses your child's plan with you first.",
+      "faq3q": "How much does it cost?",
+      "faq3a": "It is quoted individually after a call, because it depends on the hours and the level of support your child needs."
     },
     "shadow-teacher": {
       "title": "Shadow teacher / school support",
-      "covers": "In-classroom support tailored to your child's needs, coordinated with the family and, where appropriate, the school.",
-      "who": "Families whose child needs a dedicated adult alongside them during the school day."
+      "covers": "In-classroom support tailored to your child's needs, coordinated with the family and the school. The school approves the shadow teacher's classroom access before support starts.",
+      "who": "Families whose child needs a dedicated adult alongside them during the school day.",
+      "metaTitle": "Shadow Teachers in Dubai, Abu Dhabi & the UAE | Seedrix",
+      "summary": "A dedicated shadow teacher alongside your child during the school day, coordinated with the family and approved by the school.",
+      "metaDescription": "Shadow teachers in Dubai, Abu Dhabi, Sharjah and across the UAE: credential-verified, coordinated with your child's school. Get a quote within a day.",
+      "faq1q": "Does the school need to approve a shadow teacher?",
+      "faq1a": "Yes. The school approves the shadow teacher's classroom access before support starts, and we coordinate with the school and the family.",
+      "faq2q": "How much does a shadow teacher cost?",
+      "faq2a": "It is quoted per school term or month after a call, based on the hours and the support your child needs.",
+      "faq3q": "What experience do your shadow teachers have?",
+      "faq3a": "We verify credentials and experience supporting children with additional needs before any introduction, and match to your child's age and needs."
     },
     "test-prep": {
       "title": "Test preparation",
       "covers": "IELTS, TOEFL, SAT, MSAT, CAT4, university admission tests, and immigration-related tests.",
-      "who": "Students and adults preparing for a named exam, with a trainer who teaches to that paper — not a generic English or maths class."
+      "who": "Students and adults preparing for a named exam, with a trainer who teaches to that paper — not a generic English or maths class.",
+      "metaTitle": "IELTS, SAT & TOEFL Tutors in the UAE | Seedrix",
+      "summary": "One-to-one exam preparation for IELTS, TOEFL, SAT and university entry, with a tutor who teaches that exact exam; IELTS or TOEFL online is AED 1,500 for 12 classes.",
+      "metaDescription": "Private IELTS, TOEFL and SAT tutors in Dubai, Abu Dhabi and across the UAE. IELTS or TOEFL online: 12 one-to-one classes for AED 1,500.",
+      "faq1q": "How much is IELTS or TOEFL preparation?",
+      "faq1a": "AED 1,500 for 12 one-to-one online classes. SAT, CAT4 and university admission preparation are quoted on the call.",
+      "faq2q": "Is the exam fee included?",
+      "faq2a": "No. The official test fee is paid to the test provider when you book the exam.",
+      "faq3q": "How soon can I start?",
+      "faq3a": "Online packages can be bought straight away and a consultant schedules your first class; tell us your exam date so the plan fits it."
     },
     "online-home-tutoring": {
       "title": "Online & home tutoring",
       "covers": "The same vetted trainers, delivered wherever it works: at home as VIP tutoring, or online across the UAE.",
-      "who": "Families who want the flexibility to choose the room — yours or a screen — without changing the quality of the match."
+      "who": "Families who want the flexibility to choose the room — yours or a screen — without changing the quality of the match.",
+      "metaTitle": "Online & Home Tutoring across the UAE | Seedrix",
+      "summary": "The same vetted tutors, at home in any emirate or online anywhere: online from AED 1,200 a month, home from AED 1,800 a month.",
+      "metaDescription": "Online and home tutors across the UAE. Online private classes from AED 1,200 a month; a teacher at your home in any emirate from AED 1,800 a month.",
+      "faq1q": "Should I choose home or online tutoring?",
+      "faq1a": "Online suits languages, exam preparation and older students, and works anywhere. Home lessons suit younger children and school follow-up. The consultant will advise on the call.",
+      "faq2q": "Do home tutors travel to every emirate?",
+      "faq2a": "Home packages cover every emirate; the consultant confirms the teacher for your area on the call.",
+      "faq3q": "How do online classes work?",
+      "faq3a": "One-to-one live video classes at times you agree with the tutor. Buy a package online and a consultant schedules the first class."
+    },
+    "breadcrumbServices": "Services",
+    "deliveryBodyProfessional": "At your office or online, anywhere in the UAE, for one person or a whole team. Tell us the goal, the number of people and the timeline; we shortlist qualified trainers, you choose, and we manage scheduling and invoicing to your company.",
+    "priceTitle": "Price",
+    "priceQuote": "Quoted individually after a 10-minute call, because it depends on the hours, the level of support and where it happens.",
+    "priceQuoteProfessional": "Quoted per engagement after a short call: it depends on the topic, the number of people and the hours. Invoices are issued to your company.",
+    "faqTitle": "Questions, answered",
+    "areasTitle": "Available in every emirate",
+    "corporate-training": {
+      "title": "Corporate training",
+      "metaTitle": "Corporate Trainers in Dubai, Abu Dhabi & the UAE | Seedrix",
+      "summary": "Tell us what your team needs to learn. Seedrix finds qualified trainers for your company — on-site or online — and manages scheduling and invoicing.",
+      "metaDescription": "Find qualified corporate trainers in the UAE: business English and Arabic, communication, leadership, customer service and digital skills. On-site or online, invoiced to your company.",
+      "covers": "Business English and Arabic, communication and presentation skills, leadership and management, customer service, digital and IT skills, and custom topics on request — for one person or a whole team.",
+      "who": "HR and team leaders who need a qualified trainer quickly, without running a tender or managing freelancers themselves.",
+      "faq1q": "How do you find the trainer?",
+      "faq1a": "We take a brief (topic, level, number of people, timeline), shortlist qualified trainers, and you choose. We then manage scheduling and invoicing.",
+      "faq2q": "Can training happen at our office?",
+      "faq2a": "Yes, at your office anywhere in the UAE, or online for distributed teams.",
+      "faq3q": "How is it priced?",
+      "faq3a": "Per engagement, after a short call, based on the topic, hours and number of participants. Invoices are issued to your company."
+    },
+    "career-development": {
+      "title": "Career & professional development",
+      "metaTitle": "Career Coaching & Business English Tutors in the UAE | Seedrix",
+      "summary": "One-to-one coaching for professionals in the UAE: business English, interview preparation, presentations and workplace skills, with a qualified trainer.",
+      "metaDescription": "One-to-one professional development in Dubai and across the UAE: business English, interview and presentation coaching, workplace Arabic and digital skills. Online or in person.",
+      "covers": "Business English and workplace Arabic, interview preparation, presentation and public speaking, professional writing, digital skills, and IELTS or TOEFL for work and migration.",
+      "who": "Professionals who want a promotion, a new role or more confidence at work, and prefer one-to-one sessions that fit around their job.",
+      "faq1q": "Is this one-to-one?",
+      "faq1a": "Yes. Sessions are one-to-one with a qualified trainer, online or in person, scheduled around your working hours.",
+      "faq2q": "Can you help me prepare for an interview next week?",
+      "faq2a": "Usually yes. Register with the date and the role, and the consultant will try to match a trainer for sessions before it.",
+      "faq3q": "How much does it cost?",
+      "faq3a": "It is quoted after a short call, based on the topic and number of sessions. Business English online follows the AED 1,200 for 12 classes package."
     }
   },
   "pricingPage": {
-    "title": "Pricing",
-    "intro": "Rates below use [X] placeholders until the approved price list is published. Special needs, shadow teaching, and test prep are scoped individually.",
-    "colCategory": "Category",
-    "colVip": "VIP Home Tutoring",
-    "colOnline": "Online Tutoring",
-    "colFollow": "School Academic Follow-Up",
-    "hourly": "AED [X] / hour",
-    "monthly": "AED [X] / month",
-    "term": "AED [X] / term",
-    "languages": "Languages",
-    "school": "School academic support",
-    "customTitle": "Custom quote — contact us",
-    "customBody": "Special Needs, Shadow Teacher, and Test Prep are scoped individually, not fixed-rate. Register and a consultant will quote after the 10-minute call.",
-    "vatNote": "Quoted amounts are in AED. VAT is applied on the official invoice where required.",
+    "title": "Prices",
+    "intro": "What you see is what you pay. Online packages can be bought right now; home packages start with a 10-minute call so we can match the right teacher. Special educational support, shadow teaching and corporate training are quoted individually.",
+    "customTitle": "Quoted individually",
+    "customBody": "Special educational support, shadow teachers, other subjects and exams, and corporate or professional training depend on the need, hours and location. Register and a consultant quotes after a 10-minute call.",
+    "vatNote": "Prices are in UAE dirhams and are the amount you pay. Every payment is confirmed by an official Seedrix invoice.",
     "methodsTitle": "Payment methods",
     "payFull": "Pay in Full",
     "tabby": "Split via Tabby",
     "tamara": "Split via Tamara",
     "card": "Card",
     "bank": "Bank Transfer",
-    "noCash": "We do not accept cash. All payments are confirmed by an official Seedrix invoice."
+    "noCash": "We do not accept cash. All payments are confirmed by an official Seedrix invoice.",
+    "onlineTitle": "Online private classes",
+    "onlineBody": "One-to-one online classes with a vetted tutor, anywhere in the UAE. Buy online and a consultant schedules your first class.",
+    "homeTitle": "Home tutoring packages",
+    "homeBody": "A vetted, permit-holding teacher comes to your home in any emirate. Monthly packages, billed monthly.",
+    "customCta": "Get a quote"
   },
   "aboutPage": {
-    "title": "About Seedrix Training",
+    "title": "About Seedrix Learning",
     "missionTitle": "Mission",
     "mission": "To connect families across the UAE with vetted, independent tutors — in languages, school support, test preparation, and specialised educational support — delivered at home or online, with a process you can trust.",
     "backgroundTitle": "Who operates this",
-    "background": "Seedrix Training (trading as Seedrix for Training / Seedrix Language Learning Center) is operated by Seedrix LLC. We are a training and tutoring provider, not a school: we match you with independent trainers we have reviewed, then manage the engagement, schedule, and invoicing.",
+    "background": "Seedrix Learning is a brand of Seedrix LLC. Seedrix runs the platform and the learning consultancy: we understand what the learner needs, match them with an independent tutor we have reviewed, and manage the schedule, invoicing, and payment. Lessons are delivered by the tutor, who holds their own UAE private teacher work permit. Seedrix is not a school or a training centre.",
     "vettingTitle": "How trainers are vetted",
-    "vetting": "Every trainer is reviewed before we make a match: relevant teaching or subject credentials, experience with the age group and curriculum, and a conversation with Seedrix. For special educational support and shadow teaching, we verify credentials before any introduction. If the match isn't right, we reassign to the same standard.",
+    "vetting": "Every tutor is reviewed before we make a match: a valid UAE private teacher work permit, relevant teaching or subject credentials, experience with the age group and curriculum, and a conversation with Seedrix. For special educational support and shadow teaching, we verify credentials before any introduction. If the match isn't right, we reassign to the same standard.",
     "licenseTitle": "License",
-    "license": "Seedrix LLC — License No. 2648158.01, Shams Free Zone, Sharjah, UAE. Licensed activity includes training."
+    "license": "Seedrix LLC — License No. 2648158.01, Shams Free Zone (Sharjah Media City), UAE. Licensed activities include Training and Consultancy (5819.08) and Web portals (6312)."
   },
   "registerPage": {
     "title": "Register now",
@@ -288,7 +386,7 @@
     "intro": "Two separate paths. Self-serve is only for standardised online packs. Everything else is paid against the invoice your Recruit already sent you.",
     "noCash": "Seedrix does not accept cash. All payments are made via card, bank transfer, or an approved Tabby/Tamara plan, and are confirmed by an official Seedrix invoice.",
     "pathATitle": "Self-serve checkout",
-    "pathABody": "Standardised online tutoring packs only. Pay, and an official Seedrix invoice is generated in the same transaction.",
+    "pathABody": "Online packages only. Pay, and an official Seedrix invoice is generated in the same transaction; a consultant then schedules your first class.",
     "pathBTitle": "Pay an invoice",
     "pathBBody": "VIP Home Tutoring, school follow-up, special needs, and shadow teaching — use the link your Recruit sent, or look up your invoice.",
     "payFull": "Pay in Full",
@@ -297,10 +395,6 @@
     "card": "Card",
     "bank": "Bank Transfer",
     "selectPackage": "Choose a pack",
-    "hours10": "Online Tutoring — 10-hour pack",
-    "hours20": "Online Tutoring — 20-hour pack",
-    "pricePlaceholder": "AED [X]",
-    "ratesPending": "Pack rates are confirmed on the follow-up call until the public price list is published. Register now and we'll quote within 10 minutes.",
     "payCta": "Continue to payment",
     "lookupTitle": "Look up your invoice",
     "invoiceNumber": "Invoice number",
@@ -329,8 +423,8 @@
   "termsPage": {
     "title": "Terms & Conditions",
     "intro": "Please read these Terms & Conditions carefully. By submitting a registration or completing a payment with Seedrix, you agree to be bound by them.",
-    "c1Title": "1. Course & Trainer Updates",
-    "c1": "Seedrix may update curriculum, materials, or reassign a qualified Trainer as needed, consistent with the qualification standards applied to all Trainers.",
+    "c1Title": "1. Our Role & Tutor Updates",
+    "c1": "Seedrix LLC operates the Seedrix Learning platform and provides learning consultancy, matching, scheduling, and invoicing. Sessions are delivered by independent tutors who hold their own UAE private teacher work permit and are not Seedrix employees. Seedrix may reassign a qualified tutor where needed, to the same qualification standard.",
     "c2Title": "2. Enrollment & Payment Conditions",
     "c2": "The Client is considered enrolled only once the agreed fee (or the agreed initial payment under an approved Tabby/Tamara plan) has been received and confirmed. No session will begin before payment is confirmed.",
     "c3Title": "3. Payment Methods",
@@ -372,5 +466,157 @@
     "minors": "Tutoring inquiries often concern a child. We collect parent or guardian contact details on the form — not the child's civil ID. Any further child data needed to deliver a service is collected by a consultant on the follow-up call, used only to deliver that service, and stored with the same safeguards.",
     "cookiesTitle": "Cookies and analytics",
     "cookies": "We use privacy-friendly analytics (Vercel Analytics) to understand page performance. We do not run advertising cookies or third-party ad trackers."
+  },
+  "areas": {
+    "hubTitle": "Tutors by emirate",
+    "hubH1": "Home and online tutors across the UAE",
+    "hubIntro": "Seedrix matches families with vetted, independent tutors in all seven emirates — at home where tutors cover your area, and online everywhere. Choose your emirate to see the neighbourhoods we cover and how it works.",
+    "hubMetaTitle": "Private Tutors in Every Emirate — Home & Online | Seedrix Learning",
+    "hubMetaDescription": "Find a vetted home or online tutor in Dubai, Abu Dhabi, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah or Fujairah. A consultant calls you within 10 minutes.",
+    "neighbourhoodsTitle": "Neighbourhoods we cover in {name}",
+    "onlineNote": "Not on the list? Online lessons work anywhere, and we'll check home-visit availability on the call.",
+    "servicesTitle": "Tutoring available in {name}",
+    "whyTitle": "Why families choose Seedrix",
+    "faqTitle": "Questions, answered",
+    "otherAreasTitle": "Tutors in other emirates",
+    "linkLabel": "Tutors in {name}",
+    "cta": "Register now — we call within 10 minutes",
+    "footerTitle": "Tutors by emirate",
+    "sharedFaqPermitQ": "Are your tutors allowed to teach privately in the UAE?",
+    "sharedFaqPermitA": "Yes. Every tutor we match holds a valid UAE private teacher work permit, which we check along with their credentials before any introduction.",
+    "sharedFaqPayQ": "How do I pay?",
+    "sharedFaqPayA": "By card, bank transfer, or an approved Tabby or Tamara plan, always against an official Seedrix invoice. We never take cash.",
+    "dubai": {
+      "name": "Dubai",
+      "metaTitle": "Home & Online Tutors in Dubai | Seedrix Learning",
+      "metaDescription": "Vetted private tutors in Dubai for British, American and UAE curricula, languages, IELTS, SAT and special educational support. At home or online — we call within 10 minutes.",
+      "h1": "Home and online tutors in Dubai",
+      "intro": "Busy school runs, long commutes and packed weeks: Dubai families need a tutor who fits around them. Seedrix matches your child with a vetted, independent tutor for British, American or UAE Ministry curricula, languages, test preparation or special educational support — at home or online.",
+      "local": "Our consultants call within 10 minutes, understand the school, grade and goal, and suggest a tutor who already teaches that curriculum. Home visits are arranged around traffic and school hours; online lessons suit families in the busiest neighbourhoods.",
+      "areas": "Dubai Marina, JLT, Downtown Dubai, Jumeirah, Al Barsha, Dubai Hills, Arabian Ranches, Mirdif, Dubai Silicon Oasis, Al Nahda",
+      "faq1q": "Do you have tutors for British and American schools in Dubai?",
+      "faq1a": "Yes. We match tutors who teach the British (GCSE, A level) and American (Common Core, AP, SAT) curricula, as well as the UAE Ministry curriculum, and ask for your child's school and grade before suggesting one.",
+      "faq2q": "Can the tutor come to our home in Dubai?",
+      "faq2a": "In most Dubai neighbourhoods, yes. Tell us your area on the form and the consultant confirms home-visit availability on the call; online lessons are always an option."
+    },
+    "abu-dhabi": {
+      "name": "Abu Dhabi",
+      "metaTitle": "Home & Online Tutors in Abu Dhabi | Seedrix Learning",
+      "metaDescription": "Vetted private tutors in Abu Dhabi and Al Ain: school support, Arabic and English, IELTS, SAT and special educational support. At home or online, with a call within 10 minutes.",
+      "h1": "Home and online tutors in Abu Dhabi",
+      "intro": "From Al Reem Island to Khalifa City and Al Ain, Seedrix matches Abu Dhabi families with vetted, independent tutors for school subjects, Arabic and English, test preparation and special educational support.",
+      "local": "Many Abu Dhabi students follow the UAE Ministry curriculum or study in Arabic; we match tutors who teach in Arabic or English, at home where they cover your area and online across the emirate, including Al Ain.",
+      "areas": "Al Reem Island, Khalifa City, Mohammed Bin Zayed City, Al Raha, Yas Island, Saadiyat Island, Al Khalidiyah, Al Ain",
+      "faq1q": "Do you cover Al Ain?",
+      "faq1a": "Yes. Online lessons work across Al Ain, and we confirm home-visit availability for your area on the call.",
+      "faq2q": "Can my child be taught in Arabic?",
+      "faq2a": "Yes. Tell us on the form or the call; we match tutors who teach in Arabic for Ministry-curriculum subjects and Arabic language."
+    },
+    "sharjah": {
+      "name": "Sharjah",
+      "metaTitle": "Home & Online Tutors in Sharjah | Seedrix Learning",
+      "metaDescription": "Vetted private tutors in Sharjah for school subjects, English and Arabic, IELTS and special educational support. Home or online, transparent pricing, a call within 10 minutes.",
+      "h1": "Home and online tutors in Sharjah",
+      "intro": "Seedrix is a Sharjah-licensed company, and Sharjah families are close to home for us. We match your child with a vetted, independent tutor for school subjects, languages, test preparation or special educational support.",
+      "local": "Whether you are in Al Nahda, Al Majaz or Aljada, our consultant calls within 10 minutes and agrees a schedule around school and traffic, at home or online.",
+      "areas": "Al Nahda, Al Majaz, Al Khan, Al Taawun, Al Qasimia, Muwaileh, University City, Aljada",
+      "faq1q": "Is Seedrix based in Sharjah?",
+      "faq1a": "Yes. Seedrix LLC is licensed in the Shams Free Zone (Sharjah Media City) and serves families across Sharjah and the rest of the UAE.",
+      "faq2q": "Do you offer English and IELTS preparation in Sharjah?",
+      "faq2a": "Yes. We match tutors for spoken and academic English and for IELTS and TOEFL, one-to-one at home or online."
+    },
+    "ajman": {
+      "name": "Ajman",
+      "metaTitle": "Home & Online Tutors in Ajman | Seedrix Learning",
+      "metaDescription": "Vetted private tutors in Ajman for school support, English and Arabic, test preparation and special educational support. Home or online — a consultant calls within 10 minutes.",
+      "h1": "Home and online tutors in Ajman",
+      "intro": "Seedrix matches Ajman families with vetted, independent tutors for school subjects, languages, test preparation and special educational support — at home or online, with official invoices and no cash.",
+      "local": "Ajman is minutes from Sharjah, and many of our tutors cover both. Tell us your neighbourhood and your child's curriculum, and we'll suggest a tutor and a schedule on the first call.",
+      "areas": "Al Nuaimiya, Al Rashidiya, Al Jurf, Al Rawda, Al Mowaihat, Al Hamidiya, Al Zorah",
+      "faq1q": "Do tutors travel to Ajman?",
+      "faq1a": "Yes, in most of Ajman. The consultant confirms home-visit availability for your area on the call; online lessons are always available.",
+      "faq2q": "Which curricula do you support in Ajman?",
+      "faq2a": "UAE Ministry, British and American curricula, plus languages and exam preparation. Tell us the school and grade so we match the right tutor."
+    },
+    "umm-al-quwain": {
+      "name": "Umm Al Quwain",
+      "metaTitle": "Home & Online Tutors in Umm Al Quwain | Seedrix Learning",
+      "metaDescription": "Vetted private tutors in Umm Al Quwain: school subjects, Arabic and English, test preparation and special educational support. Online everywhere, home visits where available.",
+      "h1": "Home and online tutors in Umm Al Quwain",
+      "intro": "Finding a specialised tutor in Umm Al Quwain can be hard. Seedrix matches your child with a vetted, independent tutor for school subjects, languages, test preparation or special educational support.",
+      "local": "Online lessons give Umm Al Quwain families access to tutors from across the UAE, and we arrange home visits where a tutor covers your area.",
+      "areas": "Umm Al Quwain city, Al Salamah, Al Raas, Falaj Al Mualla",
+      "faq1q": "Can we get a home tutor in Umm Al Quwain?",
+      "faq1a": "Often, yes. The consultant checks which tutors cover your area on the call. If none do for your subject, online lessons give you the same vetted tutors.",
+      "faq2q": "Do online lessons work for younger children?",
+      "faq2a": "For many children, yes, with shorter sessions and a parent nearby for the first lessons. For special educational support we usually recommend in-person sessions."
+    },
+    "ras-al-khaimah": {
+      "name": "Ras Al Khaimah",
+      "metaTitle": "Home & Online Tutors in Ras Al Khaimah | Seedrix Learning",
+      "metaDescription": "Vetted private tutors in Ras Al Khaimah for British, American and UAE curricula, languages, IELTS and special educational support. Home or online, a call within 10 minutes.",
+      "h1": "Home and online tutors in Ras Al Khaimah",
+      "intro": "Seedrix matches Ras Al Khaimah families with vetted, independent tutors for school subjects, languages, test preparation and special educational support — at home where available and online across the emirate.",
+      "local": "Specialist tutors can be scarce outside Dubai. Online lessons give RAK students the same tutors as anywhere in the UAE, and we arrange home visits where a tutor covers your area.",
+      "areas": "Al Hamra Village, Mina Al Arab, Al Nakheel, Khuzam, Al Dhait, Julphar, Al Qusaidat",
+      "faq1q": "Do you have tutors in Ras Al Khaimah?",
+      "faq1a": "Yes. We match tutors online across Ras Al Khaimah and arrange home visits where a tutor covers your neighbourhood; the consultant confirms on the call.",
+      "faq2q": "Can you help with IELTS or university entry in RAK?",
+      "faq2a": "Yes. We match tutors for IELTS, TOEFL, SAT and university admission tests, one-to-one and focused on the exact paper."
+    },
+    "fujairah": {
+      "name": "Fujairah",
+      "metaTitle": "Home & Online Tutors in Fujairah | Seedrix Learning",
+      "metaDescription": "Vetted private tutors in Fujairah: school subjects, Arabic and English, test preparation and special educational support. Online everywhere, home visits where available.",
+      "h1": "Home and online tutors in Fujairah",
+      "intro": "On the east coast, the right tutor can be a long drive away. Seedrix matches Fujairah families with vetted, independent tutors for school subjects, languages, test preparation and special educational support.",
+      "local": "Most Fujairah families start online, with the same vetted tutors who teach across the UAE. Where a tutor covers your area, we can arrange home visits too.",
+      "areas": "Fujairah City, Al Faseel, Sakamkam, Merashid, Dibba Al Fujairah",
+      "faq1q": "Do you have tutors in Fujairah?",
+      "faq1a": "Yes, online across Fujairah, and at home where a tutor covers your area. The consultant confirms availability on the first call.",
+      "faq2q": "Which subjects can be taught online?",
+      "faq2a": "Languages, school subjects, and test preparation all work well online. Special educational support and shadow teaching are usually in person."
+    }
+  },
+  "catalog": {
+    "groupOnline": "Online",
+    "groupHome": "At home",
+    "perMonth": "/ month",
+    "perMonths": "/ {months} months",
+    "buyOnline": "Buy online",
+    "bookCall": "Book a 10-minute call",
+    "online-english-1m": {
+      "name": "Private Online English — 1 month",
+      "details": "12 one-to-one online English classes over one month."
+    },
+    "online-language-1m": {
+      "name": "Private Online Language — 1 month",
+      "details": "12 one-to-one online classes over one month in Arabic, French, Spanish, German or another language."
+    },
+    "online-language-3m": {
+      "name": "Private Online Language — 3 months",
+      "details": "Three months of one-to-one online classes in any language."
+    },
+    "online-ielts-toefl": {
+      "name": "IELTS or TOEFL Online",
+      "details": "12 one-to-one online classes focused on the IELTS or TOEFL exam."
+    },
+    "home-foundation": {
+      "name": "Foundation — Grades 1 to 6",
+      "details": "A teacher comes to your home in any emirate for school follow-up in all subjects: 12 classes a month, 3 days a week."
+    },
+    "home-follow-up": {
+      "name": "School Follow-Up — Grades 7 to 12",
+      "details": "A teacher comes to your home in any emirate for school follow-up, 3 days a week."
+    }
+  },
+  "llms": {
+    "summary": "Seedrix Learning is a UAE platform that connects families, students, professionals and companies with qualified, independent tutors and trainers, at home, in the office or online, in all seven emirates.",
+    "model": "Seedrix LLC runs the platform and the learning consultancy: a consultant calls within 10 minutes, understands the need, matches a vetted tutor or trainer, and manages scheduling, official invoicing and payment. Lessons are delivered by independent tutors who hold their own UAE private teacher work permit. Seedrix is not a school or a training centre.",
+    "customPrices": "Special educational support, shadow teachers, other subjects and exams, and corporate or professional training are quoted individually after a call.",
+    "factTutors": "Every tutor is vetted before a match, including a valid UAE private teacher work permit; special-needs and shadow-teaching tutors are credential-verified.",
+    "factResponse": "A consultant contacts every enquiry within 10 minutes by phone or WhatsApp.",
+    "factPayment": "Payment by card, bank transfer, Tabby or Tamara against an official invoice; no cash.",
+    "factLanguages": "Service in English and Arabic; curricula: UAE Ministry of Education, British and American."
   }
 }

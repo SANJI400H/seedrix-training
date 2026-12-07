@@ -11,6 +11,7 @@ import { Logo } from "./logo";
 const LINKS = [
   { href: "/services" as const, key: "services" },
   { href: "/pricing" as const, key: "pricing" },
+  { href: "/services/corporate-training" as const, key: "business" },
   { href: "/about" as const, key: "about" },
   { href: "/contact" as const, key: "contact" },
 ];
@@ -31,7 +32,7 @@ export function Header() {
         <Link
           href="/"
           className="shrink-0 p-1"
-          aria-label="Seedrix Training"
+          aria-label="Seedrix Learning"
           onClick={() => setOpen(false)}
         >
           <Logo variant="white" priority />

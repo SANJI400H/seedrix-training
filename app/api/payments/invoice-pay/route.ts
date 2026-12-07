@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     invoiceNumber: invoice.invoice_number,
     invoiceId: invoice.id,
     method: parsed.data.method,
-    customerEmail: invoice.client_email ?? "payments@seedrixtraining.com",
+    customerEmail: invoice.client_email ?? "payments@seedrixlearning.ae",
     customerName: invoice.client_name,
     successUrl,
     cancelUrl: `${origin}/${parsed.data.locale}/payment/invoice/${invoice.id}`,

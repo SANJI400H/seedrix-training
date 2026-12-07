@@ -6,7 +6,7 @@ export default function NotFound() {
       <h1 className="text-3xl font-bold text-seedrix-green">404</h1>
       <p className="mt-3">This page does not exist.</p>
       <Link href="/" className="mt-6 inline-block font-bold text-seedrix-green">
-        Seedrix Training
+        Seedrix Learning
       </Link>
     </div>
   );

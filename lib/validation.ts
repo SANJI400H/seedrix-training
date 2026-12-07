@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SELF_SERVE_CODES } from "@/lib/packages";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 
 export const SERVICE_VALUES = [
@@ -8,6 +9,8 @@ export const SERVICE_VALUES = [
   "shadow-teacher",
   "test-prep",
   "online-tutoring",
+  "corporate-training",
+  "career-development",
   "not-sure",
 ] as const;
 
@@ -67,7 +70,7 @@ export const invoiceLookupSchema = z.object({
 });
 
 export const checkoutSchema = z.object({
-  packageCode: z.enum(["online-10", "online-20"]),
+  packageCode: z.enum(SELF_SERVE_CODES),
   method: z.enum(["card", "tabby", "tamara"]),
   fullName: z.string().trim().min(2).max(120),
   email: z.string().trim().email(),

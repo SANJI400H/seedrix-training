@@ -10,7 +10,7 @@ function getResend() {
 }
 
 function fromAddress() {
-  return process.env.RESEND_FROM ?? `Seedrix Training <${site.email}>`;
+  return process.env.RESEND_FROM ?? `Seedrix Learning <${site.email}>`;
 }
 
 /** Emails the team and the family. Returns true when the team email was accepted by Resend. */

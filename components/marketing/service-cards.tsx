@@ -1,19 +1,31 @@
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { OFFER_CARDS } from "@/lib/services";
+import { OFFER_CARDS, PROFESSIONAL_CARDS } from "@/lib/services";
 import { SectionHeading } from "./section-heading";
 
-export async function ServiceCards({ locale }: { locale: string }) {
+export async function ServiceCards({
+  locale,
+  group = "family",
+  title,
+  intro,
+}: {
+  locale: string;
+  group?: "family" | "professional";
+  title?: string;
+  intro?: string;
+}) {
   const t = await getTranslations("offer");
+  const cards = group === "professional" ? PROFESSIONAL_CARDS : OFFER_CARDS;
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
 
   return (
     <section className="bg-seedrix-darkest/[0.025] py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading title={t("title")} />
+        <SectionHeading title={title ?? t("title")} />
+        {intro ? <p className="mt-4 max-w-2xl leading-relaxed text-seedrix-black/75">{intro}</p> : null}
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {OFFER_CARDS.map((card) => (
+          {cards.map((card) => (
             <li key={card.slug}>
               <Link
                 href={`/services/${card.slug}`}

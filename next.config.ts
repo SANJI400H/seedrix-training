@@ -4,6 +4,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // Self-contained server build for the Docker image (deploy/aws).
+  output: "standalone",
   images: {
     formats: ["image/avif", "image/webp"],
   },

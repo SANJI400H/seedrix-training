@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
+import { AREA_SLUGS } from "@/lib/areas";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://seedrixtraining.com";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://seedrixlearning.ae";
 
 const paths = [
   "",
@@ -11,8 +12,12 @@ const paths = [
   "/services/shadow-teacher",
   "/services/test-prep",
   "/services/online-home-tutoring",
+  "/services/corporate-training",
+  "/services/career-development",
   "/pricing",
   "/about",
+  "/tutors",
+  ...AREA_SLUGS.map((s) => `/tutors/${s}`),
   "/register",
   "/payment",
   "/contact",
@@ -29,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         languages: {
           en: `${siteUrl}/en${path}`,
           ar: `${siteUrl}/ar${path}`,
+          "x-default": `${siteUrl}/en${path}`,
         },
       },
     })),

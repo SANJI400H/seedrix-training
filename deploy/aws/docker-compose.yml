@@ -1,0 +1,17 @@
+# Seedrix Learning on the shared EC2 host (/opt/seedrix-learning).
+# The seedrix.co nginx (in /opt/seedrix) owns ports 80/443 and proxies
+# seedrixlearning.ae to this container over the shared "edge" network.
+services:
+  learning:
+    image: ${ECR_REGISTRY}/seedrix-learning:${IMAGE_TAG:-latest}
+    env_file:
+      - .env
+    networks:
+      edge:
+        aliases: [learning]
+    mem_limit: 700m
+    restart: unless-stopped
+
+networks:
+  edge:
+    external: true

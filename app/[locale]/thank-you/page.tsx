@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { whatsappUrl } from "@/lib/site";
@@ -8,7 +9,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  return { title: t("thankYouTitle"), description: t("thankYouDescription") };
+  return { title: t("thankYouTitle"), description: t("thankYouDescription"), alternates: pageAlternates(locale, "/thank-you"), robots: { index: false } };
 }
 
 export default async function ThankYouPage({ params }: Props) {

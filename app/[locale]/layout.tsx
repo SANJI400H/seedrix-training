@@ -37,12 +37,6 @@ export async function generateMetadata({
       type: "website",
       siteName: site.name,
     },
-    alternates: {
-      languages: {
-        en: "/en",
-        ar: "/ar",
-      },
-    },
   };
 }
 

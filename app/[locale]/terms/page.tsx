@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -6,7 +7,7 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  return { title: t("termsTitle"), description: t("termsDescription") };
+  return { title: t("termsTitle"), description: t("termsDescription"), alternates: pageAlternates(locale, "/terms") };
 }
 
 export default async function TermsPage({ params }: Props) {

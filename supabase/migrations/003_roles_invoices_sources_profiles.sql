@@ -1,4 +1,4 @@
--- Seedrix Training — staff portal round 2
+-- Seedrix Learning — staff portal round 2
 -- Role-based visibility, client invoices, ad lead sources, clients (families),
 -- teacher profiles. Apply AFTER 002_staff_portal.sql. Safe to re-run.
 

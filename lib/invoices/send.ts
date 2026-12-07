@@ -8,7 +8,7 @@ export async function emailInvoice(d: InvoiceDoc, to: string, pdf: Buffer, link:
   const key = process.env.RESEND_API_KEY;
   if (!key) return { ok: false, error: "Email is not configured (RESEND_API_KEY missing)." };
   const resend = new Resend(key);
-  const from = process.env.RESEND_FROM ?? "Seedrix Training <noreply@seedrixtraining.com>";
+  const from = process.env.RESEND_FROM ?? "Seedrix Learning <noreply@seedrixlearning.ae>";
   const paid = d.progress.status === "paid";
   const subject = `${paid ? "Receipt" : "Invoice"} ${d.invoice.invoice_number} — ${d.settings.trade_name || "Seedrix Learning"}`;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);

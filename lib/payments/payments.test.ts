@@ -126,3 +126,12 @@ describe("paymentProvider", () => {
     expect(paymentProvider()).toBe("mock");
   });
 });
+
+describe("published prices", () => {
+  it("charges exactly the listed price, carving VAT out only when VAT is on", async () => {
+    const { publishedPriceToInvoice, PACKAGES, SELF_SERVE_CODES } = await import("../packages");
+    expect(publishedPriceToInvoice(1200, null)).toEqual({ amountAed: 1200, vatAed: 0, totalAed: 1200 });
+    expect(publishedPriceToInvoice(1050, 5)).toEqual({ amountAed: 1000, vatAed: 50, totalAed: 1050 });
+    expect(SELF_SERVE_CODES.every((c) => PACKAGES[c].group === "online")).toBe(true);
+  });
+});

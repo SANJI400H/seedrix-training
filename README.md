@@ -1,6 +1,6 @@
-# Seedrix Training
+# Seedrix Learning
 
-Bilingual (English / Arabic) marketing and lead-generation site for Seedrix Training, operated by Seedrix LLC (Shams Free Zone, Sharjah — License No. 2648158.01).
+Bilingual (English / Arabic) marketing and lead-generation site for Seedrix Learning, operated by Seedrix LLC (Shams Free Zone, Sharjah — License No. 2648158.01).
 
 Primary conversion is the inquiry form. Payment is a separate flow and never blocks the 10-minute callback promise.
 

@@ -28,12 +28,14 @@ const COUNTRY_CODES = [
 
 type Props = {
   defaultService?: string;
+  defaultEmirate?: InquiryInput["emirate"];
   condensed?: boolean;
   id?: string;
 };
 
 export function InquiryForm({
   defaultService,
+  defaultEmirate,
   condensed = false,
   id = "register",
 }: Props) {
@@ -54,7 +56,7 @@ export function InquiryForm({
       service: SERVICE_VALUES.includes(defaultService as InquiryInput["service"])
         ? (defaultService as InquiryInput["service"])
         : undefined,
-      emirate: undefined,
+      emirate: defaultEmirate,
       deliveryMode: undefined,
       locale: locale === "ar" ? "ar" : "en",
     },

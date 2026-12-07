@@ -1,13 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { PACKAGES, formatAed } from "@/lib/packages";
 import { SectionHeading } from "./section-heading";
 
 export async function PricingSnapshot() {
   const t = await getTranslations("pricingSnapshot");
   const cards = [
-    { title: t("vipTitle"), rate: t("vipRate") },
-    { title: t("onlineTitle"), rate: t("onlineRate") },
-    { title: t("followTitle"), rate: t("followRate") },
+    { title: t("onlineTitle"), rate: t("fromMonth", { price: formatAed(PACKAGES["online-english-1m"].priceAed) }), note: t("onlineNote") },
+    { title: t("foundationTitle"), rate: t("perMonth", { price: formatAed(PACKAGES["home-foundation"].priceAed) }), note: t("foundationNote") },
+    { title: t("followTitle"), rate: t("perMonth", { price: formatAed(PACKAGES["home-follow-up"].priceAed) }), note: t("followNote") },
   ];
 
   return (
@@ -24,13 +25,9 @@ export async function PricingSnapshot() {
                 <h3 className="font-bold text-seedrix-white">{card.title}</h3>
               </div>
               <div className="flex flex-1 flex-col p-6">
-                <p className="text-2xl font-bold text-seedrix-darkest">
-                  {card.rate}
-                </p>
-                <Link
-                  href="/pricing"
-                  className="mt-5 text-sm font-bold text-seedrix-green hover:text-seedrix-dark-green"
-                >
+                <p className="text-2xl font-bold text-seedrix-darkest">{card.rate}</p>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-seedrix-black/70">{card.note}</p>
+                <Link href="/pricing" className="mt-5 text-sm font-bold text-seedrix-green hover:text-seedrix-dark-green">
                   {t("seeFull")}
                 </Link>
               </div>

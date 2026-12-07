@@ -64,8 +64,8 @@ You need: a Supabase account, the Vercel project for this site, and about 20 min
 1. **Authentication → Sign In / Providers**: make sure **Email** is enabled.
 2. Turn **off** "Allow new users to sign up". Staff are invited by the owner; nobody should be able to create an account on their own.
 3. **Authentication → URL Configuration**:
-   - **Site URL**: your live site, e.g. `https://seedrixtraining.com`
-   - **Redirect URLs**: add `https://seedrixtraining.com/admin/**` and `http://localhost:3000/admin/**`
+   - **Site URL**: your live site, e.g. `https://seedrixlearning.ae`
+   - **Redirect URLs**: add `https://seedrixlearning.ae/admin/**` and `http://localhost:3000/admin/**`
 4. Optional but recommended (**Authentication → Emails → Templates**): in the *Invite user* template, change the link to
    `{{ .SiteURL }}/admin/auth/confirm?token_hash={{ .TokenHash }}&type=invite`
    and in *Magic link* to
@@ -125,14 +125,14 @@ New leads email `SEEDRIX_TEAM_EMAIL` (via Resend) and show a blue **New** badge 
 ### 1. Website (no setup)
 
 Tag your ad links with UTM parameters, e.g.
-`https://seedrixtraining.com/en?utm_source=instagram&utm_medium=paid&utm_campaign=nov-sharjah&utm_content=video-1`.
+`https://seedrixlearning.ae/en?utm_source=instagram&utm_medium=paid&utm_campaign=nov-sharjah&utm_content=video-1`.
 The site stores UTM tags, click ids (`gclid`, `fbclid`, `ttclid`, `ScCid`) and the referrer in a first-party cookie for 30 days, so they survive navigation until the visitor sends the enquiry form. The lead's source is worked out like this: `utm_source` facebook/fb → Facebook (Meta); instagram/ig → Instagram (Meta); tiktok; snapchat; google → Google; a `gclid` → Google; `fbclid` → Meta; `ttclid` → TikTok; `ScCid` → Snapchat; otherwise the referrer (instagram.com, facebook.com, tiktok.com, snapchat.com); otherwise "Website".
 
 ### 2. Meta Lead Ads (Facebook / Instagram instant forms) — native webhook
 
 1. In <https://developers.facebook.com> create an app (type **Business**), add the **Webhooks** product.
 2. Pick a long random **verify token** (any string) and put it in `META_VERIFY_TOKEN`. Copy the app's **App secret** (App settings → Basic) into `META_APP_SECRET`. Redeploy.
-3. Webhooks → **Page** → Subscribe: callback URL `https://seedrixtraining.com/api/leads/meta`, verify token = the same string. Meta calls the URL once to verify it.
+3. Webhooks → **Page** → Subscribe: callback URL `https://seedrixlearning.ae/api/leads/meta`, verify token = the same string. Meta calls the URL once to verify it.
 4. Subscribe the field **leadgen**.
 5. Get a **Page access token** with `leads_retrieval`, `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata` (Graph API Explorer → your Page → generate, then exchange for a long-lived token, or use a System User token in Business Manager). Put it in `META_PAGE_ACCESS_TOKEN`. Redeploy.
 6. Subscribe the Page to the app: `POST /{page-id}/subscribed_apps?subscribed_fields=leadgen` with the page token (Graph API Explorer).
@@ -145,7 +145,7 @@ The endpoint checks the `X-Hub-Signature-256` signature with the app secret, the
 All three post to one endpoint:
 
 ```
-POST https://seedrixtraining.com/api/leads/ingest
+POST https://seedrixlearning.ae/api/leads/ingest
 Header: x-lead-secret: <LEAD_INGEST_SECRET>
 Content-Type: application/json
 {
@@ -163,7 +163,7 @@ Phone numbers are normalised to `+971…` (UAE default). Answers: `201 {"status"
 
 In n8n, each flow is *trigger → Set (map fields) → HTTP Request*:
 
-**HTTP Request node (same for all three):** Method `POST`, URL `https://seedrixtraining.com/api/leads/ingest`, Send Headers → `x-lead-secret` = your secret, Body Content Type JSON, "Specify Body: Using Fields Below" with the fields from the Set node.
+**HTTP Request node (same for all three):** Method `POST`, URL `https://seedrixlearning.ae/api/leads/ingest`, Send Headers → `x-lead-secret` = your secret, Body Content Type JSON, "Specify Body: Using Fields Below" with the fields from the Set node.
 
 | Platform | n8n trigger | Field mapping to the ingest body |
 | --- | --- | --- |

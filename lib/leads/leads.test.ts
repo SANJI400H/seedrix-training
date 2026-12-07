@@ -36,9 +36,9 @@ describe("source from UTMs", () => {
   });
 
   it("reads attribution from the landing URL and ignores same-site referrers", () => {
-    const a = attributionFromUrl("https://seedrixtraining.com/en?utm_source=ig&utm_campaign=Sep%20promo&fbclid=1", "https://l.instagram.com/");
-    expect(a).toMatchObject({ utm_source: "ig", utm_campaign: "Sep promo", fbclid: "1", referrer: "https://l.instagram.com/", landing_page: "https://seedrixtraining.com/en" });
-    expect(attributionFromUrl("https://seedrixtraining.com/en", "https://seedrixtraining.com/ar")).toBeNull();
+    const a = attributionFromUrl("https://seedrixlearning.ae/en?utm_source=ig&utm_campaign=Sep%20promo&fbclid=1", "https://l.instagram.com/");
+    expect(a).toMatchObject({ utm_source: "ig", utm_campaign: "Sep promo", fbclid: "1", referrer: "https://l.instagram.com/", landing_page: "https://seedrixlearning.ae/en" });
+    expect(attributionFromUrl("https://seedrixlearning.ae/en", "https://seedrixlearning.ae/ar")).toBeNull();
   });
 });
 

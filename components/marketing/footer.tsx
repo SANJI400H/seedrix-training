@@ -1,11 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { AREA_SLUGS } from "@/lib/areas";
 import { site, whatsappUrl } from "@/lib/site";
 import { Logo } from "./logo";
 
 export async function Footer() {
   const t = await getTranslations("footer");
   const tn = await getTranslations("nav");
+  const ta = await getTranslations("areas");
 
   const links = [
     { href: "/services" as const, label: tn("services") },
@@ -81,7 +83,20 @@ export async function Footer() {
           </ul>
         </div>
         <div>
-          <h2 className="text-sm font-bold text-seedrix-mint">
+          <h2 className="text-sm font-bold text-seedrix-mint">{ta("footerTitle")}</h2>
+          <ul className="mt-4 space-y-2">
+            {AREA_SLUGS.map((s) => (
+              <li key={s}>
+                <Link
+                  href={`/tutors/${s}`}
+                  className="text-sm text-seedrix-white/85 hover:text-seedrix-mint"
+                >
+                  {ta("linkLabel", { name: ta(`${s}.name`) })}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <h2 className="mt-8 text-sm font-bold text-seedrix-mint">
             {t("otherBusinesses")}
           </h2>
           <ul className="mt-4 space-y-2">
