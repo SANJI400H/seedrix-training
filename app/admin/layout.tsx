@@ -5,7 +5,7 @@ import { notoSansArabic, sansation } from "@/lib/fonts";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { default: "Staff portal", template: "%s · Seedrix staff" },
+  title: { default: "Staff portal", template: "%s | Seedrix staff" },
   robots: { index: false, follow: false },
 };
 

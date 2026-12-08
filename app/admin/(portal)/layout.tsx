@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/marketing/logo";
+import Image from "next/image";
 import { PortalNav, type NavItem } from "@/components/portal/nav";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { signOut } from "../login/actions";
@@ -41,13 +41,16 @@ export default async function PortalLayout({ children }: { children: React.React
         <div className="mx-auto max-w-6xl px-4">
           <div className="flex items-center gap-3 py-3">
             <Link href="/admin" className="flex min-w-0 items-center gap-2">
-              <Logo variant="white" className="h-6 sm:h-7" />
-              <span className="hidden text-xs font-bold uppercase tracking-wider text-seedrix-mint sm:inline">Staff</span>
+              <Image src="/brand/seedrix-learning-badge.png" alt="Seedrix Learning" width={40} height={40} className="size-9 shrink-0 rounded-full sm:size-10" priority />
+              <span className="hidden flex-col leading-tight sm:flex">
+                <span className="text-sm font-bold text-seedrix-white">Seedrix Learning</span>
+                <span className="text-xs font-bold text-seedrix-mint">Staff portal</span>
+              </span>
             </Link>
             <div className="ms-auto flex items-center gap-3 text-sm">
               <Link href="/admin/account" className="max-w-[40vw] truncate text-seedrix-white/80 hover:text-seedrix-white">
                 {me.staff.full_name}
-                <span className="ms-1 text-xs text-seedrix-white/50">· {me.role}</span>
+                <span className="ms-1.5 text-xs text-seedrix-white/50">({me.role})</span>
               </Link>
               <form action={signOut}>
                 <button type="submit" className="text-sm font-bold text-seedrix-mint hover:underline">
