@@ -20,6 +20,9 @@ export default async function ContactPage({ params }: Props) {
   const channels = [
     { href: `tel:${site.phoneTel}`, label: t("call"), value: site.phoneDisplay },
     { href: whatsappUrl(), label: t("whatsapp"), value: site.phoneDisplay, external: true },
+    ...(site.whatsappSecondary
+      ? [{ href: whatsappUrl(undefined, "secondary"), label: t("whatsapp"), value: site.whatsappSecondaryDisplay, external: true }]
+      : []),
     { href: `mailto:${site.email}`, label: t("email"), value: site.email },
   ];
 
@@ -30,9 +33,9 @@ export default async function ContactPage({ params }: Props) {
           {t("title")}
         </h1>
         <p className="mt-4 leading-relaxed">{t("intro")}</p>
-        <ul className="mt-8 grid gap-4 sm:grid-cols-3">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           {channels.map((ch) => (
-            <li key={ch.label}>
+            <li key={ch.href}>
               <a
                 href={ch.href}
                 className="block rounded-[12px] border border-seedrix-darkest/10 p-4 hover:border-seedrix-green"

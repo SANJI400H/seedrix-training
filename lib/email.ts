@@ -21,8 +21,8 @@ export async function notifyInquiry(input: InquiryInput): Promise<boolean> {
   const isAr = input.locale === "ar";
 
   const clientSubject = isAr
-    ? "استلمنا طلبك — سيتواصل معك أحد مستشاري سيدركس خلال 10 دقائق"
-    : "We have your request — a Seedrix consultant will contact you within 10 minutes";
+    ? "استلمنا طلبك، وسيتواصل معك أحد مستشاري سيدركس خلال 10 دقائق"
+    : "We have your request. A Seedrix consultant will contact you within 10 minutes";
 
   const clientBody = isAr
     ? `<p>مرحباً ${escapeHtml(input.fullName)}،</p>
@@ -54,7 +54,7 @@ export async function notifyInquiry(input: InquiryInput): Promise<boolean> {
     resend.emails.send({
       from: fromAddress(),
       to: team,
-      subject: `New inquiry — ${input.fullName} (${input.service})`,
+      subject: `New inquiry: ${input.fullName} (${input.service})`,
       html: teamHtml,
     }),
     resend.emails.send({
@@ -78,8 +78,8 @@ export async function sendPaymentConfirmation(opts: {
   const resend = getResend();
   const isAr = opts.locale === "ar";
   const subject = isAr
-    ? `فاتورة سيدركس ${opts.invoiceNumber} — تم استلام الدفع`
-    : `Seedrix invoice ${opts.invoiceNumber} — payment received`;
+    ? `فاتورة سيدركس ${opts.invoiceNumber}: تم استلام الدفع`
+    : `Seedrix invoice ${opts.invoiceNumber}: payment received`;
   const body = isAr
     ? `<p>تم استلام دفعك. رقم الفاتورة <strong>${escapeHtml(opts.invoiceNumber)}</strong>. المبلغ ${escapeHtml(opts.totalAed)} درهم.</p>`
     : `<p>Your payment was received. Invoice <strong>${escapeHtml(opts.invoiceNumber)}</strong>. Amount AED ${escapeHtml(opts.totalAed)}.</p>`;
@@ -111,7 +111,7 @@ export async function notifyRecruitPaid(opts: {
   await resend.emails.send({
     from: fromAddress(),
     to: team,
-    subject: `Invoice ${opts.invoiceNumber} paid — ${opts.clientName}`,
+    subject: `Invoice ${opts.invoiceNumber} paid: ${opts.clientName}`,
     html: `<p>Invoice ${escapeHtml(opts.invoiceNumber)} for ${escapeHtml(opts.clientName)} is marked paid.</p>`,
   });
 }

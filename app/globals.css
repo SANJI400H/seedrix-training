@@ -6,6 +6,7 @@
   --color-seedrix-green: #0f9444;
   --color-seedrix-dark-green: #085828;
   --color-seedrix-darkest: #052508;
+  --color-seedrix-mist: #eef4f0;
   --color-seedrix-black: #000000;
   --color-danger: #dc2626;
   --color-background: #ffffff;
@@ -89,6 +90,154 @@ html[lang="ar"] h3 {
   display: none;
 }
 
+/* ---------- Hero: one orchestrated opening ---------- */
+.hero-shade {
+  background:
+    linear-gradient(180deg, rgba(5, 37, 8, 0.15) 0%, rgba(5, 37, 8, 0.35) 40%, rgba(5, 37, 8, 0.92) 100%),
+    linear-gradient(90deg, rgba(5, 37, 8, 0.55) 0%, transparent 70%);
+}
+html[dir="rtl"] .hero-shade {
+  background:
+    linear-gradient(180deg, rgba(5, 37, 8, 0.15) 0%, rgba(5, 37, 8, 0.35) 40%, rgba(5, 37, 8, 0.92) 100%),
+    linear-gradient(270deg, rgba(5, 37, 8, 0.55) 0%, transparent 70%);
+}
+.letterbox {
+  position: absolute;
+  inset-inline: 0;
+  height: 50%;
+  background: #031a05;
+  z-index: 5;
+  pointer-events: none;
+  animation: letterbox-open 1.5s cubic-bezier(0.77, 0, 0.18, 1) 0.15s both;
+}
+.letterbox-top { top: 0; transform-origin: top; }
+.letterbox-bottom { bottom: 0; transform-origin: bottom; }
+@keyframes letterbox-open {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
+}
+.hero-media {
+  animation: push-in 2.6s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+}
+@keyframes push-in {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+.hero-title .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+}
+.hero-title .word > span {
+  display: inline-block;
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  animation-delay: calc(0.9s + var(--i) * 0.07s);
+}
+@keyframes rise {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+.hero-sub {
+  animation: settle 0.9s ease-out 1.6s both;
+}
+@keyframes settle {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* The inline selects of the "I'm looking for…" sentence */
+.matcher .pick {
+  appearance: none;
+  field-sizing: content;
+  background: transparent;
+  color: #45d9a3;
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  border-bottom: 2px solid rgba(69, 217, 163, 0.55);
+  border-radius: 0;
+  padding: 0 1.1em 0.05em 0.1em;
+  margin: 0 0.1em;
+  max-width: 100%;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #45d9a3 50%), linear-gradient(135deg, #45d9a3 50%, transparent 50%);
+  background-size: 0.32em 0.32em, 0.32em 0.32em;
+  background-position: calc(100% - 0.45em) 55%, calc(100% - 0.13em) 55%;
+  background-repeat: no-repeat;
+  transition: border-color 0.2s, color 0.2s;
+}
+html[dir="rtl"] .matcher .pick {
+  padding: 0 0.1em 0.05em 1.1em;
+  background-position: 0.13em 55%, 0.45em 55%;
+}
+.matcher .pick:hover,
+.matcher .pick:focus-visible {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+.matcher .pick:focus-visible {
+  outline: 2px solid #45d9a3;
+  outline-offset: 4px;
+}
+.matcher .pick:invalid {
+  color: rgba(255, 255, 255, 0.6);
+}
+.matcher .pick option {
+  color: #052508;
+  background: #ffffff;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* ---------- Services index: a wash sweeps in from the reading edge ---------- */
+.index-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1rem;
+  background: rgba(69, 217, 163, 0.12);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+html[dir="rtl"] .index-row::before { transform-origin: right; }
+.index-row-dark::before { background: rgba(69, 217, 163, 0.1); }
+.index-row:hover::before,
+.index-row:focus-visible::before { transform: scaleX(1); }
+.index-row h3 { transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.1, 1); }
+.index-row:hover h3 { transform: translateX(0.5rem); }
+html[dir="rtl"] .index-row:hover h3 { transform: translateX(-0.5rem); }
+
+/* ---------- How it works: the rail fills as you scroll ---------- */
+.steps .rail {
+  top: 1.375rem;
+  inset-inline: 1.375rem;
+  height: 2px;
+  background: rgba(5, 37, 8, 0.15);
+}
+.steps .rail-fill {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0f9444;
+  transform-origin: left;
+}
+html[dir="rtl"] .steps .rail-fill { transform-origin: right; }
+@keyframes fill-rail {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@supports (animation-timeline: view()) {
+  .steps .rail-fill {
+    animation-name: fill-rail;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-duration: auto;
+    animation-timeline: view();
+    animation-range: entry 20% cover 50%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -96,6 +245,22 @@ html[lang="ar"] h3 {
 
   .hero-video {
     display: none;
+  }
+
+  .letterbox {
+    display: none;
+  }
+
+  .hero-media,
+  .hero-title .word > span,
+  .hero-sub,
+  .steps .rail-fill {
+    animation: none !important;
+  }
+
+  .index-row::before,
+  .index-row h3 {
+    transition: none;
   }
 
   .hero-poster {

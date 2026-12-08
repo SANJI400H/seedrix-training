@@ -29,7 +29,7 @@ export async function GET() {
     "",
     "## Prices (AED, what the customer pays)",
     ...PACKAGE_CODES.map(
-      (c) => `- ${tc(`${c}.name`)}: AED ${formatAed(PACKAGES[c].priceAed)} — ${tc(`${c}.details`)}`,
+      (c) => `- ${tc(`${c}.name`)}: AED ${formatAed(PACKAGES[c].priceAed)}, ${tc(`${c}.details`)}`,
     ),
     `- ${t("customPrices")}`,
     `- Full price list: ${siteUrl}/en/pricing`,

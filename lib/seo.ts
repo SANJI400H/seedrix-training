@@ -35,6 +35,16 @@ export const organizationLd = {
     addressCountry: "AE",
   },
   areaServed: { "@type": "Country", name: "United Arab Emirates" },
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: site.phoneTel,
+      email: site.email,
+      areaServed: "AE",
+      availableLanguage: ["English", "Arabic"],
+    },
+  ],
   ...(site.instagram || site.linkedin ? { sameAs: [site.instagram, site.linkedin].filter(Boolean) } : {}),
 };
 

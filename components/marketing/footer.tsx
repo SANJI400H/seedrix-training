@@ -60,9 +60,21 @@ export async function Footer() {
                 target="_blank"
                 rel="noreferrer"
               >
-                {t("whatsapp")}
+                {t("whatsapp")}: {site.phoneDisplay}
               </a>
             </li>
+            {site.whatsappSecondary ? (
+              <li>
+                <a
+                  href={whatsappUrl(undefined, "secondary")}
+                  className="hover:text-seedrix-mint"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t("whatsapp")}: {site.whatsappSecondaryDisplay}
+                </a>
+              </li>
+            ) : null}
             <li>
               <a
                 href={`mailto:${site.email}`}
@@ -75,7 +87,7 @@ export async function Footer() {
               <Link href="/terms" className="hover:text-seedrix-mint">
                 {t("terms")}
               </Link>
-              <span className="mx-2 text-seedrix-white/40">·</span>
+              <span className="mx-2 text-seedrix-white/40" aria-hidden="true">/</span>
               <Link href="/privacy" className="hover:text-seedrix-mint">
                 {t("privacy")}
               </Link>

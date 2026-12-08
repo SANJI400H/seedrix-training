@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   const vatOn = settings.vat_enabled && !!settings.trn;
   const money = publishedPriceToInvoice(pkg.priceAed, vatOn ? settings.vat_rate : null);
   const tc = await getTranslations({ locale: parsed.data.locale, namespace: "catalog" });
-  const description = `${tc(`${pkg.code}.name`)} — ${tc(`${pkg.code}.details`)}`;
+  const description = `${tc(`${pkg.code}.name`)}: ${tc(`${pkg.code}.details`)}`;
 
   const { data: numberRow, error: numErr } = await supabase.rpc(
     "next_invoice_number",

@@ -10,7 +10,7 @@ export async function emailInvoice(d: InvoiceDoc, to: string, pdf: Buffer, link:
   const resend = new Resend(key);
   const from = process.env.RESEND_FROM ?? "Seedrix Learning <noreply@seedrixlearning.ae>";
   const paid = d.progress.status === "paid";
-  const subject = `${paid ? "Receipt" : "Invoice"} ${d.invoice.invoice_number} — ${d.settings.trade_name || "Seedrix Learning"}`;
+  const subject = `${paid ? "Receipt" : "Invoice"} ${d.invoice.invoice_number} | ${d.settings.trade_name || "Seedrix Learning"}`;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   const html = `<p>Hello ${esc(d.invoice.client_name)},</p>
 <p>${paid ? "Thank you for your payment." : "Please find your invoice attached."}</p>
@@ -49,7 +49,7 @@ export function whatsappInvoiceUrl(phone: string | null | undefined, d: InvoiceD
       ? `thank you for your payment of AED ${aed(d.progress.paid)}. Your receipt ${d.invoice.invoice_number}:`
       : `here is your invoice ${d.invoice.invoice_number} for AED ${aed(d.invoice.kind === "bill" ? d.progress.due : d.invoice.total_aed)}:`,
     link,
-    `— ${d.settings.trade_name || "Seedrix Learning"}`,
+    `${d.settings.trade_name || "Seedrix Learning"}`,
   ].join("\n");
   return `https://wa.me/${intl}?text=${encodeURIComponent(msg)}`;
 }

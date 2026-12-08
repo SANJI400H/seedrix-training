@@ -118,7 +118,7 @@ function CheckoutForm({
         >
           {options.map((o) => (
             <option key={o.code} value={o.code}>
-              {o.label} — AED {o.priceAed.toLocaleString("en-US")}
+              {o.label}, AED {o.priceAed.toLocaleString("en-US")}
             </option>
           ))}
         </select>

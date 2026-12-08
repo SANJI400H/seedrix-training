@@ -1,45 +1,42 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { OFFER_CARDS, PROFESSIONAL_CARDS } from "@/lib/services";
 import { SectionHeading } from "./section-heading";
 
+/** Services as a typographic index: one row per service, a wash sweeps in on hover. */
 export async function ServiceCards({
-  locale,
   group = "family",
   title,
   intro,
 }: {
-  locale: string;
+  locale?: string;
   group?: "family" | "professional";
   title?: string;
   intro?: string;
 }) {
   const t = await getTranslations("offer");
-  const cards = group === "professional" ? PROFESSIONAL_CARDS : OFFER_CARDS;
-  const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
+  const dark = group === "professional";
+  const cards = dark ? PROFESSIONAL_CARDS : OFFER_CARDS;
 
   return (
-    <section className="bg-seedrix-darkest/[0.025] py-20 sm:py-28">
+    <section className={dark ? "bg-seedrix-darkest py-20 text-seedrix-white sm:py-28" : "py-20 sm:py-28"}>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading title={title ?? t("title")} />
-        {intro ? <p className="mt-4 max-w-2xl leading-relaxed text-seedrix-black/75">{intro}</p> : null}
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <SectionHeading title={title ?? t("title")} intro={intro} light={dark} />
+        <ul className={`mt-12 border-t ${dark ? "border-seedrix-white/15" : "border-seedrix-darkest/15"}`}>
           {cards.map((card) => (
-            <li key={card.slug}>
+            <li key={card.slug} className={`border-b ${dark ? "border-seedrix-white/15" : "border-seedrix-darkest/15"}`}>
               <Link
                 href={`/services/${card.slug}`}
-                className="group flex h-full flex-col rounded-[12px] border border-seedrix-darkest/10 bg-seedrix-white p-7 shadow-[0_10px_30px_rgba(5,37,8,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-seedrix-green/40 hover:shadow-[0_18px_40px_rgba(5,37,8,0.08)]"
+                className={`index-row group relative grid gap-2 py-7 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_auto] md:items-baseline md:gap-10 ${dark ? "index-row-dark" : ""}`}
               >
-                <h3 className="text-xl font-bold text-seedrix-dark-green">
+                <h3 className={`relative text-2xl font-bold sm:text-3xl ${dark ? "text-seedrix-white" : "text-seedrix-dark-green"}`}>
                   {t(card.titleKey)}
                 </h3>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-seedrix-black/75">
+                <p className={`relative max-w-xl leading-relaxed ${dark ? "text-seedrix-white/70" : "text-seedrix-black/70"}`}>
                   {t(card.bodyKey)}
                 </p>
-                <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-seedrix-green">
+                <span className={`relative text-sm font-bold underline-offset-4 group-hover:underline ${dark ? "text-seedrix-mint" : "text-seedrix-green"}`}>
                   {t("learnMore")}
-                  <Arrow className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                 </span>
               </Link>
             </li>

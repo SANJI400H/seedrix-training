@@ -1,26 +1,24 @@
 export function SectionHeading({
   title,
-  kicker,
+  intro,
   light = false,
 }: {
   title: string;
-  kicker?: string;
+  intro?: string;
   light?: boolean;
 }) {
   return (
     <div className="max-w-3xl">
-      {kicker ? (
-        <p
-          className={`text-xs font-bold uppercase tracking-[0.16em] ${light ? "text-seedrix-mint" : "text-seedrix-green"}`}
-        >
-          {kicker}
-        </p>
-      ) : null}
       <h2
-        className={`mt-2 text-3xl font-bold sm:text-4xl ${light ? "text-seedrix-white" : "text-seedrix-green"}`}
+        className={`text-3xl font-bold leading-[1.1] sm:text-5xl ${light ? "text-seedrix-white" : "text-seedrix-darkest"}`}
       >
         {title}
       </h2>
+      {intro ? (
+        <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${light ? "text-seedrix-white/75" : "text-seedrix-black/70"}`}>
+          {intro}
+        </p>
+      ) : null}
     </div>
   );
 }

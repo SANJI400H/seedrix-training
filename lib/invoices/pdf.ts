@@ -133,7 +133,7 @@ export async function buildClientInvoicePdf(d: InvoiceDoc): Promise<Buffer> {
   text(page, "Description", L + 8, y + 2, 9, bold);
   right("Amount (AED)", R - 8, y + 2, 9, bold);
   y -= 22;
-  const desc = [inv.service, inv.description].filter(Boolean).join(" — ") || "Tuition";
+  const desc = [inv.service, inv.description].filter(Boolean).join(": ") || "Tuition";
   for (const ln of wrap(desc, font, 10, 380)) {
     text(page, ln, L + 8, y, 10);
     y -= 13;

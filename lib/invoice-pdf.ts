@@ -88,7 +88,7 @@ export async function buildInvoicePdf(invoice: InvoiceRecord, opts: InvoicePdfOp
     ...(opts.footer || opts.summary
       ? []
       : [
-          "Seedrix LLC — License No. 2648158.01, Shams Free Zone, Sharjah, UAE",
+          "Seedrix LLC, License No. 2648158.01, Shams Free Zone, Sharjah, UAE",
           "Seedrix does not accept cash. Payment matched to this invoice.",
         ]),
   ].filter(Boolean) as string[];

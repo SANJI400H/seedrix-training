@@ -66,7 +66,7 @@ export default async function InvoicePayPage({ params }: Props) {
           <dt className="font-bold text-seedrix-dark-green">{t("invoiceService")}</dt>
           <dd>
             {invoice.service}
-            {invoice.description ? ` — ${invoice.description}` : ""}
+            {invoice.description ? `: ${invoice.description}` : ""}
           </dd>
         </div>
         <div>

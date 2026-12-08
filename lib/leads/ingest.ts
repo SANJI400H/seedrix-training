@@ -97,7 +97,7 @@ export async function notifyNewLead(db: SupabaseClient, lead: NewLead) {
   await new Resend(key).emails.send({
     from: process.env.RESEND_FROM ?? "Seedrix Learning <noreply@seedrixlearning.ae>",
     to,
-    subject: `New lead — ${lead.name} (${SOURCE_LABEL[lead.source as keyof typeof SOURCE_LABEL] ?? lead.source})`,
+    subject: `New lead: ${lead.name} (${SOURCE_LABEL[lead.source as keyof typeof SOURCE_LABEL] ?? lead.source})`,
     html: `<h2>New lead</h2><ul><li>Name: ${esc(lead.name)}</li><li>Phone: ${esc(lead.phone ?? "—")}</li><li>Email: ${esc(lead.email ?? "—")}</li><li>Source: ${esc(lead.source)}${lead.campaign ? ` · ${esc(lead.campaign)}` : ""}</li></ul><p><a href="${base}/admin/leads/${lead.id}">Open in the staff portal</a></p>`,
   });
 }

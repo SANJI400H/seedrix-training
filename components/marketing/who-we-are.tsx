@@ -1,34 +1,20 @@
 import { getTranslations } from "next-intl/server";
-import { BadgeCheck, Globe, Home } from "lucide-react";
-import { SectionHeading } from "./section-heading";
 
 export async function WhoWeAre() {
   const t = await getTranslations("who");
-
-  const badges = [
-    { icon: Globe, text: t("badgeEmirates") },
-    { icon: Home, text: t("badgeDelivery") },
-    { icon: BadgeCheck, text: t("badgePayment") },
-  ];
+  const facts = [t("badgeEmirates"), t("badgeDelivery"), t("badgePayment")];
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-      <SectionHeading title={t("title")} />
-      <p className="mt-6 max-w-3xl text-lg leading-relaxed text-seedrix-black/85">
+    <section className="mx-auto max-w-6xl px-4 pb-4 pt-20 sm:px-6 sm:pb-6 sm:pt-28">
+      <h2 className="sr-only">{t("title")}</h2>
+      <p className="max-w-4xl text-2xl leading-snug text-seedrix-darkest sm:text-[2rem] sm:leading-[1.35]">
         {t("body")}
       </p>
-      <ul className="mt-10 grid gap-4 sm:grid-cols-3">
-        {badges.map((badge) => (
-          <li
-            key={badge.text}
-            className="flex items-start gap-3 rounded-[12px] border border-seedrix-darkest/10 bg-seedrix-white p-5 shadow-[0_10px_30px_rgba(5,37,8,0.04)]"
-          >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-seedrix-mint/20">
-              <badge.icon className="size-5 text-seedrix-green" aria-hidden />
-            </span>
-            <span className="pt-1.5 text-sm font-bold leading-snug text-seedrix-darkest">
-              {badge.text}
-            </span>
+      <ul className="mt-12 grid gap-6 border-t border-seedrix-darkest/15 pt-8 sm:grid-cols-3">
+        {facts.map((f) => (
+          <li key={f} className="flex items-center gap-3 text-base font-bold text-seedrix-dark-green">
+            <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-seedrix-mint" />
+            {f}
           </li>
         ))}
       </ul>
