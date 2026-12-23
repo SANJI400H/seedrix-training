@@ -7,9 +7,9 @@ import { checkPayout } from "@/lib/ledger/balances";
 import { aed } from "@/lib/ledger/money";
 import type { PaymentLike, PayoutLike } from "@/lib/ledger/types";
 import type { ActionState } from "@/lib/portal/action-state";
-import { METHOD_LABEL, PAYMENT_METHODS, PAYOUT_LABEL, PAYOUT_TYPES, type Payout, type PayoutType } from "@/lib/portal/types";
+import { METHOD_LABEL, NEW_PAYOUT_METHODS, PAYOUT_LABEL, PAYOUT_TYPES, methodChoices, type Payout, type PayoutType } from "@/lib/portal/types";
 
-export type PaymentOption = PaymentLike & { label: string; teacher_id: string | null; rep_id: string | null };
+export type PaymentOption = PaymentLike & { label: string; teacher_id: string | null; rep_id: string | null; share_pending: boolean };
 
 export function PayoutForm({
   action,
@@ -76,7 +76,12 @@ export function PayoutForm({
           ))}
         </select>
       </Field>
-      {pay && check.due !== null ? (
+      {pay?.share_pending && (type === "teacher" || type === "commission") ? (
+        <div className="rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-800">
+          Teacher share needed on this payment. Enter it there first
+          {type === "commission" ? ": commission can't be paid before that." : "."}
+        </div>
+      ) : pay && check.due !== null ? (
         <div
           className={`rounded-[8px] px-3 py-2 text-sm ${check.overpay ? "border border-red-200 bg-red-50 text-red-800" : "bg-seedrix-darkest/[0.04]"}`}
         >
@@ -145,7 +150,7 @@ export function PayoutForm({
         </Field>
         <Field label="How">
           <select className={inputCls} name="method" defaultValue={payout?.method ?? "bank_transfer"}>
-            {PAYMENT_METHODS.map((m) => (
+            {methodChoices(NEW_PAYOUT_METHODS, payout?.method).map((m) => (
               <option key={m} value={m}>
                 {m === "bank_transfer" ? "Bank transfer from Wio" : METHOD_LABEL[m]}
               </option>
@@ -154,7 +159,7 @@ export function PayoutForm({
         </Field>
       </Grid>
       <Field label="Note">
-        <input className={inputCls} name="note" defaultValue={payout?.note ?? ""} placeholder="e.g. paid via Karim for Ms Shadia" />
+        <input className={inputCls} name="note" defaultValue={payout?.note ?? ""} placeholder="e.g. 12 classes in October" />
       </Field>
     </ActionForm>
   );

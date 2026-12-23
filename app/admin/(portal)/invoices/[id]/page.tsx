@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cancelBill, emailInvoiceAction, logLinkCopied, whatsappInvoiceAction } from "@/app/admin/actions/invoices";
+import { cancelBill } from "@/app/admin/actions/invoices";
 import { ActionForm } from "@/components/portal/action-form";
 import { InvoiceStatusPill, MethodLabel } from "@/components/portal/bits";
-import { CopyLink } from "@/components/portal/copy-link";
-import { Card, Field, Kpi, Money, Notice, PageHeader, SectionTitle, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
+import { SendInvoice } from "@/components/portal/send-invoice";
+import { Card, Kpi, Money, Notice, PageHeader, SectionTitle, Table, Td, Th, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
 import { fmtDate, fmtDateTime } from "@/lib/ledger/dates";
 import { loadInvoiceDoc, publicInvoiceUrl } from "@/lib/invoices/document";
+import { clientLocale } from "@/lib/invoices/message";
 import { requireStaff } from "@/lib/portal/auth";
 import { loadStaff, staffByUser } from "@/lib/portal/data";
 import { cn } from "@/lib/utils";
@@ -27,7 +28,6 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   ]);
   const who = staffByUser(staff);
   const { invoice: inv, progress, client, student, course } = doc;
-  const link = publicInvoiceUrl(id);
   const phone = client?.whatsapp ?? client?.phone ?? (inv.client_mobile !== "-" ? inv.client_mobile : "");
   const isBill = inv.kind === "bill";
 
@@ -58,6 +58,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
         </a>
       </PageHeader>
       {sp.error === "phone" ? <Notice tone="bad">Add a phone number to open WhatsApp.</Notice> : null}
+      {sp.error === "cancelled" ? <Notice tone="bad">This invoice is cancelled, so it can&apos;t be sent.</Notice> : null}
       {doc.amended ? <Notice tone="warn">The payment on this receipt was edited after it was issued; the PDF shows the correction.</Notice> : null}
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -69,25 +70,18 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <SectionTitle className="mb-2">Send to the client</SectionTitle>
-          <div className="flex flex-col gap-4">
-            <ActionForm action={emailInvoiceAction.bind(null, id)} submitLabel="Email PDF" submitVariant="outline">
-              <Field label="Client email">
-                <input className={inputCls} name="to" type="email" defaultValue={client?.email ?? inv.client_email ?? ""} required />
-              </Field>
-            </ActionForm>
-            <form action={whatsappInvoiceAction.bind(null, id)} className="flex flex-wrap items-end gap-2">
-              <Field label="WhatsApp number" className="min-w-0 flex-1">
-                <input className={inputCls} name="phone" defaultValue={phone ?? ""} inputMode="tel" />
-              </Field>
-              <button type="submit" className="h-11 rounded-[8px] bg-[#25D366] px-4 text-sm font-bold text-white md:h-10">
-                Send on WhatsApp
-              </button>
-            </form>
-            <div>
-              <div className="mb-1 text-xs font-bold text-seedrix-darkest/80">Client link (shows status, lets them download the PDF)</div>
-              <CopyLink url={link} onCopy={logLinkCopied.bind(null, id)} />
-            </div>
-          </div>
+          {inv.status === "cancelled" ? (
+            <p className="text-sm text-seedrix-black/55">This invoice is cancelled, so it can&apos;t be sent.</p>
+          ) : (
+          <SendInvoice
+            invoiceId={id}
+            phone={phone ?? ""}
+            email={client?.email ?? inv.client_email ?? ""}
+            links={{ en: publicInvoiceUrl(id, "en"), ar: publicInvoiceUrl(id, "ar") }}
+            defaultLocale={clientLocale(client?.preferred_language)}
+            linkLabel="Client link (shows status, lets them pay or download the PDF)"
+          />
+          )}
         </Card>
         <Card>
           <SectionTitle className="mb-2">Payments against this invoice</SectionTitle>

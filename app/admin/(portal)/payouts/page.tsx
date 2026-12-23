@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BankPill } from "@/components/portal/bits";
+import { BankPill, SharePill } from "@/components/portal/bits";
 import { Empty, Kpi, Money, PageHeader, Pill, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
 import { bankState, payoutsOverDue } from "@/lib/ledger/balances";
 import { fmtDate } from "@/lib/ledger/dates";
@@ -148,7 +148,7 @@ async function MyCommission() {
   const students = byId(ledger.students);
   return (
     <>
-      <PageHeader title="My commission" sub="Commission is worked out on each payment from your students. Only the owner or an admin can pay it out." />
+      <PageHeader title="My commission" sub="Commission is worked out on each payment from your students, once the teacher share is entered. Only the owner or an admin can pay it out." />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Kpi label="Commission earned" value={due} note={`${mine.length} payment(s)`} />
         <Kpi label="Paid to you" value={paid} />
@@ -175,9 +175,7 @@ async function MyCommission() {
               <Td num>
                 <Money value={p.amount} />
               </Td>
-              <Td num>
-                <Money value={p.commission} />
-              </Td>
+              <Td num>{p.teacher_share_pending ? <SharePill /> : <Money value={p.commission} />}</Td>
             </tr>
           ))}
           {!mine.length ? (

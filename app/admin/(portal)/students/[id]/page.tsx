@@ -2,11 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { issueBill, updateStudent } from "@/app/admin/actions/students";
 import { ActionForm } from "@/components/portal/action-form";
-import { BalancePill, BankPill, ContactLinks, InvoiceStatusPill, MethodLabel } from "@/components/portal/bits";
+import { BalancePill, BankPill, ContactLinks, InvoiceStatusPill, MethodLabel, SharePill } from "@/components/portal/bits";
+import { SendInvoice } from "@/components/portal/send-invoice";
 import { StudentFields } from "@/components/portal/student-fields";
 import { Card, Field, Grid, Kpi, Money, PageHeader, SectionTitle, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
 import { bankState, paidByStudent, studentBalance } from "@/lib/ledger/balances";
 import { fmtDate } from "@/lib/ledger/dates";
+import { aed } from "@/lib/ledger/money";
+import { publicInvoiceUrl } from "@/lib/invoices/document";
+import { clientLocale } from "@/lib/invoices/message";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { loadClients, loadMatches, loadStaff, loadTeachers } from "@/lib/portal/data";
 import { CURRICULUM_LABEL, DELIVERY_LABEL, PAYOUT_LABEL, type ClientPayment, type Invoice, type Payout, type Student } from "@/lib/portal/types";
@@ -14,8 +18,15 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export default async function StudentPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function StudentPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ invoice?: string }>;
+}) {
   const { id } = await params;
+  const sp = await searchParams;
   const { supabase, me } = await requireStaff();
   const manager = isManager(me.role);
   const [{ data: st }, { data: pays }, { data: invs }, staff, teachers, matches, clients] = await Promise.all([
@@ -48,6 +59,8 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   const repName = new Map(staff.map((s) => [s.id, s.full_name]));
   const teacher = teachers.find((t) => t.id === student.teacher_id);
   const client = clients.find((c) => c.id === student.client_id);
+  const isOpenBill = (i: Invoice) => i.kind === "bill" && (i.status === "issued" || i.status === "partial");
+  const toSend = invoices.find((i) => i.id === sp.invoice && isOpenBill(i));
 
   return (
     <>
@@ -160,7 +173,11 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
                     <MethodLabel method={p.method} />
                   </Td>
                   <Td>{p.rep_id ? repName.get(p.rep_id) : "—"}</Td>
-                  {manager ? (
+                  {p.teacher_share_pending ? (
+                    <Td colSpan={manager ? 3 : 1}>
+                      <SharePill />
+                    </Td>
+                  ) : manager ? (
                     <>
                       <Td num>
                         <Money value={p.teacher_share} />
@@ -202,6 +219,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
               <Th num>Total</Th>
               <Th num>Paid</Th>
               <Th>Status</Th>
+              <Th>Payment link</Th>
             </tr>
           </thead>
           <tbody>
@@ -224,17 +242,44 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
                   <Td>
                     <InvoiceStatusPill status={i.status} />
                   </Td>
+                  <Td>
+                    {isOpenBill(i) ? (
+                      <Link href={`/admin/students/${id}?invoice=${i.id}#send`} className="font-bold text-seedrix-green underline">
+                        Send
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
+                  </Td>
                 </tr>
               ))
             ) : (
               <tr>
-                <Td colSpan={6} className="text-center text-seedrix-black/55">
+                <Td colSpan={7} className="text-center text-seedrix-black/55">
                   No invoices yet. Every recorded payment gets one automatically.
                 </Td>
               </tr>
             )}
           </tbody>
         </Table>
+        {toSend ? (
+          <Card id="send" className="scroll-mt-32 border-seedrix-green">
+            <SectionTitle>Send payment link</SectionTitle>
+            <p className="mb-3 mt-1 text-sm text-seedrix-black/70">
+              Invoice {toSend.invoice_number}, AED {aed(Number(toSend.total_aed) - Number(toSend.amount_paid))} to pay. The message
+              includes the client&apos;s name, package, amount, link and the warning never to pay cash or a personal account.
+            </p>
+            <SendInvoice
+              key={toSend.id}
+              invoiceId={toSend.id}
+              phone={client?.whatsapp ?? client?.phone ?? student.phone ?? ""}
+              email={client?.email ?? toSend.client_email ?? ""}
+              links={{ en: publicInvoiceUrl(toSend.id, "en"), ar: publicInvoiceUrl(toSend.id, "ar") }}
+              defaultLocale={clientLocale(client?.preferred_language)}
+              linkLabel="Payment link"
+            />
+          </Card>
+        ) : null}
         <Card>
           <details>
             <summary className="cursor-pointer text-sm font-bold text-seedrix-darkest">Issue an invoice for a balance or new course fee</summary>

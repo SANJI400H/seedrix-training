@@ -1,27 +1,35 @@
 import "server-only";
+import { getTranslations } from "next-intl/server";
 import { Resend } from "resend";
-import { aed } from "@/lib/ledger/money";
 import type { InvoiceDoc } from "./document";
+import { invoiceEmail, invoiceMessageText, whatsappUrlFor, type InvoiceMessageInput, type MessageLocale, type MessageT } from "./message";
 
-/** Email the invoice PDF to the client via Resend. */
-export async function emailInvoice(d: InvoiceDoc, to: string, pdf: Buffer, link: string): Promise<{ ok: boolean; error?: string }> {
+function messageInput(d: InvoiceDoc, link: string): InvoiceMessageInput {
+  return {
+    clientName: d.invoice.client_name,
+    studentName: d.student?.name ?? null,
+    packageName: [d.invoice.service, d.invoice.description].filter(Boolean).join(": "),
+    invoiceNumber: d.invoice.invoice_number,
+    isPaid: d.progress.status === "paid",
+    amountPaid: d.progress.paid,
+    amountDue: d.progress.due,
+    link,
+    companyName: d.settings.trade_name || "Seedrix Learning",
+  };
+}
+
+async function translator(locale: MessageLocale): Promise<MessageT> {
+  const t = await getTranslations({ locale, namespace: "invoiceMessage" });
+  return (key, values) => t(key as Parameters<typeof t>[0], values);
+}
+
+/** Email the invoice PDF and payment link to the client via Resend. */
+export async function emailInvoice(d: InvoiceDoc, to: string, pdf: Buffer, link: string, locale: MessageLocale): Promise<{ ok: boolean; error?: string }> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { ok: false, error: "Email is not configured (RESEND_API_KEY missing)." };
   const resend = new Resend(key);
   const from = process.env.RESEND_FROM ?? "Seedrix Learning <noreply@seedrixlearning.ae>";
-  const paid = d.progress.status === "paid";
-  const subject = `${paid ? "Receipt" : "Invoice"} ${d.invoice.invoice_number} | ${d.settings.trade_name || "Seedrix Learning"}`;
-  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-  const html = `<p>Hello ${esc(d.invoice.client_name)},</p>
-<p>${paid ? "Thank you for your payment." : "Please find your invoice attached."}</p>
-<ul>
-<li>Invoice: <b>${esc(d.invoice.invoice_number)}</b></li>
-${d.student ? `<li>Student: ${esc(d.student.name)}</li>` : ""}
-<li>Total: AED ${aed(d.invoice.total_aed)} · paid AED ${aed(d.progress.paid)}${d.invoice.kind === "bill" ? ` · due AED ${aed(d.progress.due)}` : ""}</li>
-${d.course && d.course.agreedFee > 0 ? `<li>Course balance remaining: AED ${aed(d.course.balance)}</li>` : ""}
-</ul>
-<p>View or download it any time: <a href="${link}">${link}</a></p>
-<p>${esc(d.settings.company_name)}${d.settings.trade_name ? ` · ${esc(d.settings.trade_name)}` : ""}</p>`;
+  const { subject, html } = invoiceEmail(await translator(locale), messageInput(d, link), locale);
   try {
     const r = await resend.emails.send({
       from,
@@ -38,18 +46,6 @@ ${d.course && d.course.agreedFee > 0 ? `<li>Course balance remaining: AED ${aed(
 }
 
 /** wa.me link with a message that links to the public invoice page. */
-export function whatsappInvoiceUrl(phone: string | null | undefined, d: InvoiceDoc, link: string): string | null {
-  const digits = (phone ?? "").replace(/\D/g, "").replace(/^00/, "");
-  if (!digits) return null;
-  const intl = digits.startsWith("0") ? "971" + digits.slice(1) : digits.length === 9 ? "971" + digits : digits;
-  const paid = d.progress.status === "paid";
-  const msg = [
-    `Hello ${d.invoice.client_name},`,
-    paid
-      ? `thank you for your payment of AED ${aed(d.progress.paid)}. Your receipt ${d.invoice.invoice_number}:`
-      : `here is your invoice ${d.invoice.invoice_number} for AED ${aed(d.invoice.kind === "bill" ? d.progress.due : d.invoice.total_aed)}:`,
-    link,
-    `${d.settings.trade_name || "Seedrix Learning"}`,
-  ].join("\n");
-  return `https://wa.me/${intl}?text=${encodeURIComponent(msg)}`;
+export async function whatsappInvoiceUrl(phone: string | null | undefined, d: InvoiceDoc, link: string, locale: MessageLocale): Promise<string | null> {
+  return whatsappUrlFor(phone, invoiceMessageText(await translator(locale), messageInput(d, link)));
 }

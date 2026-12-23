@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { enabledMethods } from "@/lib/payments/methods";
 import { getPaymentGateway, paymentProvider, PaymentsUnavailableError } from "@/lib/payments/provider";
 import { amountDue } from "@/lib/payments/settle-plan";
+import { invoicePageUrl, publicOrigin } from "@/lib/site-url";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
 const schema = z.object({
@@ -49,18 +51,27 @@ export async function POST(request: Request) {
     throw err;
   }
 
-  const origin = new URL(request.url).origin;
-  const successUrl = `${origin}/${parsed.data.locale}/payment?paid=1&invoice=${invoice.id}`;
-  const session = await gateway.createCheckout({
-    amountAed: due,
-    invoiceNumber: invoice.invoice_number,
-    invoiceId: invoice.id,
-    method: parsed.data.method,
-    customerEmail: invoice.client_email ?? "payments@seedrixlearning.ae",
-    customerName: invoice.client_name,
-    successUrl,
-    cancelUrl: `${origin}/${parsed.data.locale}/payment/invoice/${invoice.id}`,
-  });
+  if (!enabledMethods().includes(parsed.data.method)) {
+    return NextResponse.json({ error: "method_unavailable" }, { status: 409 });
+  }
+
+  const origin = publicOrigin(request);
+  let session;
+  try {
+    session = await gateway.createCheckout({
+      amountAed: due,
+      invoiceNumber: invoice.invoice_number,
+      invoiceId: invoice.id,
+      method: parsed.data.method,
+      customerEmail: invoice.client_email ?? "payments@seedrixlearning.ae",
+      customerName: invoice.client_name,
+      successUrl: invoicePageUrl(origin, parsed.data.locale, invoice.id, true),
+      cancelUrl: invoicePageUrl(origin, parsed.data.locale, invoice.id),
+    });
+  } catch (err) {
+    console.error(`[payments] could not start ${parsed.data.method} for ${invoice.invoice_number}:`, (err as Error).message);
+    return NextResponse.json({ error: "provider_error" }, { status: 502 });
+  }
 
   await supabase.from("payments").insert({
     invoice_id: invoice.id,

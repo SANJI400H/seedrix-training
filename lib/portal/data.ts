@@ -8,6 +8,7 @@ import type {
   BankMatch,
   ClientPayment,
   Lead,
+  OutsideReport,
   Payout,
   Settings,
   Staff,
@@ -95,6 +96,9 @@ export const loadPayments = async (s: SupabaseClient) =>
   ]);
 export const loadPayouts = async (s: SupabaseClient) =>
   numify(await fetchAll<Payout>(s, "payouts", { order: "paid_on" }), ["amount"]);
+/** Owner only: row level security returns nothing for anyone else. */
+export const loadOutsideReports = async (s: SupabaseClient) =>
+  numify(await fetchAll<OutsideReport>(s, "outside_payment_reports", { order: "paid_on" }), ["amount"]);
 export const loadMatches = async (s: SupabaseClient) =>
   numify(await fetchAll<BankMatch>(s, "bank_matches", { order: "matched_at" }), ["matched_amount", "manual_amount"]);
 export const loadBankLines = async (s: SupabaseClient) =>

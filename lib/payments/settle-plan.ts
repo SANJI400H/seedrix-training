@@ -32,6 +32,19 @@ export function amountDue(inv: SettleInvoice): number {
   return Math.max(0, (cents(total) - cents(paid)) / 100);
 }
 
+export type InvoicePageState = "pay" | "confirming" | "paid" | "cancelled" | "closed";
+
+/**
+ * What the client's invoice page shows. Coming back from the payment page proves nothing:
+ * the invoice counts as paid only when the webhook has recorded the money.
+ */
+export function invoicePageState(inv: SettleInvoice, returned: boolean): InvoicePageState {
+  if (inv.status === "cancelled") return "cancelled";
+  if (inv.status === "paid") return "paid";
+  if (inv.status === "draft" || amountDue(inv) <= 0) return "closed";
+  return returned ? "confirming" : "pay";
+}
+
 export function planSettlement(inv: SettleInvoice, capturedAed: number | null): SettlePlan {
   if (inv.status === "cancelled") return { action: "reject", reason: "invoice is cancelled" };
   if (inv.kind === "receipt") return { action: "reject", reason: "receipts cannot be paid online" };

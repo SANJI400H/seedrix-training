@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
         method: METHOD_LABEL[p.method],
         rep: p.rep_id ? staffName.get(p.rep_id) ?? "" : "",
         teacher_share: p.teacher_share,
+        teacher_share_needed: p.teacher_share_pending ? "yes" : "",
         sales_pct: p.sales_pct,
         commission: p.commission,
         academy: p.academy,

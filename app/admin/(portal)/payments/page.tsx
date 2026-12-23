@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BankPill, MethodLabel } from "@/components/portal/bits";
+import { BankPill, MethodLabel, SharePill } from "@/components/portal/bits";
 import { Empty, Money, PageHeader, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
 import { bankState } from "@/lib/ledger/balances";
 import { fmtDate } from "@/lib/ledger/dates";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export const metadata = { title: "Payments in" };
 export const dynamic = "force-dynamic";
 
-type SP = { q?: string; rep?: string; bank?: string; method?: string; from?: string; to?: string; void?: string };
+type SP = { q?: string; rep?: string; bank?: string; method?: string; from?: string; to?: string; void?: string; share?: string };
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const { supabase, me } = await requireStaff();
@@ -36,6 +36,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       (!sp.rep || p.rep_id === sp.rep) &&
       (!sp.bank || (!p.void && st === sp.bank)) &&
       (!sp.method || (sp.method === "outside" ? OUTSIDE_ACCOUNT.includes(p.method) : p.method === sp.method)) &&
+      (sp.share !== "needed" || (!p.void && p.teacher_share_pending)) &&
       (!sp.from || p.paid_on >= sp.from) &&
       (!sp.to || p.paid_on <= sp.to)
     );
@@ -69,13 +70,14 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         </select>
         <select name="method" defaultValue={sp.method ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
           <option value="">Any method</option>
-          <option value="outside">Cash / paid to staff</option>
+          <option value="outside">Cash / paid to staff (old entries)</option>
           {PAYMENT_METHODS.map((m) => (
             <option key={m} value={m}>
               {METHOD_LABEL[m]}
             </option>
           ))}
         </select>
+        {sp.share ? <input type="hidden" name="share" value={sp.share} /> : null}
         <input type="date" name="from" defaultValue={sp.from} className={cn(inputCls, "flex-[1_1_130px]")} aria-label="From" />
         <input type="date" name="to" defaultValue={sp.to} className={cn(inputCls, "flex-[1_1_130px]")} aria-label="To" />
         <label className="flex items-center gap-2 text-sm font-bold">
@@ -128,7 +130,11 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                 <Td num>
                   <Money value={p.amount} />
                 </Td>
-                {manager ? (
+                {p.teacher_share_pending ? (
+                  <Td colSpan={manager ? 3 : 1}>
+                    <SharePill />
+                  </Td>
+                ) : manager ? (
                   <>
                     <Td num>
                       <Money value={p.teacher_share} />

@@ -2,9 +2,45 @@ import { timingSafeEqual } from "node:crypto";
 import type { PaymentGateway, PaymentMethod, WebhookEvent } from "./provider";
 
 /**
- * Network International N-Genius Online.
- * Tabby and Tamara are enabled on the N-Genius outlet (native BNPL),
- * then selected here via the payment method so both BNPL rails share one integration.
+ * `merchantAttributes.offerOnly` limits the N-Genius payment page to the listed methods.
+ * Upper case, and N-Genius refuses the order if the method is not set up on the outlet.
+ * https://docs.ngenius-payments.com/reference/selective-payment-method-on-hosted-paypage
+ *
+ * TABBY is in that documented list. TAMARA is NOT (checked December 2026): confirm the
+ * value with Network International before setting PAYMENT_TAMARA_ENABLED=true.
+ * Card sends no limit, so the page shows whatever the outlet has, including wallets.
+ */
+const OFFER_ONLY: Record<PaymentMethod, string | undefined> = {
+  card: undefined,
+  tabby: "TABBY",
+  tamara: "TAMARA",
+};
+
+export type CheckoutInput = Parameters<PaymentGateway["createCheckout"]>[0];
+
+/** The create-order request body. Pure, so it is unit-tested. */
+export function buildOrder(input: CheckoutInput) {
+  // firstName and lastName are both required when billingAddress is sent
+  const [firstName, ...rest] = input.customerName.trim().split(/\s+/);
+  const offerOnly = OFFER_ONLY[input.method];
+  return {
+    action: "SALE",
+    amount: { currencyCode: "AED", value: Math.round(input.amountAed * 100) },
+    merchantAttributes: {
+      redirectUrl: input.successUrl,
+      cancelUrl: input.cancelUrl,
+      skipConfirmationPage: true,
+      ...(offerOnly ? { offerOnly } : {}),
+    },
+    emailAddress: input.customerEmail,
+    billingAddress: { firstName, lastName: rest.join(" ") || firstName },
+    merchantOrderReference: input.invoiceNumber,
+    merchantDefinedData: { invoiceId: input.invoiceId },
+  };
+}
+
+/**
+ * Network International N-Genius Online (hosted payment page).
  * Docs: https://docs.ngenius-payments.com
  */
 export class NGeniusGateway implements PaymentGateway {
@@ -30,25 +66,10 @@ export class NGeniusGateway implements PaymentGateway {
     return json.access_token;
   }
 
-  async createCheckout(input: {
-    amountAed: number;
-    invoiceNumber: string;
-    invoiceId: string;
-    method: PaymentMethod;
-    customerEmail: string;
-    customerName: string;
-    successUrl: string;
-    cancelUrl: string;
-  }) {
+  async createCheckout(input: CheckoutInput) {
     const token = await this.accessToken();
     const outlet = process.env.NGENIUS_OUTLET_ID;
     if (!outlet) throw new Error("NGENIUS_OUTLET_ID missing");
-
-    const paymentMethodMap: Record<PaymentMethod, string | undefined> = {
-      card: undefined,
-      tabby: "TABBY",
-      tamara: "TAMARA",
-    };
 
     const res = await fetch(
       `${this.base()}/transactions/outlets/${outlet}/orders`,
@@ -59,23 +80,7 @@ export class NGeniusGateway implements PaymentGateway {
           "Content-Type": "application/vnd.ni-payment.v2+json",
           Accept: "application/vnd.ni-payment.v2+json",
         },
-        body: JSON.stringify({
-          action: "SALE",
-          amount: {
-            currencyCode: "AED",
-            value: Math.round(input.amountAed * 100),
-          },
-          merchantAttributes: {
-            redirectUrl: input.successUrl,
-            cancelUrl: input.cancelUrl,
-            skipConfirmationPage: true,
-          },
-          emailAddress: input.customerEmail,
-          billingAddress: { firstName: input.customerName },
-          merchantOrderReference: input.invoiceNumber,
-          merchantDefinedData: { invoiceId: input.invoiceId },
-          paymentMethod: paymentMethodMap[input.method],
-        }),
+        body: JSON.stringify(buildOrder(input)),
       },
     );
 

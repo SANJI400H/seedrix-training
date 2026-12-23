@@ -21,6 +21,7 @@ const MONEY = new Set([
 export const TABLE_LABEL: Record<string, string> = {
   client_payments: "Payment",
   payouts: "Payout",
+  outside_payment_reports: "Paid outside the company",
   students: "Student",
   leads: "Lead",
   lead_notes: "Lead note",
@@ -66,6 +67,8 @@ export function auditSummary(e: Pick<AuditEntry, "table_name" | "before" | "afte
       return `AED ${show("amount", r.amount)} on ${r.paid_on ?? ""}${r.void ? " (void: " + (r.void_reason ?? "") + ")" : ""}`;
     case "payouts":
       return `${r.type ?? ""} AED ${show("amount", r.amount)} to ${r.payee ?? ""}${r.void ? " (void: " + (r.void_reason ?? "") + ")" : ""}`;
+    case "outside_payment_reports":
+      return `AED ${show("amount", r.amount)} on ${r.paid_on ?? ""}: ${show("note", r.note)}`;
     case "students":
       return `${r.name ?? ""} · fee ${show("agreed_fee", r.agreed_fee)}`;
     case "leads":
@@ -95,6 +98,7 @@ export function auditLink(table: string, rowId: string | null, row: Record<strin
   if (!rowId) return null;
   if (table === "client_payments") return `/admin/payments/${rowId}`;
   if (table === "payouts") return `/admin/payouts/${rowId}`;
+  if (table === "outside_payment_reports") return "/admin/outside";
   if (table === "students") return `/admin/students/${rowId}`;
   if (table === "leads") return `/admin/leads/${rowId}`;
   if (table === "lead_notes" && row?.lead_id) return `/admin/leads/${row.lead_id}`;

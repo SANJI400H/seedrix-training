@@ -7,9 +7,9 @@ import { findPossibleDuplicates, overpaymentBy } from "@/lib/ledger/balances";
 import { fmtDate, todayDubai } from "@/lib/ledger/dates";
 import { aed, toCents } from "@/lib/ledger/money";
 import type { ActionState } from "@/lib/portal/action-state";
-import { isManager, requireStaff } from "@/lib/portal/auth";
+import { isManager, requireManager, requireStaff } from "@/lib/portal/auth";
 import { confirmed, dbError, formObject, isoDate, money, optText, optUuid, reqText, zodErrors } from "@/lib/portal/forms";
-import { PAYMENT_METHODS, type BankMatch, type ClientPayment, type Student } from "@/lib/portal/types";
+import { NEW_PAYMENT_METHODS, PAYMENT_METHODS, methodChoices, type BankMatch, type ClientPayment, type Student } from "@/lib/portal/types";
 
 const paymentSchema = z
   .object({
@@ -24,10 +24,11 @@ const paymentSchema = z
     bank_ref: optText,
     rep_id: optUuid,
     invoice_id: optUuid,
-    teacher_share: money("Teacher share"),
+    // absent only when a rep edits a payment whose share is still to be entered by a manager
+    teacher_share: money("Teacher share").optional(),
     note: optText,
   })
-  .refine((v) => v.teacher_share <= v.amount, {
+  .refine((v) => (v.teacher_share ?? 0) <= v.amount, {
     message: "The teacher's share can't be more than the payment",
     path: ["teacher_share"],
   })
@@ -53,6 +54,17 @@ export async function savePayment(id: string | null, _: ActionState, fd: FormDat
     existing = (data as ClientPayment | null) ?? null;
     if (!existing) return { error: "Payment not found" };
     if (existing.void) return { error: "This payment is void. Restore it first (owner/admin)." };
+  }
+
+  if (!methodChoices(NEW_PAYMENT_METHODS, existing?.method).includes(v.method)) {
+    return {
+      error: "Client payments can only be a bank transfer or a card payment. Cash and personal accounts are not allowed.",
+      fieldErrors: { method: "Not allowed" },
+    };
+  }
+  const shareStaysPending = !!existing?.teacher_share_pending && !isManager(me.role);
+  if (!shareStaysPending && v.teacher_share === undefined) {
+    return { error: "Enter the teacher's share. Use 0 only if no teacher is paid from this payment.", fieldErrors: { teacher_share: "Required" } };
   }
 
   // Warnings that need an explicit confirm --------------------------------
@@ -130,7 +142,7 @@ export async function savePayment(id: string | null, _: ActionState, fd: FormDat
     bank_ref: v.bank_ref,
     // sales: the database sets the rep to the person recording it
     rep_id: isManager(me.role) ? v.rep_id : me.staff.id,
-    teacher_share: v.teacher_share,
+    ...(shareStaysPending ? {} : { teacher_share: v.teacher_share, teacher_share_pending: false }),
     ...(v.invoice_id ? { invoice_id: v.invoice_id } : {}),
     note: v.note,
     duplicate_confirmed: duplicateConfirmed,
@@ -151,6 +163,42 @@ export async function savePayment(id: string | null, _: ActionState, fd: FormDat
   revalidatePath("/admin/payments");
   revalidatePath("/admin");
   redirect(`/admin/payments/${savedId}?saved=1`);
+}
+
+const shareSchema = z.object({
+  teacher_share: z
+    .string({ required_error: "Enter the teacher's share" })
+    .pipe(money("Teacher share")),
+});
+
+/** Owner/admin enters the teacher share of an online payment, which releases its commission. */
+export async function confirmTeacherShare(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  const { supabase } = await requireManager();
+  const parsed = shareSchema.safeParse(formObject(fd));
+  if (!parsed.success) return zodErrors(parsed.error);
+  const { data: p } = await supabase.from("client_payments").select("amount, void, teacher_share_pending").eq("id", id).maybeSingle();
+  if (!p) return { error: "Payment not found" };
+  if (p.void) return { error: "This payment is void." };
+  if (!p.teacher_share_pending) return { error: "The teacher share was already entered. Reload the page." };
+  const share = parsed.data.teacher_share;
+  if (toCents(share) > toCents(p.amount)) {
+    return { error: "The teacher's share can't be more than the payment", fieldErrors: { teacher_share: "Too high" } };
+  }
+  if (toCents(share) === 0 && !confirmed(fd)) {
+    return { confirm: ["A share of 0 means no teacher is paid from this payment, and commission is worked out on the full amount."] };
+  }
+  const { data, error } = await supabase
+    .from("client_payments")
+    .update({ teacher_share: share, teacher_share_pending: false })
+    .eq("id", id)
+    .eq("teacher_share_pending", true)
+    .select("id");
+  if (error) return dbError(error);
+  if (!data?.length) return { error: "The teacher share was already entered. Reload the page." };
+  revalidatePath(`/admin/payments/${id}`);
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin");
+  return { ok: true, message: "Teacher share saved. Commission is now worked out." };
 }
 
 const voidSchema = z.object({ void_reason: reqText("Reason") });

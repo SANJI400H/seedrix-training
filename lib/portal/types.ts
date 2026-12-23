@@ -181,6 +181,7 @@ export type Student = {
   created_at: string;
 };
 
+/** Every method that exists on record. Cash and staff are kept only so old entries still display. */
 export const PAYMENT_METHODS = ["bank_transfer", "card", "cash", "staff"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const METHOD_LABEL: Record<PaymentMethod, string> = {
@@ -189,6 +190,14 @@ export const METHOD_LABEL: Record<PaymentMethod, string> = {
   cash: "Cash",
   staff: "Paid to a staff member",
 };
+/** Allowed for new entries. The database enforces the same lists (migration 005). */
+export const NEW_PAYMENT_METHODS: PaymentMethod[] = ["bank_transfer", "card"];
+export const NEW_PAYOUT_METHODS: PaymentMethod[] = ["bank_transfer"];
+/** Methods to offer in a form: the allowed ones, plus the entry's own old one when editing. */
+export function methodChoices(allowed: PaymentMethod[], current?: PaymentMethod | null): PaymentMethod[] {
+  return current && !allowed.includes(current) ? [...allowed, current] : allowed;
+}
+
 /** Money that did not go straight into the company account. */
 export const OUTSIDE_ACCOUNT: PaymentMethod[] = ["cash", "staff"];
 
@@ -203,6 +212,8 @@ export type ClientPayment = {
   bank_ref: string | null;
   rep_id: string | null;
   teacher_share: number;
+  /** True until an owner or admin enters the teacher share. Commission is 0 until then. */
+  teacher_share_pending: boolean;
   sales_pct: number;
   commission: number;
   academy: number;
@@ -248,6 +259,27 @@ export type Payout = {
   created_at: string;
   created_by: string | null;
   updated_at: string;
+};
+
+/** Owner only: money a client paid in cash or to a personal account. Never counted as received. */
+export type OutsideReport = {
+  id: string;
+  paid_on: string;
+  student_id: string;
+  amount: number;
+  how: "cash" | "personal_account";
+  received_by_staff_id: string | null;
+  received_by: string | null;
+  payer_name: string | null;
+  note: string;
+  client_payment_id: string | null;
+  closed: boolean;
+  closed_reason: string | null;
+  created_at: string;
+};
+export const OUTSIDE_HOW_LABEL: Record<OutsideReport["how"], string> = {
+  cash: "Cash",
+  personal_account: "Personal account",
 };
 
 export type BankLine = {

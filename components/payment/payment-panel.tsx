@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
+import type { PaymentMethod } from "@/lib/payments/provider";
 
 export type CheckoutOption = { code: string; label: string; priceAed: number };
 
@@ -13,12 +14,12 @@ export function PaymentPanel({
   locale,
   options,
   selected,
-  paidInvoiceId,
+  methods,
 }: {
   locale: string;
   options: CheckoutOption[];
   selected?: string;
-  paidInvoiceId?: string;
+  methods: PaymentMethod[];
 }) {
   const t = useTranslations("paymentPage");
 
@@ -28,20 +29,6 @@ export function PaymentPanel({
         {t("title")}
       </h1>
       <p className="mt-4 max-w-3xl leading-relaxed">{t("intro")}</p>
-      {paidInvoiceId ? (
-        <div className="mt-6 rounded-[12px] border border-seedrix-green bg-seedrix-mint/20 p-5">
-          <h2 className="text-lg font-bold text-seedrix-darkest">
-            {t("successTitle")}
-          </h2>
-          <p className="mt-2 text-sm">{t("successBody")}</p>
-          <a
-            href={`/api/payments/invoice-pdf?id=${paidInvoiceId}`}
-            className="mt-3 inline-block text-sm font-bold text-seedrix-green"
-          >
-            {t("downloadInvoice")}
-          </a>
-        </div>
-      ) : null}
       <p className="mt-4 rounded-[8px] bg-seedrix-mint/20 px-4 py-3 text-sm font-bold text-seedrix-darkest">
         {t("noCash")}
       </p>
@@ -52,7 +39,11 @@ export function PaymentPanel({
             {t("pathATitle")}
           </h2>
           <p className="mt-2 text-sm leading-relaxed">{t("pathABody")}</p>
-          <CheckoutForm locale={locale} options={options} selected={selected} />
+          {methods.length ? (
+            <CheckoutForm locale={locale} options={options} selected={selected} methods={methods} />
+          ) : (
+            <p className="mt-6 text-sm font-bold">{t("onlineUnavailable")}</p>
+          )}
         </section>
         <section className="rounded-[12px] border border-seedrix-darkest/10 p-6">
           <h2 className="text-xl font-bold text-seedrix-dark-green">
@@ -70,10 +61,12 @@ function CheckoutForm({
   locale,
   options,
   selected,
+  methods,
 }: {
   locale: string;
   options: CheckoutOption[];
   selected?: string;
+  methods: PaymentMethod[];
 }) {
   const t = useTranslations("paymentPage");
   const tf = useTranslations("form");
@@ -138,22 +131,16 @@ function CheckoutForm({
       <fieldset>
         <legend className="text-sm font-bold">{t("payFull")}</legend>
         <div className="mt-2 flex flex-wrap gap-3">
-          {(
-            [
-              ["card", t("card")],
-              ["tabby", t("tabby")],
-              ["tamara", t("tamara")],
-            ] as const
-          ).map(([value, label]) => (
+          {methods.map((value, i) => (
             <label key={value} className="inline-flex items-center gap-2 text-sm">
               <input
                 type="radio"
                 name="method"
                 value={value}
-                defaultChecked={value === "card"}
+                defaultChecked={i === 0}
                 className="accent-seedrix-green"
               />
-              {label}
+              {t(value)}
             </label>
           ))}
         </div>

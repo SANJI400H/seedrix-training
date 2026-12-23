@@ -421,9 +421,6 @@
     "invoiceRecruit": "Your Recruit",
     "invoiceStatus": "Status",
     "alreadyPaid": "This invoice is already paid.",
-    "successTitle": "Payment received",
-    "successBody": "Your official Seedrix invoice has been emailed to you.",
-    "downloadInvoice": "Download invoice",
     "statusPaid": "Paid",
     "statusPartial": "Partly paid",
     "statusUnpaid": "Unpaid",
@@ -432,7 +429,26 @@
     "amountPaid": "Paid",
     "amountDue": "Balance due",
     "invoiceStudent": "Student",
-    "payBalanceBank": "Pay the balance by bank transfer to the account on the PDF, quoting the invoice number."
+    "payBalanceBank": "Pay the balance by bank transfer to the account on the PDF, quoting the invoice number.",
+    "payError": "Payment could not start. Please try again, or message us on WhatsApp.",
+    "notPayable": "This invoice can no longer be paid. Please message us on WhatsApp.",
+    "chooseMethod": "Choose how to pay",
+    "payAmount": "Pay AED {amount}",
+    "payOnlineTitle": "Pay online",
+    "bankTitle": "Pay by bank transfer",
+    "bankOrTitle": "Or pay by bank transfer",
+    "bankAccountName": "Account name",
+    "bankName": "Bank",
+    "bankIban": "IBAN",
+    "bankReference": "Payment reference",
+    "invoiceTitle": "Your invoice",
+    "invoicePackage": "Package",
+    "onlineUnavailable": "Online payment is not available right now. Please message us on WhatsApp.",
+    "payWarning": "Pay only through this link or to the Seedrix LLC account on your invoice. Never pay cash or a personal account.",
+    "confirmingTitle": "We are confirming your payment",
+    "confirmingBody": "This usually takes less than a minute. This page updates by itself, so please do not pay again.",
+    "confirmingSlow": "This is taking longer than usual. If money left your account, please do not pay again. Message us on WhatsApp with your invoice number.",
+    "confirmingRetry": "I did not finish paying. Go back to the invoice."
   },
   "termsPage": {
     "title": "Terms & Conditions",
@@ -636,5 +652,20 @@
   "servicesIndex": {
     "familyTitle": "Tutoring for your family",
     "proTitle": "For companies and professionals"
+  },
+  "invoiceMessage": {
+    "hello": "Hello {name},",
+    "billIntro": "Here is your Seedrix Learning invoice {number}.",
+    "student": "Student: {student}",
+    "package": "Package: {package}",
+    "amount": "Amount to pay: AED {amount}",
+    "payHere": "See your invoice and how to pay:",
+    "warning": "Pay only through this link or to the Seedrix LLC account on your invoice. Never pay cash or a personal account.",
+    "receiptIntro": "Thank you for your payment of AED {amount}. Your receipt {number}:",
+    "subjectBill": "Invoice {number} | {company}",
+    "subjectReceipt": "Receipt {number} | {company}",
+    "attached": "The invoice is attached as a PDF.",
+    "button": "View invoice and pay",
+    "buttonReceipt": "View receipt"
   }
 }

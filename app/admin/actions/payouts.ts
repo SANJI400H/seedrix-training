@@ -10,7 +10,9 @@ import type { ActionState } from "@/lib/portal/action-state";
 import { isManager, requireManager } from "@/lib/portal/auth";
 import { confirmed, dbError, formObject, isoDate, money, optText, optUuid, reqText, zodErrors } from "@/lib/portal/forms";
 import {
+  NEW_PAYOUT_METHODS,
   PAYMENT_METHODS,
+  methodChoices,
   PAYOUT_LABEL,
   PAYOUT_TYPES,
   type BankMatch,
@@ -45,6 +47,10 @@ export async function savePayout(id: string | null, _: ActionState, fd: FormData
     if (existing.void) return { error: "This payout is void. Restore it first (owner/admin)." };
   }
 
+  if (!methodChoices(NEW_PAYOUT_METHODS, existing?.method).includes(v.method)) {
+    return { error: "Payouts can only be made by bank transfer from the company account.", fieldErrors: { method: "Not allowed" } };
+  }
+
   // Resolve payee name from the chosen teacher / staff member
   let payee = v.payee;
   const teacherId = v.type === "teacher" ? v.teacher_id : null;
@@ -67,6 +73,9 @@ export async function savePayout(id: string | null, _: ActionState, fd: FormData
       supabase.from("payouts").select("*").eq("client_payment_id", v.client_payment_id),
     ]);
     if (!payment) return { error: "Linked client payment not found" };
+    if (v.type === "commission" && (payment as ClientPayment).teacher_share_pending) {
+      return { error: "Commission can't be paid yet: enter the teacher share on this payment first." };
+    }
     if ((payment as ClientPayment).void) warnings.push("The linked client payment is void.");
     const c = checkPayout(
       { ...(payment as ClientPayment), amount: Number(payment.amount) },

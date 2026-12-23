@@ -421,9 +421,6 @@
     "invoiceRecruit": "مندوبك",
     "invoiceStatus": "الحالة",
     "alreadyPaid": "هذه الفاتورة مدفوعة مسبقاً.",
-    "successTitle": "تم استلام الدفع",
-    "successBody": "أُرسلت فاتورة سيدركس الرسمية إلى بريدك.",
-    "downloadInvoice": "تنزيل الفاتورة",
     "statusPaid": "مدفوعة",
     "statusPartial": "مدفوعة جزئياً",
     "statusUnpaid": "غير مدفوعة",
@@ -432,7 +429,26 @@
     "amountPaid": "المدفوع",
     "amountDue": "المبلغ المتبقي",
     "invoiceStudent": "الطالب",
-    "payBalanceBank": "ادفع المبلغ المتبقي بتحويل بنكي إلى الحساب المذكور في ملف PDF مع ذكر رقم الفاتورة."
+    "payBalanceBank": "ادفع المبلغ المتبقي بتحويل بنكي إلى الحساب المذكور في ملف PDF مع ذكر رقم الفاتورة.",
+    "payError": "تعذر بدء عملية الدفع. حاول مرة أخرى، أو راسلنا عبر واتساب.",
+    "notPayable": "لم يعد بالإمكان دفع هذه الفاتورة. راسلنا عبر واتساب.",
+    "chooseMethod": "اختر طريقة الدفع",
+    "payAmount": "ادفع {amount} درهم",
+    "payOnlineTitle": "الدفع عبر الإنترنت",
+    "bankTitle": "الدفع بالتحويل البنكي",
+    "bankOrTitle": "أو ادفع بالتحويل البنكي",
+    "bankAccountName": "اسم الحساب",
+    "bankName": "البنك",
+    "bankIban": "رقم الآيبان",
+    "bankReference": "مرجع الدفع",
+    "invoiceTitle": "فاتورتك",
+    "invoicePackage": "الباقة",
+    "onlineUnavailable": "الدفع عبر الإنترنت غير متاح حالياً. راسلنا عبر واتساب.",
+    "payWarning": "ادفع فقط عبر هذا الرابط أو إلى حساب Seedrix LLC المذكور في فاتورتك. لا تدفع نقداً أبداً ولا إلى حساب شخصي.",
+    "confirmingTitle": "نحن نؤكد عملية الدفع",
+    "confirmingBody": "يستغرق ذلك عادةً أقل من دقيقة. تُحدَّث هذه الصفحة تلقائياً، لذا يرجى عدم الدفع مرة أخرى.",
+    "confirmingSlow": "يستغرق التأكيد وقتاً أطول من المعتاد. إذا خُصم المبلغ من حسابك، فلا تدفع مرة أخرى. راسلنا عبر واتساب مع رقم الفاتورة.",
+    "confirmingRetry": "لم أُكمل الدفع. العودة إلى الفاتورة."
   },
   "termsPage": {
     "title": "الشروط والأحكام",
@@ -636,5 +652,20 @@
   "servicesIndex": {
     "familyTitle": "دروس لعائلتك",
     "proTitle": "للشركات والمهنيين"
+  },
+  "invoiceMessage": {
+    "hello": "مرحباً {name}،",
+    "billIntro": "هذه فاتورتك من سيدركس للتعلّم رقم {number}.",
+    "student": "الطالب: {student}",
+    "package": "الباقة: {package}",
+    "amount": "المبلغ المطلوب: {amount} درهم",
+    "payHere": "اطّلع على فاتورتك وطريقة الدفع:",
+    "warning": "ادفع فقط عبر هذا الرابط أو إلى حساب Seedrix LLC المذكور في فاتورتك. لا تدفع نقداً أبداً ولا إلى حساب شخصي.",
+    "receiptIntro": "شكراً لك على دفع {amount} درهم. إيصالك رقم {number}:",
+    "subjectBill": "فاتورة {number} | {company}",
+    "subjectReceipt": "إيصال {number} | {company}",
+    "attached": "الفاتورة مرفقة بصيغة PDF.",
+    "button": "عرض الفاتورة والدفع",
+    "buttonReceipt": "عرض الإيصال"
   }
 }

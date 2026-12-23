@@ -16,7 +16,7 @@ The server is shared with seedrix.co. Its nginx config (repo `seedrix-co/Seedrix
 | Image | ECR `seedrix-learning` (ap-south-1) |
 | CI role | IAM role `seedrix-github-deploy`, also trusted for `repo:SANJI400H/seedrix-training` (main + `production` environment); its ARN is the repo variable `AWS_DEPLOY_ROLE_ARN` |
 | Public build values | GitHub repo variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, optional `NEXT_PUBLIC_SITE_URL` (default `https://seedrixlearning.ae`), `NEXT_PUBLIC_EMAIL`, `NEXT_PUBLIC_INSTAGRAM`, `NEXT_PUBLIC_LINKEDIN` |
-| Server secrets | SSM Parameter Store `/seedrix/prod/LEARNING_<NAME>` (SecureString): `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `RESEND_FROM`, `SEEDRIX_TEAM_EMAIL`, `INVOICE_ADMIN_SECRET`, `PAYMENT_PROVIDER`, `NGENIUS_*`, `LEAD_INGEST_SECRET`, `META_*` |
+| Server secrets | SSM Parameter Store `/seedrix/prod/LEARNING_<NAME>` (SecureString): `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `RESEND_FROM`, `SEEDRIX_TEAM_EMAIL`, `INVOICE_ADMIN_SECRET`, `PAYMENT_PROVIDER`, `NGENIUS_*`, `PAYMENT_CARD_ENABLED`, `PAYMENT_TABBY_ENABLED`, `PAYMENT_TAMARA_ENABLED`, `LEAD_INGEST_SECRET`, `META_*` |
 | Cloudflare | Zone `seedrixlearning.ae`: proxied A records for `@` and `www` → 65.1.0.25, SSL/TLS mode **Full** |
 
 ## Everyday use
