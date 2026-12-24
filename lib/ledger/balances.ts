@@ -42,7 +42,7 @@ export function dueFor(payment: PaymentLike, type: PayoutType): number | null {
   if (type === "teacher") return Number(payment.teacher_share);
   if (type === "commission") return Number(payment.commission);
   if (type === "refund") return Number(payment.amount);
-  return null; // "other" has no due amount
+  return null; // "other" and "unconfirmed" have no due amount
 }
 
 /** Already paid out against a payment for a type (non-void), optionally ignoring one payout (when editing). */
@@ -114,7 +114,7 @@ export function payoutsOverDue(payments: PaymentLike[], payouts: PayoutLike[]) {
   const byId = new Map(payments.map((p) => [p.id, p]));
   const seen = new Set<string>();
   for (const o of live(payouts)) {
-    if (!o.client_payment_id || o.type === "other") continue;
+    if (!o.client_payment_id || o.type === "other" || o.type === "unconfirmed") continue;
     const key = `${o.client_payment_id}:${o.type}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -204,6 +204,8 @@ export type Totals = {
   academy: number;
   refunds: number;
   other: number;
+  /** Money out that nobody has identified yet. */
+  unconfirmed: number;
   clientsOwe: number;
 };
 
@@ -224,6 +226,7 @@ export function totals(
   const commissionPaid = c(O.filter((o) => o.type === "commission"));
   const refunds = c(O.filter((o) => o.type === "refund"));
   const other = c(O.filter((o) => o.type === "other"));
+  const unconfirmed = c(O.filter((o) => o.type === "unconfirmed"));
   let clientsOwe = 0;
   for (const s of students) {
     if (s.status === "archived" || s.status === "cancelled") continue;
@@ -243,6 +246,7 @@ export function totals(
     academy: fromCents(academy),
     refunds: fromCents(refunds),
     other: fromCents(other),
+    unconfirmed: fromCents(unconfirmed),
     clientsOwe: fromCents(clientsOwe),
   };
 }

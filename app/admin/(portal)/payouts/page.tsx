@@ -106,6 +106,12 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
                       <Link href={`/admin/payments/${p.id}`} className="hover:underline">
                         {fmtDate(p.paid_on)} · {studentById.get(p.student_id)?.name}
                       </Link>
+                    ) : o.enrolment_id ? (
+                      <Link href={`/admin/enrolments/${o.enrolment_id}`} className="hover:underline">
+                        Linked to enrolment
+                      </Link>
+                    ) : o.type === "unconfirmed" ? (
+                      <Pill tone="warn">To confirm</Pill>
                     ) : o.type === "teacher" || o.type === "commission" ? (
                       <Pill tone="warn">Not linked</Pill>
                     ) : (

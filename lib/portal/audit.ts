@@ -14,6 +14,10 @@ const MONEY = new Set([
   "sales_pct",
   "rate_aed",
   "balance",
+  "teacher_due",
+  "commission_due",
+  "commission_fixed",
+  "teacher_pay",
   "amount_aed",
   "total_aed",
 ]);
@@ -31,6 +35,10 @@ export const TABLE_LABEL: Record<string, string> = {
   bank_matches: "Bank match",
   invoices: "Invoice",
   inquiries: "Website enquiry",
+  clients: "Client",
+  enrolments: "Enrolment",
+  classes: "Class",
+  record_questions: "Question",
 };
 
 function show(key: string, v: unknown): string {
@@ -86,6 +94,14 @@ export function auditSummary(e: Pick<AuditEntry, "table_name" | "before" | "afte
       return `${r.full_name ?? ""} · ${r.service ?? ""}`;
     case "settings":
       return `Split ${show("sales_pct", r.sales_pct)} sales`;
+    case "clients":
+      return String(r.name ?? "");
+    case "enrolments":
+      return `${r.external_ref ?? ""} · ${r.course ?? ""}`;
+    case "classes":
+      return `Class on ${r.held_on ?? ""}`;
+    case "record_questions":
+      return show("question", r.question);
     default:
       return "";
   }
@@ -97,6 +113,9 @@ export function auditLink(table: string, rowId: string | null, row: Record<strin
   if (table === "payouts") return `/admin/payouts/${rowId}`;
   if (table === "students") return `/admin/students/${rowId}`;
   if (table === "leads") return `/admin/leads/${rowId}`;
+  if (table === "clients") return `/admin/clients/${rowId}`;
+  if (table === "enrolments") return `/admin/enrolments/${rowId}`;
+  if (table === "classes" && row?.enrolment_id) return `/admin/enrolments/${row.enrolment_id}`;
   if (table === "lead_notes" && row?.lead_id) return `/admin/leads/${row.lead_id}`;
   if (table === "bank_matches") {
     if (row?.client_payment_id) return `/admin/payments/${row.client_payment_id}`;

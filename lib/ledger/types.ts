@@ -14,7 +14,7 @@ export type PaymentLike = {
   rep_id?: string | null;
 };
 
-export type PayoutType = "teacher" | "commission" | "refund" | "other";
+export type PayoutType = "teacher" | "commission" | "refund" | "other" | "unconfirmed";
 
 export type PayoutLike = {
   id: string;

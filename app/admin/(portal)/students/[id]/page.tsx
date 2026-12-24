@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import { issueBill, updateStudent } from "@/app/admin/actions/students";
 import { ActionForm } from "@/components/portal/action-form";
 import { BalancePill, BankPill, ContactLinks, InvoiceStatusPill, MethodLabel } from "@/components/portal/bits";
+import { OnboardingCard } from "@/components/portal/onboarding-card";
 import { StudentFields } from "@/components/portal/student-fields";
 import { Card, Field, Grid, Kpi, Money, PageHeader, SectionTitle, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
 import { bankState, paidByStudent, studentBalance } from "@/lib/ledger/balances";
 import { fmtDate } from "@/lib/ledger/dates";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { loadClients, loadMatches, loadStaff, loadTeachers } from "@/lib/portal/data";
-import { CURRICULUM_LABEL, DELIVERY_LABEL, PAYOUT_LABEL, type ClientPayment, type Invoice, type Payout, type Student } from "@/lib/portal/types";
+import { CURRICULUM_LABEL, DELIVERY_LABEL, ENROLMENT_LABEL, PAYOUT_LABEL, type ClientPayment, type Enrolment, type Invoice, type Payout, type Student } from "@/lib/portal/types";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -18,10 +19,11 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const { supabase, me } = await requireStaff();
   const manager = isManager(me.role);
-  const [{ data: st }, { data: pays }, { data: invs }, staff, teachers, matches, clients] = await Promise.all([
+  const [{ data: st }, { data: pays }, { data: invs }, { data: ens }, staff, teachers, matches, clients] = await Promise.all([
     supabase.from("students").select("*").eq("id", id).maybeSingle(),
     supabase.from("client_payments").select("*").eq("student_id", id).order("paid_on", { ascending: false }),
     supabase.from("invoices").select("*").eq("student_id", id).order("created_at", { ascending: false }),
+    supabase.from("enrolments").select("*").eq("student_id", id).order("start_date", { ascending: false, nullsFirst: false }),
     loadStaff(supabase),
     loadTeachers(supabase),
     loadMatches(supabase),
@@ -36,6 +38,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
     commission: Number(p.commission),
     academy: Number(p.academy),
   }));
+  const enrolments = (ens ?? []) as Enrolment[];
   const invoices = (invs ?? []) as Invoice[];
   const payIds = payments.map((p) => p.id);
   const { data: outs } =
@@ -122,6 +125,42 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
         </dl>
         {student.notes ? <p className="mt-2 whitespace-pre-wrap text-sm text-seedrix-black/70">{student.notes}</p> : null}
       </Card>
+
+      <Card>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <SectionTitle>Enrolments</SectionTitle>
+          {manager ? (
+            <Link href={`/admin/enrolments/new?student=${id}`} className={linkBtnOutline}>
+              Add course or renewal
+            </Link>
+          ) : null}
+        </div>
+        <ul className="flex flex-col gap-1 text-sm">
+          {enrolments.map((e) => (
+            <li key={e.id} className="flex flex-wrap justify-between gap-2">
+              <Link href={`/admin/enrolments/${e.id}`} className="font-bold hover:underline">
+                {e.course ?? "Course"}
+                {e.start_date ? ` · ${fmtDate(e.start_date)}` : ""}
+              </Link>
+              <span className="text-seedrix-black/60">
+                {ENROLMENT_LABEL[e.status]}
+                {e.agreed_fee !== null ? (
+                  <>
+                    {" "}
+                    · AED <Money value={Number(e.agreed_fee)} />
+                  </>
+                ) : null}
+              </span>
+            </li>
+          ))}
+          {!enrolments.length ? <li className="text-seedrix-black/55">No courses recorded yet.</li> : null}
+        </ul>
+        {enrolments.length ? (
+          <p className="mt-2 text-xs text-seedrix-black/55">The agreed fee is the total of these courses. Change it on the enrolment.</p>
+        ) : null}
+      </Card>
+
+      <OnboardingCard entity="students" id={id} row={student} isOwner={me.role === "owner"} />
 
       <section className="flex flex-col gap-2">
         <SectionTitle>Payments</SectionTitle>

@@ -24,6 +24,7 @@ const paymentSchema = z
     bank_ref: optText,
     rep_id: optUuid,
     invoice_id: optUuid,
+    enrolment_id: optUuid,
     teacher_share: money("Teacher share"),
     note: optText,
   })
@@ -131,6 +132,7 @@ export async function savePayment(id: string | null, _: ActionState, fd: FormDat
     // sales: the database sets the rep to the person recording it
     rep_id: isManager(me.role) ? v.rep_id : me.staff.id,
     teacher_share: v.teacher_share,
+    enrolment_id: v.student_id === "__new" ? null : v.enrolment_id,
     ...(v.invoice_id ? { invoice_id: v.invoice_id } : {}),
     note: v.note,
     duplicate_confirmed: duplicateConfirmed,

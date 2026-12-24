@@ -249,3 +249,31 @@ The same formulas live in `lib/ledger/*.ts` (with tests: `npm test`) and in the 
 - Tests: `npm test` (vitest) covers the split, balances, overpay/due checks, duplicate detection, bank CSV parsing and match suggestions, the workbook date and teacher-name logic, lead source mapping from UTMs, phone normalisation and de-duplication, the Meta signature check and field mapping, and invoice totals (partial payments, VAT on/off).
 - RLS tests: `npm run test:rls` runs `supabase/tests/rls_roles.sql` against `$DATABASE_URL` (default `postgres://postgres@localhost:54322/postgres`) inside a transaction that is rolled back. It proves, as each role, that a sales user cannot read another rep's leads / students / payments, cannot read teacher pay or bank details, cannot create payouts, cannot read bank lines, and that admin cannot change settings or roles.
 - The audit log can only be bypassed by a database superuser disabling triggers (e.g. from the Supabase SQL editor). Keep dashboard access to the owner.
+
+## Master workbook: enrolments, import and backup (migration 005)
+
+**Put it live in this order:** 1) take a database backup, 2) run `supabase/migrations/005_master_workbook.sql` in the Supabase SQL editor, 3) deploy the code. The new pages fail if the code goes live before the migration.
+
+- **Enrolments**: one record for each course sold or renewed: price, classes, teacher, teacher pay, commission, class log, and the money in and out for that course. A student's agreed fee is now the total of their enrolments, so change the price on the enrolment. Students with no enrolment keep the fee typed on their page.
+- **Onboarding**: checklists on the client, student and teacher pages. Only the owner can tick "Approved by owner".
+- **To confirm** (owner / admin): open questions about old records. Answering one doesn't change the record; correct the payment, payout or enrolment as well.
+- **Payouts to confirm**: money out that nobody has identified yet. It counts as money out, but not as teacher pay or commission until someone sets the type.
+- **Import & backup** (owner only): preview, then import, and download everything as Excel.
+
+### First import
+
+1. **Bank → Import Wio statement**, using the CSV.
+2. **Import & backup**: choose the master workbook and press **Preview**. Read anything marked *Different in CRM*, *On hold* or *Rejected*, then press **Import now**.
+3. **Bank**: mark agency, owner and card lines as **Not ledger**.
+
+### How the import behaves
+
+- Rows are recognised by ID (`CL-001`, `PAY-001`…), so importing the same file again adds nothing twice. Records first created in the CRM get IDs such as `CL-C0001`. On the first import, clients, teachers and leads already in the CRM are linked by phone number.
+- The import runs as one transaction: everything is saved, or nothing.
+- Empty workbook cells never erase CRM values. Where both have a value, the CRM wins unless "use the workbook's value" is ticked. Rows missing from the workbook are never deleted.
+- The amount and date of a saved payment or payout never change through an import. A payout marked "To confirm" can be identified by a later workbook.
+- Old payments keep the commission agreed at the time. New payments use the percentage in Settings.
+- Bank lines are confirmed when the reference is the same and the entries add up exactly to the line.
+- The download leaves out teachers' bank details and voided entries. It is a readable copy of the main records, not a replacement for Supabase database backups: the activity log, invoices, photos and bank lines are not in it.
+
+Tests: `npm test`, plus `supabase/tests/import_master.sql` and `supabase/tests/rls_roles.sql` against a test database.
