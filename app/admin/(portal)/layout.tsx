@@ -11,6 +11,7 @@ export default async function PortalLayout({ children }: { children: React.React
     ? [
         { href: "/admin", label: "Dashboard" },
         { href: "/admin/leads", label: "Leads" },
+        { href: "/admin/onboarding", label: "Onboarding" },
         { href: "/admin/clients", label: "Clients" },
         { href: "/admin/students", label: "Students" },
         { href: "/admin/enrolments", label: "Enrolments" },
@@ -29,6 +30,7 @@ export default async function PortalLayout({ children }: { children: React.React
     : [
         { href: "/admin", label: "Dashboard" },
         { href: "/admin/leads", label: "My leads" },
+        { href: "/admin/onboarding", label: "Onboarding" },
         { href: "/admin/clients", label: "My clients" },
         { href: "/admin/students", label: "Students" },
         { href: "/admin/enrolments", label: "Enrolments" },

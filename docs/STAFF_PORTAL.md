@@ -270,7 +270,7 @@ The same formulas live in `lib/ledger/*.ts` (with tests: `npm test`) and in the 
 
 ## Master workbook: enrolments, import and backup (migration 006)
 
-**Put it live in this order:** 1) take a database backup, 2) run `supabase/migrations/005_no_cash_teacher_share_outside_reports.sql` and then `006_master_workbook.sql` in the Supabase SQL editor, 3) deploy the code. The new pages fail if the code goes live before the migrations.
+**Put it live in this order:** 1) take a database backup, 2) run `supabase/migrations/005_no_cash_teacher_share_outside_reports.sql` then `006_master_workbook.sql`, then `007_onboarding_forms.sql` in the Supabase SQL editor, 3) deploy the code. The new pages fail if the code goes live before the migrations.
 
 - **Enrolments**: one record for each course sold or renewed: price, classes, teacher, teacher pay, commission, class log, and the money in and out for that course. A student's agreed fee is now the total of their enrolments, so change the price on the enrolment. Students with no enrolment keep the fee typed on their page.
 - **Onboarding**: checklists on the client, student and teacher pages. Only the owner can tick "Approved by owner".
@@ -296,3 +296,15 @@ The same formulas live in `lib/ledger/*.ts` (with tests: `npm test`) and in the 
 - The download leaves out teachers' bank details and voided entries. It is a readable copy of the main records, not a replacement for Supabase database backups: the activity log, invoices, photos and bank lines are not in it.
 
 Tests: `npm test`, plus `supabase/tests/import_master.sql` and `supabase/tests/rls_roles.sql` against a test database.
+
+## Onboarding forms (migration 007)
+
+1. **Onboarding → Create a form link** (or **Send onboarding form** on a lead). Choose client or teacher, and Arabic or English. Sales can send client forms; only the owner or an admin can invite teachers.
+2. Send the link by WhatsApp or email. It lasts 14 days and can be submitted once. **Make a new link** stops the old one.
+3. When the form arrives it shows on the dashboard as waiting for review, and the team mailbox gets a short email without the answers (needs `RESEND_API_KEY`).
+4. The owner or an admin accepts it, asks for changes (the link reopens with the note) or rejects it (the answers are deleted).
+5. Accepting creates the client and students, or the teacher, in one step. If the phone or email is already in the CRM, choose that profile so it isn't added twice. A teacher is added as "onboarding": ID, certificates, demo class, contract and the owner's approval are still needed.
+
+The form needs `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_SITE_URL` on the server. It takes no file uploads. Links and answers are kept out of the activity log. After acceptance the IBAN is kept only on the teacher's profile. Change `TERMS_VERSION` in `lib/onboarding/schema.ts` whenever the declarations or the site's terms change.
+
+Test: `supabase/tests/onboarding_forms.sql`.

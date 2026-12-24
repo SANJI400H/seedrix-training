@@ -40,6 +40,7 @@ export const TABLE_LABEL: Record<string, string> = {
   enrolments: "Enrolment",
   classes: "Class",
   record_questions: "Question",
+  onboarding_forms: "Onboarding form",
 };
 
 function show(key: string, v: unknown): string {
@@ -103,6 +104,8 @@ export function auditSummary(e: Pick<AuditEntry, "table_name" | "before" | "afte
       return `${r.external_ref ?? ""} · ${r.course ?? ""}`;
     case "classes":
       return `Class on ${r.held_on ?? ""}`;
+    case "onboarding_forms":
+      return `${r.kind ?? ""} form · ${r.recipient ?? ""} · ${r.status ?? ""}`;
     case "record_questions":
       return show("question", r.question);
     default:
@@ -117,6 +120,7 @@ export function auditLink(table: string, rowId: string | null, row: Record<strin
   if (table === "outside_payment_reports") return "/admin/outside";
   if (table === "students") return `/admin/students/${rowId}`;
   if (table === "leads") return `/admin/leads/${rowId}`;
+  if (table === "onboarding_forms") return `/admin/onboarding/${rowId}`;
   if (table === "clients") return `/admin/clients/${rowId}`;
   if (table === "enrolments") return `/admin/enrolments/${rowId}`;
   if (table === "classes" && row?.enrolment_id) return `/admin/enrolments/${row.enrolment_id}`;

@@ -103,6 +103,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   if (unassigned.length)
     items.push({ tone: "warn", text: `${unassigned.length} open lead${unassigned.length > 1 ? "s are" : " is"} not assigned to a rep (${newLeads.length} new).`, href: "/admin/leads?queue=unassigned&view=table" });
   if (manager) {
+    const { count } = await supabase.from("onboarding_forms").select("id", { count: "exact", head: true }).eq("status", "submitted");
+    if (count) items.unshift({ tone: "warn", text: `${count} onboarding form${count > 1 ? "s are" : " is"} waiting for review.`, href: "/admin/onboarding" });
     const unmatchedCredits = unmatchedBankLines(bankLines, matches).filter((l) => l.amount > 0);
     if (unmatchedCredits.length)
       items.push({
