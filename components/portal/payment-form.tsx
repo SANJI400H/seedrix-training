@@ -6,7 +6,7 @@ import { Field, Grid, inputCls } from "@/components/portal/ui";
 import { aed } from "@/lib/ledger/money";
 import { previewSplit } from "@/lib/ledger/split";
 import type { ActionState } from "@/lib/portal/action-state";
-import { METHOD_LABEL, OUTSIDE_ACCOUNT, PAYMENT_METHODS, type ClientPayment, type PaymentMethod } from "@/lib/portal/types";
+import { METHOD_LABEL, NEW_PAYMENT_METHODS, OUTSIDE_ACCOUNT, methodChoices, type ClientPayment, type PaymentMethod } from "@/lib/portal/types";
 
 export type StudentOption = {
   id: string;
@@ -47,10 +47,12 @@ export function PaymentForm({
   today: string;
 }) {
   const [amount, setAmount] = React.useState(payment ? String(payment.amount) : "");
-  const [teacher, setTeacher] = React.useState(payment ? String(payment.teacher_share) : "");
+  const [teacher, setTeacher] = React.useState(payment && !payment.teacher_share_pending ? String(payment.teacher_share) : "");
   const [studentId, setStudentId] = React.useState(payment?.student_id ?? defaultStudentId ?? "");
   const [method, setMethod] = React.useState<PaymentMethod>(payment?.method ?? "bank_transfer");
   const [repId, setRepId] = React.useState(payment?.rep_id ?? students.find((s) => s.id === defaultStudentId)?.rep_id ?? defaultRepId ?? "");
+  // a rep can fix other details, but only the owner or an admin enters a missing share
+  const shareLocked = !!payment?.teacher_share_pending && !canAssign;
   const pct = payment ? payment.sales_pct : salesPct;
   const split = previewSplit(Number(amount || 0), Number(teacher || 0), pct);
   const student = students.find((s) => s.id === studentId);
@@ -149,12 +151,13 @@ export function PaymentForm({
         </Field>
         <Field label="How">
           <select className={inputCls} name="method" value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
-            {PAYMENT_METHODS.map((m) => (
+            {methodChoices(NEW_PAYMENT_METHODS, payment?.method).map((m) => (
               <option key={m} value={m}>
                 {METHOD_LABEL[m]}
               </option>
             ))}
           </select>
+          <FieldError name="method" />
         </Field>
       </Grid>
       {OUTSIDE_ACCOUNT.includes(method) ? (
@@ -205,6 +208,12 @@ export function PaymentForm({
           <input className={inputCls} name="bank_ref" defaultValue={payment?.bank_ref ?? ""} inputMode="numeric" />
         </Field>
       </Grid>
+      {shareLocked ? (
+        <div className="rounded-[8px] border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Teacher share needed. The owner or an admin enters it, and commission is worked out after that.
+        </div>
+      ) : (
+        <>
       <Field label="Teacher's share of this payment (AED)" hint="Commission and academy share are worked out from what is left.">
         <input
           className={inputCls}
@@ -243,6 +252,8 @@ export function PaymentForm({
           it at {pct}%.
         </p>
       ) : null}
+        </>
+      )}
       <Field label="Note">
         <input className={inputCls} name="note" defaultValue={payment?.note ?? ""} placeholder="e.g. 12 classes, renewal, 2 of 3 instalments" />
       </Field>

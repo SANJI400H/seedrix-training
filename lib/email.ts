@@ -116,6 +116,26 @@ export async function notifyRecruitPaid(opts: {
   });
 }
 
+/** Money arrived online that could not be recorded against its invoice: a person must look. */
+export async function notifyPaymentProblem(opts: {
+  invoiceNumber: string;
+  amountAed: number | null;
+  reference: string;
+  reason: string;
+}) {
+  const resend = getResend();
+  if (!resend) return;
+  const { error } = await resend.emails.send({
+    from: fromAddress(),
+    to: process.env.SEEDRIX_TEAM_EMAIL || site.email,
+    subject: `CHECK: online payment not recorded for invoice ${opts.invoiceNumber}`,
+    html: `<p>An online payment of ${opts.amountAed == null ? "an unknown amount" : `AED ${opts.amountAed.toFixed(2)}`} could not be recorded against invoice ${escapeHtml(opts.invoiceNumber)}.</p>
+      <p>Reason: ${escapeHtml(opts.reason)}. Provider reference: ${escapeHtml(opts.reference)}.</p>
+      <p>Check it in the N-Genius portal, then refund the client or record it by hand.</p>`,
+  });
+  if (error) console.error("payment problem email", error);
+}
+
 function wrapEmail(inner: string, rtl: boolean) {
   return `<div style="font-family:sans-serif;line-height:1.6;color:#000;${rtl ? "direction:rtl;text-align:right;" : ""}">${inner}</div>`;
 }

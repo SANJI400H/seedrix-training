@@ -1,6 +1,6 @@
--- 005: courses (enrolments), class log, onboarding checks, open questions, and a
+-- 006: courses (enrolments), class log, onboarding checks, open questions, and a
 -- one-transaction import of the master workbook (preview first, owner only).
--- Additive: no existing row is deleted. Safe to run again.
+-- Apply AFTER 005. Additive: no existing row is deleted. Safe to run again.
 
 -- ---------------------------------------------------------------------------
 -- New columns on existing tables
@@ -171,7 +171,7 @@ end $$;
 
 -- ---------------------------------------------------------------------------
 -- Money split: unchanged for new payments; imported payments keep the
--- commission that was agreed at the time.
+-- commission that was agreed at the time. Same as 005 plus commission_fixed.
 -- ---------------------------------------------------------------------------
 create or replace function public.client_payment_split()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -196,6 +196,20 @@ begin
     if auth.uid() is not null and public.staff_role() = 'sales' then
       new.rep_id := old.rep_id;
     end if;
+    if old.teacher_share_pending and auth.uid() is not null and not public.is_manager()
+       and (not new.teacher_share_pending or new.teacher_share is distinct from old.teacher_share) then
+      raise exception 'Only the owner or an admin can enter the teacher share for this payment.';
+    end if;
+    if new.teacher_share_pending and not old.teacher_share_pending then
+      raise exception 'The teacher share for this payment was already entered.';
+    end if;
+  end if;
+  if new.teacher_share_pending then
+    new.teacher_share := 0;
+    new.commission_fixed := null;
+    new.commission := 0;
+    new.academy := 0;
+    return new;
   end if;
   if new.teacher_share > new.amount then
     raise exception 'Teacher share (%) cannot exceed the payment amount (%)', new.teacher_share, new.amount;
@@ -577,7 +591,8 @@ begin
         'commission_fixed', case when en.commission_due is null and en.teacher_due is not null then null else com end,
         'duplicate_confirmed', true, 'overpay_confirmed', true);
       if en.teacher_due is null then
-        d := d || jsonb_build_object('note', concat_ws(' ', r ->> 'note', 'Teacher pay and commission still to be confirmed.'));
+        -- commission stays on hold until the owner or an admin enters the teacher share
+        d := (d - 'commission_fixed') || jsonb_build_object('teacher_share_pending', true);
       end if;
       res := public.import_upsert('client_payments', null, d, false);
       report := report || jsonb_build_object('tab', 'Client payments', 'ref', ref, 'name', r ->> 'payer_name', 'action', 'new', 'detail', '');

@@ -16,6 +16,10 @@ export function MethodLabel({ method }: { method: PaymentMethod }) {
   return outside ? <Pill tone="bad">{METHOD_LABEL[method]}</Pill> : <span>{METHOD_LABEL[method]}</span>;
 }
 
+export function SharePill() {
+  return <Pill tone="warn">Teacher share needed</Pill>;
+}
+
 export function BalancePill({ fee, paid }: { fee: number; paid: number }) {
   const b = Math.round((fee - paid) * 100);
   if (fee === 0) return paid > 0 ? <Pill tone="warn">No fee set</Pill> : <Pill tone="muted">No fee set</Pill>;

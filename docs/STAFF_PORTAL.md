@@ -29,6 +29,8 @@ Everything below is enforced by Postgres row level security (RLS) in the databas
 | Payouts (teacher pay, commission, refunds) | create / edit / void | create / edit / void | **cannot create**; see commission paid to themselves ("My commission") |
 | Void an entry | ✓ | ✓ | their own students' payments (with a reason) |
 | Edit or restore a voided entry | ✓ | ✓ | ✗ |
+| Enter the teacher share on an online payment | ✓ | ✓ | ✗ |
+| Report money paid outside the company (`/admin/outside`) | ✓ | ✗ (can't see it) | ✗ |
 | Teachers | full profile incl. phone, email, pay rate, bank / IBAN, private notes, payout history, amount owed | same | **safe profile only** (subjects, curricula, grades, areas, delivery, languages, availability, bio) via the `teachers_public` view; no pay, bank, phone, email or notes |
 | Bank page (statement import, matching) | ✓ | ✓ | ✗ (sees the Bank ✓ status on their own payments) |
 | Reports (company-wide, per rep / teacher / source / campaign, CSV) | ✓ | ✓ | ✗ — "My performance" instead (own leads, conversions, revenue, commission) |
@@ -56,8 +58,9 @@ You need: a Supabase account, the Vercel project for this site, and about 20 min
    (Skip this if the public site already has a Supabase project with these tables — use that project.)
 3. New query again: copy all of `supabase/migrations/002_staff_portal.sql`, paste, **Run**.
 4. New query again: `supabase/migrations/003_roles_invoices_sources_profiles.sql`, **Run**. (Role-based access, clients, invoices, ad lead sources, teacher profiles. It also creates one client record per existing student.)
+5. New query again: `supabase/migrations/004_online_payments_ledger.sql`, **Run**, then `supabase/migrations/005_no_cash_teacher_share_outside_reports.sql`, **Run**. Run 005 **before** deploying the code that needs it.
    All migrations are safe to run again later; they do not delete data.
-5. Storage (for teacher photos): **Storage → New bucket** named `teacher-photos`, **private** (not public). Migration 003 creates it automatically if Storage was already set up.
+6. Storage (for teacher photos): **Storage → New bucket** named `teacher-photos`, **private** (not public). Migration 003 creates it automatically if Storage was already set up.
 
 ### 3. Turn on email sign-in
 
@@ -177,9 +180,24 @@ Store the secret as an n8n credential (Header Auth) rather than in the node.
 
 - **Every payment gets a receipt invoice automatically** (existing SRX-YYYY-000001 numbering), marked **PAID**: invoice number, issue date, Seedrix LLC details (trading as Seedrix Learning, address, licence 2648158.01, TRN if set), bill-to (payer, phone, email), student, course / description, amount, VAT line only when VAT is on and a TRN is set, the payment received (date, method, bank reference), the agreed course fee, total paid to date, balance remaining, and the bank details for paying any balance.
 - **Unpaid invoice for a balance or a new course fee:** student page → "Issue an invoice…". It is "Unpaid" until payments are recorded against it (Record payment → "Paying an invoice?"), then "Partly paid" (shows paid vs due) and "Paid".
-- **Send to client** (invoice page): **Email PDF** (via Resend, PDF attached, link included) and **Send on WhatsApp** (opens wa.me with a message and the client link). The client link (`/en/payment/invoice/<random id>`) shows paid / partly paid / unpaid and lets them download the PDF; it uses the invoice's random UUID, not the sequential number. Each send is logged on the invoice and in the activity log.
+- **Send the payment link:** right after "Issue an invoice" the student page offers **WhatsApp**, **Email** and **Copy link**, in English or Arabic. The invoice page has the same buttons. The message has the client's name, package, amount, link and the warning never to pay cash or a personal account. The client link (`/en/payment/invoice/<random id>`) shows what is due with the online payment buttons (when a provider is set up) and the bank details, or paid / partly paid / cancelled, and lets them download the PDF; it uses the invoice's random UUID, not the sequential number. Each send is logged on the invoice and in the activity log.
 - **VAT:** off by default. Settings → Split % & VAT. Amounts are treated as VAT-inclusive (the client pays what was agreed; the invoice shows the net + VAT breakdown). Applies to invoices issued after it is switched on.
 - Sales can only invoice and send for their own students.
+
+## Online payments
+
+- Settings (server variables, by name): `PAYMENT_PROVIDER`, `NGENIUS_API_KEY`, `NGENIUS_OUTLET_ID`, `NGENIUS_WEBHOOK_SECRET`, `NGENIUS_API_BASE`, and the switches `PAYMENT_CARD_ENABLED` (on unless `false`), `PAYMENT_TABBY_ENABLED`, `PAYMENT_TAMARA_ENABLED` (off unless `true`). With no provider, clients see only the bank details.
+- The amount is always worked out on the server from the invoice. After paying, the client sees "We are confirming your payment" until N-Genius confirms it through the webhook.
+- **N-Genius sends each webhook once and does not retry.** If a client says they paid and nothing shows here, check the order in the N-Genius portal.
+- Tabby uses the documented `merchantAttributes.offerOnly = "TABBY"`. Tamara is not in the published N-Genius list, so ask Network International to confirm it before switching it on.
+- Money that can't be recorded (for example, the invoice was cancelled while the client was paying) is kept in the `payments` table as `failed` and emailed to `SEEDRIX_TEAM_EMAIL`.
+- **Teacher share needed:** an online payment arrives without a teacher share. It is listed on the dashboard under "Needs attention", and its commission is AED 0 and can't be paid out until the owner or an admin confirms the share on the payment page. When the teacher has an agreed rate, a share is suggested.
+
+## No cash, no personal accounts
+
+- New client payments can only be **Bank transfer** or **Card**. New payouts can only be **Bank transfer**. The form, the server and the database (migration 005) all refuse anything else, for every role.
+- Old cash and "paid to staff" entries still display and can still be corrected or voided.
+- If a client did pay cash or a personal account, the owner reports it on **Paid outside** with a note. It shows in red, never counts as received and earns no commission. When the money reaches the company account, match it to the bank line for the same amount: only then is a payment recorded. Undoing the match opens the report again.
 
 ## Clients (families) and teacher profiles
 
@@ -227,8 +245,8 @@ If a matched entry is edited afterwards so the amount no longer matches, it show
 2. **Your leads:** "My leads" shows only the leads the owner/admin assigned to you (and the ones you add yourself). Website and ad leads are assigned to you by the owner or by round-robin; new ones have a blue "New" badge.
 3. **Move leads along** the pipeline (New → Contacted → Trial booked → Trial done → Enrolled / Lost) with the *Move* control on each card. "Lost" asks for a reason.
 4. **Client agrees:** on the lead, **Convert to student** with the agreed total fee, teacher and schedule.
-5. **Client pays:** **Record payment** straight away — date, amount, how they paid, the teacher's share. The split appears as you type. If it was cash or paid to you personally, choose that honestly: it will show in red until the money is in the account.
-6. **Invoice:** open the payment → **Invoice & send** → "Send on WhatsApp" or "Email PDF". For a balance still to pay, issue an invoice from the student page and send it the same way.
+5. **Client pays by bank transfer:** **Record payment** straight away — date, amount, how they paid, the teacher's share. The split appears as you type. Only bank transfer and card are possible. Never take cash or a payment to your own account; if a client already paid that way, tell the owner the same day. Card, Tabby and Tamara payments made through the link record themselves.
+6. **Receipt:** open the payment → **Invoice & send** → "Send on WhatsApp" or "Email PDF". For money still to pay, use **Issue an invoice** on the student page, then send the payment link by WhatsApp, email or copy.
 7. **Teacher pay and commission** are paid out by the owner or admin (Payouts). You can follow your commission under **My commission** and **My performance**.
 8. **Mistake?** Don't fix it by entering a correction elsewhere: **void** the wrong entry with a reason and record the right one. Voided entries stay visible, crossed out.
 
@@ -247,12 +265,12 @@ The same formulas live in `lib/ledger/*.ts` (with tests: `npm test`) and in the 
 - The portal uses `@supabase/ssr` with the anon key and the user's cookie session (RLS applies). The public site keeps using `getSupabaseAdmin()` (service role) in its API routes; the portal only uses the service role for sending staff invites.
 - `middleware.ts` sends `/admin/**` to the portal session middleware instead of next-intl; everything else is unchanged.
 - Tests: `npm test` (vitest) covers the split, balances, overpay/due checks, duplicate detection, bank CSV parsing and match suggestions, the workbook date and teacher-name logic, lead source mapping from UTMs, phone normalisation and de-duplication, the Meta signature check and field mapping, and invoice totals (partial payments, VAT on/off).
-- RLS tests: `npm run test:rls` runs `supabase/tests/rls_roles.sql` against `$DATABASE_URL` (default `postgres://postgres@localhost:54322/postgres`) inside a transaction that is rolled back. It proves, as each role, that a sales user cannot read another rep's leads / students / payments, cannot read teacher pay or bank details, cannot create payouts, cannot read bank lines, and that admin cannot change settings or roles.
+- RLS tests: `npm run test:rls` runs `supabase/tests/rls_roles.sql` against `$DATABASE_URL` (default `postgres://postgres@localhost:54322/postgres`) inside a transaction that is rolled back. It proves, as each role, that a sales user cannot read another rep's leads / students / payments, cannot read teacher pay or bank details, cannot create payouts, cannot read bank lines, that admin cannot change settings or roles, and (migration 005) that nobody can save cash, commission is held while the teacher share is missing, and only the owner can see and settle outside reports.
 - The audit log can only be bypassed by a database superuser disabling triggers (e.g. from the Supabase SQL editor). Keep dashboard access to the owner.
 
-## Master workbook: enrolments, import and backup (migration 005)
+## Master workbook: enrolments, import and backup (migration 006)
 
-**Put it live in this order:** 1) take a database backup, 2) run `supabase/migrations/005_master_workbook.sql` in the Supabase SQL editor, 3) deploy the code. The new pages fail if the code goes live before the migration.
+**Put it live in this order:** 1) take a database backup, 2) run `supabase/migrations/005_no_cash_teacher_share_outside_reports.sql` and then `006_master_workbook.sql` in the Supabase SQL editor, 3) deploy the code. The new pages fail if the code goes live before the migrations.
 
 - **Enrolments**: one record for each course sold or renewed: price, classes, teacher, teacher pay, commission, class log, and the money in and out for that course. A student's agreed fee is now the total of their enrolments, so change the price on the enrolment. Students with no enrolment keep the fee typed on their page.
 - **Onboarding**: checklists on the client, student and teacher pages. Only the owner can tick "Approved by owner".
@@ -273,6 +291,7 @@ The same formulas live in `lib/ledger/*.ts` (with tests: `npm test`) and in the 
 - Empty workbook cells never erase CRM values. Where both have a value, the CRM wins unless "use the workbook's value" is ticked. Rows missing from the workbook are never deleted.
 - The amount and date of a saved payment or payout never change through an import. A payout marked "To confirm" can be identified by a later workbook.
 - Old payments keep the commission agreed at the time. New payments use the percentage in Settings.
+- A payment whose teacher pay is not known yet is loaded as "teacher share needed", so no commission is worked out until someone enters it. Cash and staff-account payments in a workbook are put on hold.
 - Bank lines are confirmed when the reference is the same and the entries add up exactly to the line.
 - The download leaves out teachers' bank details and voided entries. It is a readable copy of the main records, not a replacement for Supabase database backups: the activity log, invoices, photos and bank lines are not in it.
 

@@ -27,7 +27,7 @@ export default async function ActivityPage({
   if (sp.table) q = q.eq("table_name", sp.table);
   else q = q.neq("table_name", "bank_lines"); // statement imports are noisy; filter to see them
   if (sp.actor) q = q.eq("actor", sp.actor);
-  if (sp.money) q = q.in("table_name", ["client_payments", "payouts", "bank_matches"]);
+  if (sp.money) q = q.in("table_name", ["client_payments", "payouts", "bank_matches", "outside_payment_reports"]);
   if (sp.before) q = q.lt("id", Number(sp.before));
   const { data, error } = await q;
   const rows = (data ?? []) as AuditEntry[];
@@ -46,7 +46,7 @@ export default async function ActivityPage({
       <form className="flex flex-wrap gap-2" method="get">
         <select name="table" defaultValue={sp.table ?? ""} className={cn(inputCls, "flex-[1_1_160px]")}>
           <option value="">Everything (except statement lines)</option>
-          {Object.entries(TABLE_LABEL).map(([k, v]) => (
+          {Object.entries(TABLE_LABEL).filter(([k]) => k !== "outside_payment_reports" || me.role === "owner").map(([k, v]) => (
             <option key={k} value={k}>
               {v}
             </option>

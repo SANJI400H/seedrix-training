@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { checkoutSchema } from "@/lib/validation";
 import { PACKAGES, publishedPriceToInvoice } from "@/lib/packages";
 import { getSupabaseAdmin } from "@/lib/supabase";
+import { invoicePageUrl, publicOrigin } from "@/lib/site-url";
 import { loadSettings } from "@/lib/portal/data";
+import { enabledMethods } from "@/lib/payments/methods";
 import { getPaymentGateway, paymentProvider, PaymentsUnavailableError } from "@/lib/payments/provider";
 
 export async function POST(request: Request) {
@@ -27,6 +29,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "payments_unavailable" }, { status: 503 });
     }
     throw err;
+  }
+  if (!enabledMethods().includes(parsed.data.method)) {
+    return NextResponse.json({ error: "method_unavailable" }, { status: 409 });
   }
 
   const pkg = PACKAGES[parsed.data.packageCode];
@@ -70,20 +75,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invoice_create" }, { status: 500 });
   }
 
-  const origin = new URL(request.url).origin;
-  const successUrl = `${origin}/${parsed.data.locale}/payment?paid=1&invoice=${invoice.id}`;
+  const origin = publicOrigin(request);
+  const successUrl = invoicePageUrl(origin, parsed.data.locale, invoice.id, true);
   const cancelUrl = `${origin}/${parsed.data.locale}/payment`;
 
-  const session = await gateway.createCheckout({
-    amountAed: money.totalAed,
-    invoiceNumber: invoice.invoice_number,
-    invoiceId: invoice.id,
-    method: parsed.data.method,
-    customerEmail: parsed.data.email,
-    customerName: parsed.data.fullName,
-    successUrl,
-    cancelUrl,
-  });
+  let session;
+  try {
+    session = await gateway.createCheckout({
+      amountAed: money.totalAed,
+      invoiceNumber: invoice.invoice_number,
+      invoiceId: invoice.id,
+      method: parsed.data.method,
+      customerEmail: parsed.data.email,
+      customerName: parsed.data.fullName,
+      successUrl,
+      cancelUrl,
+    });
+  } catch (err) {
+    console.error(`[payments] could not start ${parsed.data.method} for ${invoice.invoice_number}:`, (err as Error).message);
+    return NextResponse.json({ error: "provider_error" }, { status: 502 });
+  }
 
   await supabase.from("payments").insert({
     invoice_id: invoice.id,

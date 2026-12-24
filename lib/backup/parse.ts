@@ -82,6 +82,7 @@ function shape(t: Tab, row: Row): Row {
     delete row.match;
     row.method = row.method ?? "bank_transfer";
     if (match === "test payment") row.held = "Test transfer, not a client payment";
+    else if (row.method === "cash" || row.method === "staff") row.held = "Cash and personal-account payments are not client payments. Use the owner's outside payments list";
     else if (!row.enrolment_ref) row.held = "No enrolment ID yet. Which client and course is it for?";
   }
   return row;

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { courseBalance, invoiceProgress, vatParts } from "@/lib/ledger/invoice";
 import type { Client, ClientPayment, Invoice, Settings, Student } from "@/lib/portal/types";
 import { DEFAULT_SETTINGS } from "@/lib/portal/data";
+import { invoicePageUrl, publicOrigin } from "@/lib/site-url";
 
 export type InvoiceDoc = {
   invoice: Invoice;
@@ -56,6 +57,5 @@ export async function loadInvoiceDoc(db: SupabaseClient, invoiceId: string): Pro
 }
 
 export function publicInvoiceUrl(invoiceId: string, locale: "en" | "ar" = "en") {
-  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-  return `${base.replace(/\/$/, "")}/${locale}/payment/invoice/${invoiceId}`;
+  return invoicePageUrl(publicOrigin(), locale, invoiceId);
 }

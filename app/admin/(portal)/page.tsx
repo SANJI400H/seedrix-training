@@ -6,7 +6,7 @@ import { bankState, overdueBalances, payoutsOverDue, totals } from "@/lib/ledger
 import { fmtDate, monthStartDubai, todayDubai } from "@/lib/ledger/dates";
 import { aed, toCents } from "@/lib/ledger/money";
 import { isManager, requireStaff } from "@/lib/portal/auth";
-import { byId, loadBankLines, loadLeads, loadLedger } from "@/lib/portal/data";
+import { byId, loadBankLines, loadLeads, loadLedger, loadOutsideReports } from "@/lib/portal/data";
 import { isNewLead } from "@/lib/portal/leads";
 import { StagePill } from "@/components/portal/bits";
 import { METHOD_LABEL, OUTSIDE_ACCOUNT, PAYOUT_LABEL } from "@/lib/portal/types";
@@ -21,10 +21,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const manager = isManager(me.role);
   if (!manager) return <SalesDashboard denied={!!sp.denied} />;
-  const [ledger, leads, bankLines] = await Promise.all([
+  const [ledger, leads, bankLines, reports] = await Promise.all([
     loadLedger(supabase),
     loadLeads(supabase),
     manager ? loadBankLines(supabase) : Promise.resolve([]),
+    me.role === "owner" ? loadOutsideReports(supabase) : Promise.resolve([]),
   ]);
   const { payments, payouts, students, matches } = ledger;
   const today = todayDubai();
@@ -47,6 +48,20 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     livePayouts.filter((o) => bankState(o, "payout", matches) === "changed").length;
   if (changed)
     items.push({ tone: "bad", text: `${changed} bank-confirmed entr${changed > 1 ? "ies were" : "y was"} edited afterwards — the amount no longer matches the bank.`, href: "/admin/payments?bank=changed" });
+  const outsideOpen = reports.filter((r) => !r.client_payment_id && !r.closed);
+  if (outsideOpen.length)
+    items.push({
+      tone: "bad",
+      text: `AED ${aed(outsideOpen.reduce((a, r) => a + r.amount, 0))} was reported as paid outside the company (${outsideOpen.length} report${outsideOpen.length > 1 ? "s" : ""}). It is not counted as received.`,
+      href: "/admin/outside",
+    });
+  const shareNeeded = livePayments.filter((p) => p.teacher_share_pending);
+  if (shareNeeded.length)
+    items.push({
+      tone: "warn",
+      text: `Teacher share needed on ${shareNeeded.length} payment${shareNeeded.length > 1 ? "s" : ""} (AED ${aed(shareNeeded.reduce((a, p) => a + p.amount, 0))}). Commission is held until it is entered.`,
+      href: "/admin/payments?share=needed",
+    });
   const outside = livePayments.filter((p) => OUTSIDE_ACCOUNT.includes(p.method));
   if (outside.length)
     items.push({

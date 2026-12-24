@@ -3,18 +3,20 @@ import { notFound } from "next/navigation";
 import { restorePayment, savePayment, voidPayment } from "@/app/admin/actions/payments";
 import { ActionForm } from "@/components/portal/action-form";
 import { BankMatchPanel } from "@/components/portal/bank-match-panel";
-import { MethodLabel } from "@/components/portal/bits";
+import { MethodLabel, SharePill } from "@/components/portal/bits";
 import { PaymentForm } from "@/components/portal/payment-form";
+import { TeacherShareForm } from "@/components/portal/teacher-share";
 import { RowHistory } from "@/components/portal/row-history";
 import { Card, Field, Money, Notice, PageHeader, Pill, SectionTitle, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
 import { checkPayout, paidByStudent } from "@/lib/ledger/balances";
 import { fmtDate, fmtDateTime, todayDubai } from "@/lib/ledger/dates";
 import { aed } from "@/lib/ledger/money";
+import { unitsFromText } from "@/lib/ledger/share";
 import { enrolmentLabel } from "@/lib/portal/enrolments";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { loadBankContext } from "@/lib/portal/bank-view";
 import { loadEnrolments, loadPayments, loadStaff, loadStudents, staffByUser } from "@/lib/portal/data";
-import { PAYOUT_LABEL, type ClientPayment, type Payout } from "@/lib/portal/types";
+import { PAYOUT_LABEL, type ClientPayment, type Payout, type Teacher } from "@/lib/portal/types";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +48,7 @@ export default async function PaymentPage({
     loadPayments(supabase),
     loadStaff(supabase),
     supabase.from("payouts").select("*").eq("client_payment_id", id).order("paid_on"),
-    p.invoice_id ? supabase.from("invoices").select("invoice_number").eq("id", p.invoice_id).maybeSingle() : Promise.resolve({ data: null }),
+    p.invoice_id ? supabase.from("invoices").select("invoice_number, kind, total_aed, hours, description, service").eq("id", p.invoice_id).maybeSingle() : Promise.resolve({ data: null }),
     loadBankContext(supabase, "payment", p, manager),
     loadEnrolments(supabase),
   ]);
@@ -55,6 +57,13 @@ export default async function PaymentPage({
   const who = staffByUser(staff);
   const staffName = new Map(staff.map((s) => [s.id, s.full_name]));
   const enrolment = enrolments.find((e) => e.id === p.enrolment_id);
+  const { data: teacher } =
+    manager && p.teacher_share_pending && student?.teacher_id
+      ? await supabase.from("teachers").select("name, rate_aed, pay_unit").eq("id", student.teacher_id).maybeSingle<Pick<Teacher, "name" | "rate_aed" | "pay_unit">>()
+      : { data: null };
+  const unit = teacher?.pay_unit ?? null;
+  // the number of classes or hours, only when the invoice says so
+  const units = unit && unit !== "course" ? (unit === "class" ? (inv?.hours ?? null) : null) ?? unitsFromText(`${inv?.service ?? ""} ${inv?.description ?? ""}`, unit) : null;
   const canEdit = !p.void || manager;
 
   return (
@@ -89,6 +98,26 @@ export default async function PaymentPage({
       {p.duplicate_confirmed ? <Notice tone="warn">Saved after a “possible double entry” warning was confirmed.</Notice> : null}
       {p.overpay_confirmed ? <Notice tone="warn">Saved although it took the student over the agreed fee.</Notice> : null}
 
+      {p.teacher_share_pending && !p.void ? (
+        <Card className="border-amber-300 bg-amber-50">
+          <SectionTitle className="mb-2">Teacher share needed</SectionTitle>
+          {manager ? (
+            <TeacherShareForm
+              paymentId={id}
+              amount={p.amount}
+              total={inv?.kind === "bill" ? Number(inv.total_aed) : (student?.agreed_fee ?? null) || null}
+              salesPct={p.sales_pct}
+              teacherName={teacher?.name ?? null}
+              rate={teacher?.rate_aed == null ? null : Number(teacher.rate_aed)}
+              unit={unit}
+              units={units}
+            />
+          ) : (
+            <p className="text-sm">The owner or an admin enters the teacher&apos;s share. Your commission is worked out after that.</p>
+          )}
+        </Card>
+      ) : null}
+
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <SectionTitle className="mb-2">Details</SectionTitle>
@@ -118,14 +147,20 @@ export default async function PaymentPage({
               <>
                 <dt className="text-seedrix-black/55">{p.commission_fixed !== null && p.commission_fixed !== undefined ? "Split (agreed commission)" : `Split (${p.sales_pct}% sales)`}</dt>
                 <dd>
+                  {p.teacher_share_pending ? (
+                    <SharePill />
+                  ) : (
+                    <>
                   Teacher <Money value={p.teacher_share} /> · Commission <Money value={p.commission} /> · Academy{" "}
                   <Money value={p.academy} />
+                    </>
+                  )}
                 </dd>
               </>
             ) : (
               <>
                 <dt className="text-seedrix-black/55">Your commission</dt>
-                <dd>{p.rep_id === me.staff.id ? <Money value={p.commission} /> : "—"}</dd>
+                <dd>{p.teacher_share_pending ? <SharePill /> : p.rep_id === me.staff.id ? <Money value={p.commission} /> : "—"}</dd>
               </>
             )}
             <dt className="text-seedrix-black/55">Note</dt>

@@ -141,5 +141,6 @@ export async function issueBill(studentId: string, _: ActionState, fd: FormData)
   });
   if (error || !data) return dbError(error, "Couldn't create the invoice");
   revalidatePath(`/admin/students/${studentId}`);
-  redirect(`/admin/invoices/${data}`);
+  // back to the student, with the send options for the new invoice open
+  redirect(`/admin/students/${studentId}?invoice=${data}#send`);
 }

@@ -24,7 +24,8 @@ export function paymentOptions(ledger: Ledger, includeId?: string | null): Payme
         void: p.void,
         teacher_id: s?.teacher_id ?? null,
         rep_id: p.rep_id,
-        label: `${fmtDate(p.paid_on)} · ${s?.name ?? p.payer_name ?? "Client"} · AED ${aed(p.amount)} (teacher ${aed(p.teacher_share)}, comm. ${aed(p.commission)})`,
+        share_pending: p.teacher_share_pending,
+        label: `${fmtDate(p.paid_on)} · ${s?.name ?? p.payer_name ?? "Client"} · AED ${aed(p.amount)} ${p.teacher_share_pending ? "(teacher share needed)" : `(teacher ${aed(p.teacher_share)}, comm. ${aed(p.commission)})`}`,
       };
     });
 }

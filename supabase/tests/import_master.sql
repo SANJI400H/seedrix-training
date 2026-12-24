@@ -1,4 +1,4 @@
--- Import and permission tests for migration 005. Made-up data, rolled back at the end.
+-- Import and permission tests for migration 006. Made-up data, rolled back at the end.
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/import_master.sql
 \set ON_ERROR_STOP 1
 begin;
@@ -62,16 +62,19 @@ select pg_temp.ok((select commission = round(50 * sales_pct / 100, 2) and commis
 update public.client_payments set note = 'x' where external_ref = 'PAY-9001';
 select pg_temp.ok((select commission_fixed is not null from public.client_payments where external_ref = 'PAY-9001'), 'editing a note keeps the old commission');
 
+insert into rep select 'pending', public.import_master_workbook('{"enrolments":[{"external_ref":"EN-9002","client_ref":"CL-9001","course":"Unknown pay","agreed_fee":250,"status":"finished"}],"client_payments":[{"external_ref":"PAY-9004","paid_on":"2026-12-07","enrolment_ref":"EN-9002","amount":250,"method":"bank_transfer"}]}', false, true);
+select pg_temp.ok((select teacher_share_pending and commission = 0 and academy = 0 from public.client_payments where external_ref = 'PAY-9004'), 'unknown teacher pay is loaded as teacher share needed');
+
 -- approvals and sales permissions
 select pg_temp.act('admin');
 update public.teachers set owner_approved = false, notes = 'admin edit' where external_ref = 'TE-9001';
 select pg_temp.ok((select owner_approved and notes = 'admin edit' from public.teachers where external_ref = 'TE-9001'), 'only the owner changes teacher approval');
 select pg_temp.act('sales');
-select pg_temp.ok((select count(*) = 1 from public.enrolments), 'sales sees only their own enrolments');
+select pg_temp.ok((select count(*) = 1 from public.enrolments where rep_id is not null), 'sales sees only their own enrolments');
 select pg_temp.ok((select count(*) = 0 from public.record_questions), 'sales cannot read the questions');
-insert into public.classes (enrolment_id, held_on, teacher_pay) select id, '2026-09-05', 999 from public.enrolments;
+insert into public.classes (enrolment_id, held_on, teacher_pay) select id, '2026-09-05', 999 from public.enrolments where external_ref = 'EN-9001';
 select pg_temp.ok((select teacher_pay is null from public.classes where held_on = '2026-09-05'), 'sales cannot set teacher pay on a class');
 update public.enrolments set teacher_due = 1;
-select pg_temp.ok((select teacher_due = 500 from public.enrolments), 'sales cannot edit an enrolment');
+select pg_temp.ok((select teacher_due = 500 from public.enrolments where external_ref = 'EN-9001'), 'sales cannot edit an enrolment');
 reset role;
 rollback;
