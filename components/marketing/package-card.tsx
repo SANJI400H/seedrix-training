@@ -2,11 +2,10 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PACKAGES, formatAed, type PackageCode } from "@/lib/packages";
 
-/** One priced package. Online packages link to self-serve checkout; home packages to the enquiry form. */
+/** One priced package. All link to the enquiry form while no online payment is available. */
 export async function PackageCard({ code }: { code: PackageCode; compact?: boolean }) {
   const t = await getTranslations("catalog");
   const p = PACKAGES[code];
-  const href = p.selfServe ? `/payment?package=${p.code}` : "/register";
 
   return (
     <div className="flex h-full flex-col rounded-[12px] bg-seedrix-white p-5 ring-1 ring-seedrix-darkest/10">
@@ -21,8 +20,8 @@ export async function PackageCard({ code }: { code: PackageCode; compact?: boole
           {p.months === 1 ? t("perMonth") : t("perMonths", { months: p.months })}
         </span>
       </p>
-      <Link href={href} className="mt-4 text-sm font-bold text-seedrix-green hover:text-seedrix-dark-green">
-        {p.selfServe ? t("buyOnline") : t("bookCall")}
+      <Link href={`/register?service=${p.service}`} className="mt-4 text-sm font-bold text-seedrix-green hover:text-seedrix-dark-green">
+        {t("bookCall")}
       </Link>
     </div>
   );

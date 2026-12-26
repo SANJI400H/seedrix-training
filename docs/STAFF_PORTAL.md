@@ -186,12 +186,14 @@ Store the secret as an n8n credential (Header Auth) rather than in the node.
 
 ## Online payments
 
-- Settings (server variables, by name): `PAYMENT_PROVIDER`, `NGENIUS_API_KEY`, `NGENIUS_OUTLET_ID`, `NGENIUS_WEBHOOK_SECRET`, `NGENIUS_API_BASE`, and the switches `PAYMENT_CARD_ENABLED` (on unless `false`), `PAYMENT_TABBY_ENABLED`, `PAYMENT_TAMARA_ENABLED` (off unless `true`). With no provider, clients see only the bank details.
+- Settings (server variables, by name): `PAYMENT_PROVIDER`, `NGENIUS_API_KEY`, `NGENIUS_OUTLET_ID`, `NGENIUS_WEBHOOK_SECRET`, `NGENIUS_API_BASE`, and the switches `PAYMENT_CARD_ENABLED`, `PAYMENT_TABBY_ENABLED`, `PAYMENT_TAMARA_ENABLED` (each off unless `true`). With no provider or no method switched on, clients see only the bank details.
 - The amount is always worked out on the server from the invoice. After paying, the client sees "We are confirming your payment" until N-Genius confirms it through the webhook.
 - **N-Genius sends each webhook once and does not retry.** If a client says they paid and nothing shows here, check the order in the N-Genius portal.
 - Tabby uses the documented `merchantAttributes.offerOnly = "TABBY"`. Tamara is not in the published N-Genius list, so ask Network International to confirm it before switching it on.
 - Money that can't be recorded (for example, the invoice was cancelled while the client was paying) is kept in the `payments` table as `failed` and emailed to `SEEDRIX_TEAM_EMAIL`.
 - **Teacher share needed:** an online payment arrives without a teacher share. It is listed on the dashboard under "Needs attention", and its commission is AED 0 and can't be paid out until the owner or an admin confirms the share on the payment page. When the teacher has an agreed rate, a share is suggested.
+
+- **Until a gateway is approved** the website says bank transfer only and packages link to the registration form. When card, Tabby or Tamara is approved, revert the commit "Website: bank transfer only until a payment gateway is approved" and switch the method on.
 
 ## No cash, no personal accounts
 

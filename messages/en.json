@@ -5,13 +5,13 @@
     "servicesTitle": "Services | Seedrix Learning",
     "servicesDescription": "Tutoring for families across the UAE in languages, school support, IELTS and SAT, special educational support and shadow teaching, plus qualified trainers for companies and professionals.",
     "pricingTitle": "Pricing | Seedrix Learning",
-    "pricingDescription": "Published prices: online private classes from AED 1,200 a month, home tutoring from AED 1,800 a month in any emirate, IELTS and TOEFL online AED 1,500. Pay by card, Tabby or Tamara.",
+    "pricingDescription": "Published prices: online private classes from AED 1,200 a month, home tutoring from AED 1,800 a month in any emirate, IELTS and TOEFL online AED 1,500. Pay by bank transfer against an official invoice.",
     "aboutTitle": "About us | Seedrix Learning",
     "aboutDescription": "Seedrix LLC connects families with vetted independent tutors across the UAE.",
     "registerTitle": "Register now | Seedrix Learning",
     "registerDescription": "Tell us what you need. A Seedrix consultant will contact you within 10 minutes.",
     "paymentTitle": "Pay securely | Seedrix Learning",
-    "paymentDescription": "Pay by card, Tabby, or Tamara. Every payment is matched to an official Seedrix invoice. We do not accept cash.",
+    "paymentDescription": "Pay your Seedrix invoice by bank transfer. Every payment is matched to an official Seedrix invoice. We do not accept cash.",
     "contactTitle": "Contact | Seedrix Learning",
     "contactDescription": "Call, WhatsApp, or send an inquiry. A Seedrix consultant will contact you within 10 minutes.",
     "termsTitle": "Terms & Conditions | Seedrix Learning",
@@ -120,7 +120,7 @@
     "priceTitle": "Transparent pricing",
     "priceBody": "Quoted rates, official invoices, and no surprises. What we agree is what you pay.",
     "payTitle": "Secure payment",
-    "payBody": "Card, Tabby or Tamara, never cash. Every payment is confirmed by an official Seedrix invoice."
+    "payBody": "Bank transfer to the Seedrix LLC account, never cash. Every payment is confirmed by an official Seedrix invoice."
   },
   "testimonials": {
     "title": "What families say",
@@ -189,7 +189,7 @@
     "q4": "Can I change my trainer?",
     "a4": "Yes. Tell your consultant if the match isn't right. Seedrix may also reassign a qualified trainer when needed, to the same qualification standard.",
     "q5": "What payment methods do you accept?",
-    "a5": "Card, bank transfer, or an approved Tabby or Tamara plan. Seedrix does not accept cash. Every payment is confirmed by an official Seedrix invoice.",
+    "a5": "Bank transfer to the Seedrix LLC account on your invoice. Seedrix does not accept cash. Every payment is confirmed by an official Seedrix invoice.",
     "q6": "Can I cancel or reschedule a session?",
     "a6": "Give written notice at least 24 hours before a scheduled VIP, one-to-one, or online session. Up to 2 reschedules per calendar month are permitted with adequate notice. Late cancellations are deducted from the package."
   },
@@ -293,7 +293,7 @@
       "faq2q": "Is the exam fee included?",
       "faq2a": "No. The official test fee is paid to the test provider when you book the exam.",
       "faq3q": "How soon can I start?",
-      "faq3a": "Online packages can be bought straight away and a consultant schedules your first class; tell us your exam date so the plan fits it."
+      "faq3a": "Register and a consultant sends your invoice and schedules your first class; tell us your exam date and the plan fits around it."
     },
     "online-home-tutoring": {
       "title": "Online & home tutoring",
@@ -307,7 +307,7 @@
       "faq2q": "Do home tutors travel to every emirate?",
       "faq2a": "Home packages cover every emirate; the consultant confirms the teacher for your area on the call.",
       "faq3q": "How do online classes work?",
-      "faq3a": "One-to-one live video classes at times you agree with the tutor. Buy a package online and a consultant schedules the first class."
+      "faq3a": "One-to-one live video classes at times you agree with the tutor. Register and a consultant sends your invoice and schedules the first class."
     },
     "breadcrumbServices": "Services",
     "deliveryBodyProfessional": "At your office or online, anywhere in the UAE, for one person or a whole team. Tell us the goal, the number of people and the timeline; we shortlist qualified trainers, you choose, and we manage scheduling and invoicing to your company.",
@@ -347,7 +347,7 @@
   },
   "pricingPage": {
     "title": "Prices",
-    "intro": "What you see is what you pay. Online packages can be bought right now; home packages start with a 10-minute call so we can match the right teacher. Special educational support, shadow teaching and corporate training are quoted individually.",
+    "intro": "What you see is what you pay. Every package starts with a 10-minute call so we can match the right teacher. Special educational support, shadow teaching and corporate training are quoted individually.",
     "customTitle": "Quoted individually",
     "customBody": "Special educational support, shadow teachers, other subjects and exams, and corporate or professional training depend on the need, hours and location. Register and a consultant quotes after a 10-minute call.",
     "vatNote": "Prices are in UAE dirhams and are the amount you pay. Every payment is confirmed by an official Seedrix invoice.",
@@ -359,7 +359,7 @@
     "bank": "Bank Transfer",
     "noCash": "We do not accept cash. All payments are confirmed by an official Seedrix invoice.",
     "onlineTitle": "Online private classes",
-    "onlineBody": "One-to-one online classes with a vetted tutor, anywhere in the UAE. Buy online and a consultant schedules your first class.",
+    "onlineBody": "One-to-one online classes with a vetted tutor, anywhere in the UAE. Register and a consultant sends your invoice and schedules your first class.",
     "homeTitle": "Home tutoring packages",
     "homeBody": "A vetted, permit-holding teacher comes to your home in any emirate. Monthly packages, billed monthly.",
     "customCta": "Get a quote"
@@ -397,8 +397,8 @@
   },
   "paymentPage": {
     "title": "Pay securely",
-    "intro": "Two separate paths. Self-serve is only for standardised online packs. Everything else is paid against the invoice your Recruit already sent you.",
-    "noCash": "Seedrix does not accept cash. All payments are made via card, bank transfer, or an approved Tabby/Tamara plan, and are confirmed by an official Seedrix invoice.",
+    "intro": "Payment is by bank transfer against an official Seedrix invoice. Find your invoice here, or register and we will send you one.",
+    "noCash": "Seedrix does not accept cash. All payments are made by bank transfer to the Seedrix LLC account, and are confirmed by an official Seedrix invoice.",
     "pathATitle": "Self-serve checkout",
     "pathABody": "Online packages only. Pay, and an official Seedrix invoice is generated in the same transaction; a consultant then schedules your first class.",
     "pathBTitle": "Pay an invoice",
@@ -448,7 +448,10 @@
     "confirmingTitle": "We are confirming your payment",
     "confirmingBody": "This usually takes less than a minute. This page updates by itself, so please do not pay again.",
     "confirmingSlow": "This is taking longer than usual. If money left your account, please do not pay again. Message us on WhatsApp with your invoice number.",
-    "confirmingRetry": "I did not finish paying. Go back to the invoice."
+    "confirmingRetry": "I did not finish paying. Go back to the invoice.",
+    "requestTitle": "No invoice yet?",
+    "requestBody": "Register and a consultant calls you, agrees the package and sends your official invoice with the bank details.",
+    "requestCta": "Register now"
   },
   "termsPage": {
     "title": "Terms & Conditions",
@@ -515,7 +518,7 @@
     "sharedFaqPermitQ": "Are your tutors allowed to teach privately in the UAE?",
     "sharedFaqPermitA": "Yes. Every tutor we match holds a valid UAE private teacher work permit, which we check along with their credentials before any introduction.",
     "sharedFaqPayQ": "How do I pay?",
-    "sharedFaqPayA": "By card, bank transfer, or an approved Tabby or Tamara plan, always against an official Seedrix invoice. We never take cash.",
+    "sharedFaqPayA": "By bank transfer to the Seedrix LLC account, always against an official Seedrix invoice. We never take cash.",
     "dubai": {
       "name": "Dubai",
       "metaTitle": "Home & Online Tutors in Dubai | Seedrix Learning",
@@ -646,7 +649,7 @@
     "customPrices": "Special educational support, shadow teachers, other subjects and exams, and corporate or professional training are quoted individually after a call.",
     "factTutors": "Every tutor is vetted before a match, including a valid UAE private teacher work permit; special-needs and shadow-teaching tutors are credential-verified.",
     "factResponse": "A consultant contacts every enquiry within 10 minutes by phone or WhatsApp.",
-    "factPayment": "Payment by card, bank transfer, Tabby or Tamara against an official invoice; no cash.",
+    "factPayment": "Payment by bank transfer against an official invoice; no cash.",
     "factLanguages": "Service in English and Arabic; curricula: UAE Ministry of Education, British and American."
   },
   "servicesIndex": {

@@ -18,9 +18,11 @@ describe("which online methods are offered", () => {
     vi.stubEnv("PAYMENT_TABBY_ENABLED", "true");
     expect(enabledMethods()).toEqual([]);
   });
-  it("offers card by default, and each method by its own switch", () => {
+  it("offers each method only when its own switch is on", () => {
     vi.stubEnv("PAYMENT_PROVIDER", "ngenius");
     for (const k of ["CARD", "TABBY", "TAMARA"]) vi.stubEnv(`PAYMENT_${k}_ENABLED`, "");
+    expect(enabledMethods()).toEqual([]);
+    vi.stubEnv("PAYMENT_CARD_ENABLED", "true");
     expect(enabledMethods()).toEqual(["card"]);
     vi.stubEnv("PAYMENT_TAMARA_ENABLED", "true");
     expect(enabledMethods()).toEqual(["card", "tamara"]);
