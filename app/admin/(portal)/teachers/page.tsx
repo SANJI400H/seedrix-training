@@ -42,7 +42,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
       <form className="flex flex-wrap gap-2" method="get">
         <input name="q" defaultValue={sp.q} placeholder="Search name or bio" className={cn(inputCls, "flex-[2_1_180px]")} />
         <input name="subject" defaultValue={sp.subject} placeholder="Subject (e.g. maths)" className={cn(inputCls, "flex-[1_1_140px]")} />
-        <select name="curriculum" defaultValue={sp.curriculum ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
+        <select name="curriculum" aria-label="Curriculum" defaultValue={sp.curriculum ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
           <option value="">Any curriculum</option>
           {["American", "British", "Ministry", "IB", "Indian"].map((c) => (
             <option key={c} value={c}>
@@ -51,13 +51,13 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
           ))}
         </select>
         <input name="area" defaultValue={sp.area} placeholder="Emirate / area" className={cn(inputCls, "flex-[1_1_140px]")} />
-        <select name="mode" defaultValue={sp.mode ?? ""} className={cn(inputCls, "flex-[1_1_120px]")}>
+        <select name="mode" aria-label="Delivery" defaultValue={sp.mode ?? ""} className={cn(inputCls, "flex-[1_1_120px]")}>
           <option value="">Any delivery</option>
           <option value="home">Home</option>
           <option value="online">Online</option>
           <option value="centre">Centre</option>
         </select>
-        <select name="status" defaultValue={status} className={cn(inputCls, "flex-[1_1_120px]")}>
+        <select name="status" aria-label="Status" defaultValue={status} className={cn(inputCls, "flex-[1_1_120px]")}>
           <option value="current">Active + onboarding</option>
           <option value="active">Active</option>
           <option value="onboarding">Onboarding</option>

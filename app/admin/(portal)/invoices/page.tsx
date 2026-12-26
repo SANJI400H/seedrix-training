@@ -28,7 +28,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       <PageHeader title="Invoices" sub={`${rows.length} shown · AED ${due.toFixed(2)} still due on open invoices. Every payment gets a receipt automatically; issue an invoice for a balance from the student page.`} />
       <form className="flex flex-wrap gap-2" method="get">
         <input name="q" defaultValue={sp.q} placeholder="Search number, client, student" className={cn(inputCls, "flex-[2_1_200px]")} />
-        <select name="status" defaultValue={sp.status ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
+        <select name="status" aria-label="Status" defaultValue={sp.status ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
           <option value="">Any status</option>
           <option value="open">Unpaid or partly paid</option>
           <option value="paid">Paid</option>

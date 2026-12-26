@@ -44,7 +44,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
       </PageHeader>
       <form className="flex flex-wrap gap-2" method="get">
         <input name="q" defaultValue={sp.q} placeholder="Search payee or note" className={cn(inputCls, "flex-[2_1_200px]")} />
-        <select name="type" defaultValue={sp.type ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
+        <select name="type" aria-label="Type" defaultValue={sp.type ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
           <option value="">All types</option>
           {PAYOUT_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -52,13 +52,13 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
             </option>
           ))}
         </select>
-        <select name="bank" defaultValue={sp.bank ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
+        <select name="bank" aria-label="Bank status" defaultValue={sp.bank ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
           <option value="">Any bank status</option>
           <option value="none">Not matched</option>
           <option value="ok">Bank ✓</option>
           <option value="changed">Changed after confirm</option>
         </select>
-        <select name="linked" defaultValue={sp.linked ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
+        <select name="linked" aria-label="Linked" defaultValue={sp.linked ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
           <option value="">Linked or not</option>
           <option value="no">Not linked (teacher/commission)</option>
           <option value="yes">Linked</option>

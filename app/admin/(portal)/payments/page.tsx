@@ -54,7 +54,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       <form className="flex flex-wrap gap-2" method="get">
         <input name="q" defaultValue={sp.q} placeholder="Search student, payer, invoice, ref" className={cn(inputCls, "flex-[2_1_200px]")} />
         {manager ? (
-          <select name="rep" defaultValue={sp.rep ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
+          <select name="rep" aria-label="Sales rep" defaultValue={sp.rep ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
             <option value="">All reps</option>
             {staff.map((s) => (
               <option key={s.id} value={s.id}>
@@ -63,13 +63,13 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
             ))}
           </select>
         ) : null}
-        <select name="bank" defaultValue={sp.bank ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
+        <select name="bank" aria-label="Bank status" defaultValue={sp.bank ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
           <option value="">Any bank status</option>
           <option value="none">Not matched</option>
           <option value="ok">Bank ✓</option>
           <option value="changed">Changed after confirm</option>
         </select>
-        <select name="method" defaultValue={sp.method ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
+        <select name="method" aria-label="Payment method" defaultValue={sp.method ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
           <option value="">Any method</option>
           <option value="outside">Cash / paid to staff (old entries)</option>
           {PAYMENT_METHODS.map((m) => (

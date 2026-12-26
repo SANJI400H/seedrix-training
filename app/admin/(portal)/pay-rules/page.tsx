@@ -192,7 +192,7 @@ export default async function PayRulesPage() {
               {!p.on_sale ? <Pill tone="muted">Not for sale</Pill> : null}
             </div>
             {p.classes && now ? (
-              <div className="mt-2 grid grid-cols-[auto_repeat(3,1fr)] items-center gap-x-3 gap-y-1 text-sm">
+              <div className="mt-2 grid grid-cols-[auto_repeat(3,minmax(0,1fr))] items-center gap-x-2 gap-y-1 text-sm sm:gap-x-3 [&_span]:whitespace-normal">
                 <span />
                 {STEPS.map((s) => (
                   <span key={s} className="text-xs text-seedrix-black/60">

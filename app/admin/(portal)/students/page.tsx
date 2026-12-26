@@ -51,13 +51,13 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
       </PageHeader>
       <form className="flex flex-wrap gap-2" method="get">
         <input name="q" defaultValue={sp.q} placeholder="Search name, phone, payer" className={cn(inputCls, "flex-[2_1_200px]")} />
-        <select name="filter" defaultValue={sp.filter ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
+        <select name="filter" aria-label="Balance" defaultValue={sp.filter ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
           <option value="">Any balance</option>
           <option value="owes">Still owes</option>
           <option value="overdue">Overdue</option>
           <option value="over">Paid more than fee</option>
         </select>
-        <select name="rep" defaultValue={sp.rep ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
+        <select name="rep" aria-label="Sales rep" defaultValue={sp.rep ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
           <option value="">All reps</option>
           {staff.map((s) => (
             <option key={s.id} value={s.id}>
@@ -65,7 +65,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
             </option>
           ))}
         </select>
-        <select name="status" defaultValue={status} className={cn(inputCls, "flex-[1_1_140px]")}>
+        <select name="status" aria-label="Status" defaultValue={status} className={cn(inputCls, "flex-[1_1_140px]")}>
           <option value="current">Current</option>
           <option value="active">Active</option>
           <option value="paused">Paused</option>
