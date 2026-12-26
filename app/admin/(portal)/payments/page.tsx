@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { BankPill, MethodLabel, SharePill } from "@/components/portal/bits";
+import { BankPill, KeptPill, MethodLabel, SalePill, SharePill } from "@/components/portal/bits";
 import { Empty, Money, PageHeader, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
+import { keptPct } from "@/lib/ledger/pay-rules";
 import { bankState } from "@/lib/ledger/balances";
 import { fmtDate } from "@/lib/ledger/dates";
 import { sum } from "@/lib/ledger/money";
@@ -99,7 +100,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
               <>
                 <Th num>Teacher</Th>
                 <Th num>Commission</Th>
-                <Th num>Academy</Th>
+                <Th num>Seedrix</Th>
               </>
             ) : (
               <Th num>Your commission</Th>
@@ -123,7 +124,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                   </Link>
                   <div className="text-xs text-seedrix-black/55">
                     {p.payer_name ? `${p.payer_name} · ` : ""}
-                    <MethodLabel method={p.method} />
+                    <MethodLabel method={p.method} /> <SalePill type={p.sale_type} />
                   </div>
                 </Td>
                 <Td>{p.rep_id ? repName.get(p.rep_id) : "—"}</Td>
@@ -144,6 +145,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                     </Td>
                     <Td num>
                       <Money value={p.academy} />
+                      {!p.void ? <div><KeptPill pct={keptPct(p)} /></div> : null}
                     </Td>
                   </>
                 ) : (

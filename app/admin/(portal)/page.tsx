@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BankPill } from "@/components/portal/bits";
 import { Card, Kpi, Notice, PageHeader, Pill, SectionTitle, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
 import { unmatchedBankLines } from "@/lib/ledger/bank";
-import { bankState, overdueBalances, payoutsOverDue, totals } from "@/lib/ledger/balances";
+import { bankState, commissionPayable, overdueBalances, payoutsOverDue, totals } from "@/lib/ledger/balances";
 import { fmtDate, monthStartDubai, todayDubai } from "@/lib/ledger/dates";
 import { aed, toCents } from "@/lib/ledger/money";
 import { isManager, requireStaff } from "@/lib/portal/auth";
@@ -33,6 +33,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const studentById = byId(students);
 
   const t = totals(payments, payouts, students);
+  const payable = commissionPayable(payments, payouts, matches);
   const livePayments = payments.filter((p) => !p.void);
   const livePayouts = payouts.filter((o) => !o.void);
   const inThisMonth = livePayments.filter((p) => p.paid_on >= monthStart).reduce((a, p) => a + toCents(p.amount), 0) / 100;
@@ -146,9 +147,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           label="Commission still owed"
           value={t.commissionOwed}
           tone={t.commissionOwed < 0 ? "bad" : undefined}
-          note={`Due ${aed(t.commissionDue)} · paid ${aed(t.commissionPaid)}${t.unconfirmed > 0 ? ". Some payouts to confirm may belong here" : ""}`}
+          note={`Can be paid now ${aed(payable)} (matched to the bank). Due ${aed(t.commissionDue)}, paid ${aed(t.commissionPaid)}${t.unconfirmed > 0 ? ". Some payouts to confirm may belong here" : ""}`}
         />
-        <Kpi label="Academy share" value={t.academy} note={`${100 - ledger.settings.sales_pct}% after teacher pay`} />
+        <Kpi label="Seedrix share" value={t.academy} note="After teacher pay, commission, VAT and fees" />
         <Kpi label="Clients still owe" value={t.clientsOwe} note="Agreed fees not yet paid" href="/admin/students?filter=owes" />
         {t.unconfirmed > 0 ? (
           <Kpi label="Payouts to confirm" value={t.unconfirmed} tone="warn" note="Nobody has said who this was for" href="/admin/payouts?type=unconfirmed" />
@@ -293,7 +294,7 @@ async function SalesDashboard({ denied }: { denied: boolean }) {
         </Link>
         <Kpi label="Your students still owe" value={owing.reduce((a, x) => a + x.balance, 0)} note={`${owing.length} student(s)`} href="/admin/students?filter=owes" />
         <Kpi label="Paid in this month" value={monthIn} note="From your students" href="/admin/payments" />
-        <Kpi hero label="Commission still owed to you" value={Math.round((earned - paid) * 100) / 100} note={`Earned ${aed(earned)} · paid ${aed(paid)}`} href="/admin/payouts" />
+        <Kpi hero label="Commission still owed to you" value={Math.round((earned - paid) * 100) / 100} note={`Earned ${aed(earned)}, paid ${aed(paid)}. Can be paid now ${aed(commissionPayable(ledger.payments, ledger.payouts, ledger.matches, me.staff.id))}`} href="/admin/payouts" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

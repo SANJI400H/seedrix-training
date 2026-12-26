@@ -63,6 +63,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <Th num>Commission due</Th>
               <Th num>Paid</Th>
               <Th num>Still owed</Th>
+              <Th num>Can be paid now</Th>
             </tr>
           </thead>
           <tbody>
@@ -84,11 +85,14 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 <Td num className={r.commissionOwed < 0 ? "font-bold text-red-700" : ""}>
                   <Money value={r.commissionOwed} />
                 </Td>
+                <Td num>
+                  <Money value={r.commissionPayable} />
+                </Td>
               </tr>
             ))}
             {!reps.length ? (
               <tr>
-                <Td colSpan={8} className="text-center text-seedrix-black/55">
+                <Td colSpan={9} className="text-center text-seedrix-black/55">
                   Nothing in this period.
                 </Td>
               </tr>
@@ -158,7 +162,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <Th num>Money in</Th>
               <Th num>Teacher share</Th>
               <Th num>Commission</Th>
-              <Th num>Academy</Th>
+              <Th num>VAT</Th>
+              <Th num>Fees</Th>
+              <Th num>Seedrix</Th>
               <Th num>Teachers paid</Th>
               <Th num>Commission paid</Th>
               <Th num>Refunds</Th>
@@ -178,6 +184,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
                 </Td>
                 <Td num>
                   <Money value={m.commission} />
+                </Td>
+                <Td num>
+                  <Money value={m.vat} />
+                </Td>
+                <Td num>
+                  <Money value={m.fees} />
                 </Td>
                 <Td num>
                   <Money value={m.academy} />
@@ -201,7 +213,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             ))}
             {!months.length ? (
               <tr>
-                <Td colSpan={10} className="text-center text-seedrix-black/55">
+                <Td colSpan={12} className="text-center text-seedrix-black/55">
                   Nothing in this period.
                 </Td>
               </tr>

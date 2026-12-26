@@ -1,4 +1,5 @@
 import "server-only";
+import { bankState } from "@/lib/ledger/balances";
 import { fmtDate } from "@/lib/ledger/dates";
 import { aed } from "@/lib/ledger/money";
 import type { PaymentOption } from "@/components/portal/payout-form";
@@ -24,6 +25,7 @@ export function paymentOptions(ledger: Ledger, includeId?: string | null): Payme
         void: p.void,
         teacher_id: s?.teacher_id ?? null,
         rep_id: p.rep_id,
+        in_bank: bankState(p, "payment", ledger.matches) === "ok",
         share_pending: p.teacher_share_pending,
         label: `${fmtDate(p.paid_on)} · ${s?.name ?? p.payer_name ?? "Client"} · AED ${aed(p.amount)} ${p.teacher_share_pending ? "(teacher share needed)" : `(teacher ${aed(p.teacher_share)}, comm. ${aed(p.commission)})`}`,
       };

@@ -1,3 +1,5 @@
+import type { ClassType, SaleType } from "@/lib/ledger/pay-rules";
+
 export type Role = "owner" | "admin" | "sales";
 
 export type Staff = {
@@ -242,8 +244,17 @@ export type ClientPayment = {
   /** True until an owner or admin enters the teacher share. Commission is 0 until then. */
   teacher_share_pending: boolean;
   sales_pct: number;
+  /** Commission still due, after any part taken back by a refund. */
   commission: number;
   academy: number;
+  /** Empty on payments saved before the pay rules started: their split never changes. */
+  pay_rule_id?: string | null;
+  sale_type?: SaleType | null;
+  vat_rate?: number;
+  vat_amount?: number;
+  fee_actual?: number | null;
+  fee_amount?: number;
+  commission_reversed?: number;
   invoice_id: string | null;
   note: string | null;
   duplicate_confirmed: boolean;
@@ -376,6 +387,8 @@ export type Enrolment = {
   teacher_due: number | null;
   commission_due: number | null;
   workbook_paid: number | null;
+  class_type?: ClassType | null;
+  package_code?: string | null;
   status: EnrolmentStatus;
   next_payment_date: string | null;
   schedule: string | null;

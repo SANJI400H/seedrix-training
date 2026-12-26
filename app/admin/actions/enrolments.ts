@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { todayDubai } from "@/lib/ledger/dates";
+import { CLASS_TYPES } from "@/lib/ledger/pay-rules";
 import type { ActionState } from "@/lib/portal/action-state";
 import { requireManager, requireStaff } from "@/lib/portal/auth";
 import { dbError, formObject, isoDate, optDate, optMoney, optText, optUuid, reqText, zodErrors } from "@/lib/portal/forms";
@@ -21,6 +22,8 @@ const enrolmentSchema = z.object({
   delivery_mode: z.enum(DELIVERY_MODES).optional().transform((v) => v ?? null),
   start_date: optDate,
   classes: optInt,
+  class_type: z.enum(CLASS_TYPES).optional().transform((v) => v ?? null),
+  package_code: optText,
   agreed_fee: optMoney,
   teacher_due: optMoney,
   commission_due: optMoney,

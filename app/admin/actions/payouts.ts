@@ -81,6 +81,12 @@ export async function savePayout(id: string | null, _: ActionState, fd: FormData
     if (v.type === "commission" && (payment as ClientPayment).teacher_share_pending) {
       return { error: "Commission can't be paid yet: enter the teacher share on this payment first." };
     }
+    if (v.type === "commission") {
+      const { data: m } = await supabase.from("bank_matches").select("matched_amount").eq("client_payment_id", v.client_payment_id).is("unmatched_at", null).maybeSingle();
+      if (!m || toCents(m.matched_amount) !== toCents(payment.amount)) {
+        return { error: "Commission can't be paid yet: match the client's payment to the bank first." };
+      }
+    }
     if ((payment as ClientPayment).void) warnings.push("The linked client payment is void.");
     const c = checkPayout(
       { ...(payment as ClientPayment), amount: Number(payment.amount) },
@@ -95,6 +101,8 @@ export async function savePayout(id: string | null, _: ActionState, fd: FormData
       );
       overpayConfirmed = true;
     }
+  } else if ((v.type === "commission" || v.type === "refund") && !existing) {
+    return { error: "Choose the client payment this belongs to.", fieldErrors: { client_payment_id: "Required" } };
   } else if (v.type === "teacher" || v.type === "commission") {
     warnings.push(`This ${PAYOUT_LABEL[v.type].toLowerCase()} is not linked to a client payment, so nobody can check it was due.`);
   }

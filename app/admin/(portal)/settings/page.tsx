@@ -5,7 +5,7 @@ import {
   inviteStaff,
   saveCompany,
   saveLeadRouting,
-  saveSplit,
+  saveVat,
   sendTestLead,
   updateStaff,
 } from "@/app/admin/actions/settings";
@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 const TABS = [
   ["company", "Company & invoice"],
-  ["split", "Split % & VAT"],
+  ["split", "VAT"],
   ["staff", "Staff"],
   ["teachers", "Teachers"],
   ["sources", "Lead sources & integrations"],
@@ -40,7 +40,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title="Settings" sub={owner ? "Only you (the owner) can change company details, the split and staff roles." : "Read only — the owner changes these."} />
+      <PageHeader title="Settings" sub={owner ? "Only you (the owner) can change company details, VAT and staff roles." : "Read only — the owner changes these."} />
       <nav aria-label="Settings sections" className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
         {TABS.map(([k, label]) => (
           <Link
@@ -102,17 +102,18 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
       {tab === "split" ? (
         <Card>
-          <SectionTitle className="mb-1">Commission split and VAT</SectionTitle>
+          <SectionTitle className="mb-1">VAT</SectionTitle>
           <p className="mb-3 text-sm text-seedrix-black/60">
-            Sales commission is a % of what is left after the teacher&apos;s share; the academy keeps the rest. Each payment keeps the % it was
-            saved with. VAT is shown on invoices only when it is on <b>and</b> a TRN is set; amounts are treated as VAT-inclusive.
+            VAT is shown on invoices, and taken out before commission, only when it is on <b>and</b> a TRN is set. Amounts include VAT. Commission and teacher pay
+            are on the{" "}
+            <Link href="/admin/pay-rules" className="font-bold text-seedrix-green underline">
+              Pay rules
+            </Link>{" "}
+            page.
           </p>
           <fieldset disabled={!owner} className="contents">
-            <ActionForm action={saveSplit} submitLabel="Save">
-              <Grid cols={3}>
-                <Field label="Sales commission %" hint={`Academy gets ${100 - settings.sales_pct}% today`}>
-                  <input className={inputCls} name="sales_pct" type="number" min="0" max="100" step="0.01" required defaultValue={settings.sales_pct} />
-                </Field>
+            <ActionForm action={saveVat} submitLabel="Save">
+              <Grid>
                 <Field label="VAT on invoices">
                   <select className={inputCls} name="vat_enabled" defaultValue={settings.vat_enabled ? "true" : "false"}>
                     <option value="false">Off (not VAT registered)</option>

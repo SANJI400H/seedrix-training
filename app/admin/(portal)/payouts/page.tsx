@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { BankPill, SharePill } from "@/components/portal/bits";
+import { BankPill, SalePill, SharePill } from "@/components/portal/bits";
 import { Empty, Kpi, Money, PageHeader, Pill, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
-import { bankState, payoutsOverDue } from "@/lib/ledger/balances";
+import { bankState, commissionPayable, payoutsOverDue } from "@/lib/ledger/balances";
 import { fmtDate } from "@/lib/ledger/dates";
 import { aed, sum } from "@/lib/ledger/money";
 import { isManager, requireStaff } from "@/lib/portal/auth";
@@ -151,14 +151,15 @@ async function MyCommission() {
   const due = sum(mine.map((p) => p.commission));
   const paidOut = ledger.payouts.filter((o) => !o.void && o.type === "commission" && o.staff_id === me.staff.id);
   const paid = sum(paidOut.map((o) => o.amount));
+  const payable = commissionPayable(ledger.payments, ledger.payouts, ledger.matches, me.staff.id);
   const students = byId(ledger.students);
   return (
     <>
-      <PageHeader title="My commission" sub="Commission is worked out on each payment from your students, once the teacher share is entered. Only the owner or an admin can pay it out." />
+      <PageHeader title="My commission" sub="Commission is worked out on each payment from your students, once the teacher share is entered. It can be paid after the client's money is matched to the bank, and a refund takes it back. Only the owner or an admin can pay it out." />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Kpi label="Commission earned" value={due} note={`${mine.length} payment(s)`} />
-        <Kpi label="Paid to you" value={paid} />
-        <Kpi hero label="Still owed to you" value={Math.round((due - paid) * 100) / 100} />
+        <Kpi label="Paid to you" value={paid} note={`Still owed ${aed(Math.round((due - paid) * 100) / 100)}`} />
+        <Kpi hero label="Can be paid now" value={payable} note="Only payments already matched to the bank" />
       </div>
       <Table>
         <thead>
@@ -177,7 +178,9 @@ async function MyCommission() {
                   {fmtDate(p.paid_on)}
                 </Link>
               </Td>
-              <Td>{students.get(p.student_id)?.name}</Td>
+              <Td>
+                {students.get(p.student_id)?.name} <SalePill type={p.sale_type} /> <BankPill state={bankState(p, "payment", ledger.matches)} />
+              </Td>
               <Td num>
                 <Money value={p.amount} />
               </Td>

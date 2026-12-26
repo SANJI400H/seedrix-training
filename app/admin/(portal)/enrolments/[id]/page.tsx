@@ -7,7 +7,7 @@ import { RowHistory } from "@/components/portal/row-history";
 import { Card, Field, Grid, Kpi, Money, PageHeader, Pill, SectionTitle, Table, Td, Th, inputCls } from "@/components/portal/ui";
 import { fmtDate, todayDubai } from "@/lib/ledger/dates";
 import { isManager, requireStaff } from "@/lib/portal/auth";
-import { loadClasses, loadEnrolments, loadPayments, loadPayouts, loadStaff, loadStudents, loadTeachers, staffByUser } from "@/lib/portal/data";
+import { loadClasses, loadEnrolments, loadPayments, loadPayouts, loadPricing, loadStaff, loadStudents, loadTeachers, staffByUser } from "@/lib/portal/data";
 import { enrolmentMoney } from "@/lib/portal/enrolments";
 import { CLASS_LABEL, CLASS_STATUSES, ENROLMENT_LABEL, PAYOUT_LABEL, type ClassLog } from "@/lib/portal/types";
 
@@ -59,9 +59,10 @@ export default async function EnrolmentPage({ params }: { params: Promise<{ id: 
   const { id } = await params;
   const { supabase, me } = await requireStaff();
   const manager = isManager(me.role);
-  const [enrolments, students, teachers, staff, payments, payouts, allClasses] = await Promise.all([
+  const [enrolments, students, teachers, staff, payments, payouts, allClasses, pricing] = await Promise.all([
     loadEnrolments(supabase), loadStudents(supabase), loadTeachers(supabase), loadStaff(supabase),
     loadPayments(supabase), loadPayouts(supabase), loadClasses(supabase),
+    manager ? loadPricing(supabase) : null,
   ]);
   const e = enrolments.find((x) => x.id === id);
   if (!e) notFound();
@@ -192,7 +193,7 @@ export default async function EnrolmentPage({ params }: { params: Promise<{ id: 
               <summary className="cursor-pointer text-base font-bold text-seedrix-darkest">Edit enrolment</summary>
               <div className="mt-3">
                 <ActionForm action={saveEnrolment.bind(null, id)} submitLabel="Save changes">
-                  <EnrolmentFields e={e} students={students} teachers={teachers} staff={staff} />
+                  {pricing ? <EnrolmentFields e={e} students={students} teachers={teachers} staff={staff} pricing={pricing} /> : null}
                 </ActionForm>
               </div>
             </details>

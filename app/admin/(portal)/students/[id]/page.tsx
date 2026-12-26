@@ -188,7 +188,7 @@ export default async function StudentPage({
                 <>
                   <Th num>Teacher</Th>
                   <Th num>Commission</Th>
-                  <Th num>Academy</Th>
+                  <Th num>Seedrix</Th>
                 </>
               ) : (
                 <Th num>Your commission</Th>

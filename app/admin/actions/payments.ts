@@ -8,7 +8,7 @@ import { fmtDate, todayDubai } from "@/lib/ledger/dates";
 import { aed, toCents } from "@/lib/ledger/money";
 import type { ActionState } from "@/lib/portal/action-state";
 import { isManager, requireManager, requireStaff } from "@/lib/portal/auth";
-import { confirmed, dbError, formObject, isoDate, money, optText, optUuid, reqText, zodErrors } from "@/lib/portal/forms";
+import { confirmed, dbError, formObject, isoDate, money, optMoney, optText, optUuid, reqText, zodErrors } from "@/lib/portal/forms";
 import { NEW_PAYMENT_METHODS, PAYMENT_METHODS, methodChoices, type BankMatch, type ClientPayment, type Student } from "@/lib/portal/types";
 
 const paymentSchema = z
@@ -27,8 +27,11 @@ const paymentSchema = z
     enrolment_id: optUuid,
     // absent only when a rep edits a payment whose share is still to be entered by a manager
     teacher_share: money("Teacher share").optional(),
+    sale_type: z.enum(["new", "renewal"]).optional(),
+    fee_actual: optMoney,
     note: optText,
   })
+  .refine((v) => (v.fee_actual ?? 0) <= v.amount, { message: "The fee can't be more than the payment", path: ["fee_actual"] })
   .refine((v) => (v.teacher_share ?? 0) <= v.amount, {
     message: "The teacher's share can't be more than the payment",
     path: ["teacher_share"],
@@ -145,6 +148,8 @@ export async function savePayment(id: string | null, _: ActionState, fd: FormDat
     rep_id: isManager(me.role) ? v.rep_id : me.staff.id,
     enrolment_id: v.student_id === "__new" ? null : v.enrolment_id,
     ...(shareStaysPending ? {} : { teacher_share: v.teacher_share, teacher_share_pending: false }),
+    // the database works out new client or renewal when it is left empty, and ignores both for sales
+    ...(isManager(me.role) ? { ...(v.sale_type ? { sale_type: v.sale_type } : {}), fee_actual: v.method === "card" ? v.fee_actual : null } : {}),
     ...(v.invoice_id ? { invoice_id: v.invoice_id } : {}),
     note: v.note,
     duplicate_confirmed: duplicateConfirmed,

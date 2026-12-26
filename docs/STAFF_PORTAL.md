@@ -254,7 +254,8 @@ If a matched entry is edited afterwards so the amount no longer matches, it show
 
 ## How the money is calculated
 
-- For each client payment: `commission = round((amount − teacher share) × sales % / 100, 2)` and `academy = amount − teacher share − commission`. The sales % (default 80) is copied onto the payment when it is saved, so changing it in Settings never rewrites history.
+- For each client payment, in this order: take out VAT (only when VAT is on), the teacher's share and the payment fee. Commission is the sales % of what is left, never below 0. Seedrix keeps the rest. See **Pay rules** below.
+- Payments dated before the first pay rule keep the old split: `commission = (amount - teacher share) x 80%`.
 - **Client balance** = agreed fee − all payments that are not void.
 - **Should be in the account** = all non-void payments in − all non-void payouts.
 - **Teachers / commission still owed** = total shares due on payments − payouts of that type.
@@ -319,3 +320,16 @@ Test: `supabase/tests/onboarding_forms.sql`.
 - `/api/invoices` no longer adds 5% by itself. The quoted amount is what the client pays. VAT is shown inside it only when VAT is on in Settings and a TRN is set.
 
 Test: `supabase/tests/website_payments.sql`.
+
+## Pay rules (migration 009)
+
+The **Pay rules** page holds commission, teacher pay and prices. Only the owner can change them; admins can read them; sales see only the commission on their own payments.
+
+- **Commission**: one % for a new client and one for a renewal, each with a start date. A payment keeps the rule it was saved with. A new rule is a new line; saved lines are never edited.
+- **New or renewal** is worked out from the client's history (`suggest_sale_type()`): the first payment of a family is new, later instalments of that course stay new, every other course is a renewal. The owner or an admin can correct it on the payment, and the activity log keeps the change.
+- **Payment fee**: enter the real fee on a card payment when you know it. Until then the owner's estimate is used.
+- **Commission can be paid** only when the client's payment is matched to the bank for the same amount. A refund must name its payment, and takes back the same part of the commission. If the commission was already paid, *Can be paid now* goes down by that amount.
+- **Teacher pay for one class** depends on the class type and the teacher's step. The step is the number of paying students on the first day of the month: 1 to 2, 3 to 5, 6 or more. A student counts when their course with this teacher has started, has not ended and has been paid for. Set the class type on the enrolment; without it the teacher's own rate is used.
+- **Packages** show what Seedrix keeps for each step, with a warning below 40%. The five new prices are marked as waiting for the owner. Confirming one makes it available on enrolments. It does not change the website.
+
+Test: `supabase/tests/pay_rules.sql`. The app (`lib/ledger/split.ts`) and the database (`client_payment_split()`) must give the same result; change both together.

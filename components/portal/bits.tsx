@@ -1,5 +1,6 @@
 import { STATUS_LABEL } from "@/lib/ledger/invoice";
 import { aed } from "@/lib/ledger/money";
+import { LOW_SHARE_PCT, SALE_LABEL, type SaleType } from "@/lib/ledger/pay-rules";
 import type { BankState } from "@/lib/ledger/balances";
 import { METHOD_LABEL, OUTSIDE_ACCOUNT, STAGE_LABEL, type LeadStage, type PaymentMethod } from "@/lib/portal/types";
 import { Pill } from "./ui";
@@ -14,6 +15,16 @@ export function BankPill({ state, isVoid }: { state: BankState; isVoid?: boolean
 export function MethodLabel({ method }: { method: PaymentMethod }) {
   const outside = OUTSIDE_ACCOUNT.includes(method);
   return outside ? <Pill tone="bad">{METHOD_LABEL[method]}</Pill> : <span>{METHOD_LABEL[method]}</span>;
+}
+
+/** Seedrix's part of the price. Red below the warning line. */
+export function KeptPill({ pct }: { pct: number | null }) {
+  if (pct === null) return null;
+  return <Pill tone={pct < LOW_SHARE_PCT ? "bad" : "good"}>Seedrix keeps {pct}%</Pill>;
+}
+
+export function SalePill({ type }: { type: SaleType | null | undefined }) {
+  return type ? <Pill tone={type === "new" ? "info" : "muted"}>{SALE_LABEL[type]}</Pill> : null;
 }
 
 export function SharePill() {

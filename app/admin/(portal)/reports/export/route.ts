@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getMe, isManager } from "@/lib/portal/auth";
 import { byId, loadLeads, loadLedger } from "@/lib/portal/data";
 import { attributionReport, monthlyReport, repReport, teacherReport, toCsv } from "@/lib/portal/reports";
+import { SALE_LABEL } from "@/lib/ledger/pay-rules";
 import { METHOD_LABEL, PAYOUT_LABEL } from "@/lib/portal/types";
 import { bankState } from "@/lib/ledger/balances";
 
@@ -41,8 +42,12 @@ export async function GET(request: NextRequest) {
         rep: p.rep_id ? staffName.get(p.rep_id) ?? "" : "",
         teacher_share: p.teacher_share,
         teacher_share_needed: p.teacher_share_pending ? "yes" : "",
+        sale_type: p.sale_type ? SALE_LABEL[p.sale_type] : "",
+        vat: p.vat_amount ?? 0,
+        payment_fee: p.fee_amount ?? 0,
         sales_pct: p.sales_pct,
         commission: p.commission,
+        commission_taken_back: p.commission_reversed ?? 0,
         academy: p.academy,
         bank_ref: p.bank_ref ?? "",
         bank: bankState(p, "payment", ledger.matches),

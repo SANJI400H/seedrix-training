@@ -1,10 +1,19 @@
 import { fmtDate } from "@/lib/ledger/dates";
 import { fromCents, toCents } from "@/lib/ledger/money";
+import type { SaleHistory } from "@/lib/ledger/pay-rules";
 import type { ClientPayment, Enrolment, Payout, Student } from "./types";
 
 export function enrolmentLabel(e: Enrolment, students: Array<Pick<Student, "id" | "name">>) {
   const who = students.find((s) => s.id === e.student_id)?.name ?? "Student";
   return [e.external_ref, who, e.course, e.start_date ? fmtDate(e.start_date) : null].filter(Boolean).join(" · ");
+}
+
+/** Earlier payments in the shape suggestSaleType() needs. */
+export function saleHistory(payments: ClientPayment[], students: Array<Pick<Student, "id" | "client_id">>): SaleHistory[] {
+  const client = new Map(students.map((s) => [s.id, s.client_id]));
+  return payments
+    .filter((p) => !p.void)
+    .map((p) => ({ id: p.id, student_id: p.student_id, client_id: client.get(p.student_id) ?? null, enrolment_id: p.enrolment_id ?? null, paid_on: p.paid_on, amount: p.amount, sale_type: p.sale_type ?? null }));
 }
 
 /** Money received and paid out for one course, counting only entries that are not void. */
