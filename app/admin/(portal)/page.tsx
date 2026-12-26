@@ -3,7 +3,8 @@ import { BankPill } from "@/components/portal/bits";
 import { Card, Kpi, Notice, PageHeader, Pill, SectionTitle, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
 import { unmatchedBankLines } from "@/lib/ledger/bank";
 import { bankState, commissionPayable, overdueBalances, payoutsOverDue, totals } from "@/lib/ledger/balances";
-import { fmtDate, monthStartDubai, todayDubai } from "@/lib/ledger/dates";
+import { permitState } from "@/lib/documents/kinds";
+import { addDays, fmtDate, monthStartDubai, todayDubai } from "@/lib/ledger/dates";
 import { aed, toCents } from "@/lib/ledger/money";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { byId, loadBankLines, loadLeads, loadLedger, loadOutsideReports } from "@/lib/portal/data";
@@ -106,10 +107,18 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   if (manager) {
     const { count } = await supabase.from("onboarding_forms").select("id", { count: "exact", head: true }).eq("status", "submitted");
     if (count) items.unshift({ tone: "warn", text: `${count} onboarding form${count > 1 ? "s are" : " is"} waiting for review.`, href: "/admin/onboarding" });
-    const [{ count: asks }, { count: disputed }] = await Promise.all([
+    const [{ count: asks }, { count: disputed }, { data: permitRows }] = await Promise.all([
       supabase.from("approvals").select("id", { count: "exact", head: true }).eq("status", "waiting"),
       supabase.from("classes").select("id", { count: "exact", head: true }).eq("status", "disputed"),
+      supabase.from("teachers").select("id, name, permit_expires_on").neq("status", "inactive").lte("permit_expires_on", addDays(today, 60)).order("permit_expires_on", { ascending: false }),
     ]);
+    const permits = ((permitRows ?? []) as Array<{ id: string; name: string; permit_expires_on: string }>).map((t) => ({ ...t, state: permitState(t.permit_expires_on, today)! }));
+    for (const p of permits)
+      items.unshift({
+        tone: p.state.tone === "bad" ? "bad" : "warn",
+        text: p.state.text === "Permit expired" ? `The teaching permit of ${p.name} expired on ${fmtDate(p.permit_expires_on)}. New matches are blocked.` : `${p.state.text}: ${p.name} (${fmtDate(p.permit_expires_on)}).`,
+        href: `/admin/teachers/${p.id}`,
+      });
     if (disputed) items.unshift({ tone: "bad", text: `${disputed} class${disputed > 1 ? "es were" : " was"} disputed by a parent.`, href: "/admin/enrolments?classes=disputed" });
     if (asks) items.unshift({ tone: "warn", text: `${asks} request${asks > 1 ? "s are" : " is"} waiting for ${me.role === "owner" ? "your" : "the owner's"} approval.`, href: "/admin/approvals" });
     const unmatchedCredits = unmatchedBankLines(bankLines, matches).filter((l) => l.amount > 0);

@@ -72,6 +72,7 @@ export type Teacher = TeacherPublic & {
   bank_details_saved?: boolean;
   onboarded_on?: string | null;
   owner_approved?: boolean;
+  permit_expires_on?: string | null;
 };
 
 export const TEACHER_STATUSES = ["active", "onboarding", "inactive"] as const;
@@ -98,6 +99,8 @@ export type Client = {
   terms_accepted?: boolean;
   terms_accepted_on?: string | null;
   payment_link_only?: boolean;
+  marketing_ok?: boolean;
+  marketing_ok_at?: string | null;
   name: string;
   phone: string | null;
   phone2: string | null;

@@ -4,15 +4,17 @@ import { notFound } from "next/navigation";
 import { saveTeacher, uploadTeacherPhoto } from "@/app/admin/actions/teachers";
 import { payClasses } from "@/app/admin/actions/classes";
 import { ActionForm } from "@/components/portal/action-form";
+import { DocumentsCard } from "@/components/portal/documents-card";
 import { OnboardingCard } from "@/components/portal/onboarding-card";
 import { TeacherFields } from "@/components/portal/teacher-fields";
 import { Card, Field, Grid, Kpi, Money, PageHeader, Pill, SectionTitle, Table, Td, Th, inputCls } from "@/components/portal/ui";
+import { permitState } from "@/lib/documents/kinds";
 import { classPay, payableClasses } from "@/lib/ledger/classes";
 import { fmtDate, todayDubai } from "@/lib/ledger/dates";
 import { sum } from "@/lib/ledger/money";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { teacherPhotoUrl } from "@/lib/portal/storage";
-import { loadEnrolments, loadStudents } from "@/lib/portal/data";
+import { loadDocuments, loadEnrolments, loadStaff, loadStudents, staffByUser } from "@/lib/portal/data";
 import type { ClassLog, ClientPayment, Payout, Student, Teacher, TeacherPublic } from "@/lib/portal/types";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +34,8 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
   const students = (studs ?? []) as Student[];
   const photo = await teacherPhotoUrl(t.photo_path);
 
+  const [{ docs, views }, who] = manager ? await Promise.all([loadDocuments(supabase, { teacher_id: id }), loadStaff(supabase).then(staffByUser)]) : [{ docs: [], views: [] }, new Map<string, string>()];
+  const permit = permitState(full?.permit_expires_on, todayDubai());
   let payable: Array<ClassLog & { label: string }> = [];
   let unpriced: Array<ClassLog & { label: string }> = [];
   let owed: { due: number; paid: number; payouts: Payout[] } | null = null;
@@ -73,7 +77,7 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <PageHeader title={t.name} sub={<Pill tone={t.status === "active" ? "good" : t.status === "onboarding" ? "warn" : "muted"}>{t.status}</Pill>} />
+      <PageHeader title={t.name} sub={<span className="flex flex-wrap gap-2"><Pill tone={t.status === "active" ? "good" : t.status === "onboarding" ? "warn" : "muted"}>{t.status}</Pill>{permit ? <Pill tone={permit.tone}>{permit.text}</Pill> : null}</span>} />
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
         <Card className="flex flex-col gap-3 sm:flex-row">
           {photo ? (
@@ -124,6 +128,7 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
                   ["Rating", full.rating !== null ? `${full.rating} / 5` : null],
                   ["Bank", full.bank_name],
                   ["IBAN", full.iban],
+                  ["Permit expires", full.permit_expires_on ? fmtDate(full.permit_expires_on) : null],
                 ] as Array<[string, string | null]>
               ).map(([k, v]) => (
                 <div key={k} className="contents">
@@ -134,6 +139,7 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
             </dl>
             {full.notes ? <p className="mt-2 whitespace-pre-wrap text-sm text-seedrix-black/70">{full.notes}</p> : null}
           </Card>
+          <DocumentsCard teacherId={id} docs={docs} views={views} who={who} />
           <OnboardingCard entity="teachers" id={id} row={full} isOwner={me.role === "owner"} />
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <Kpi label="Teacher share due" value={owed.due} note="On payments from current students. It can be paid once the classes are confirmed." />

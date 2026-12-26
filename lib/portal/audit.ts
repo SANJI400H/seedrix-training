@@ -48,6 +48,7 @@ export const TABLE_LABEL: Record<string, string> = {
   classes: "Class",
   record_questions: "Question",
   onboarding_forms: "Onboarding form",
+  teacher_documents: "Teacher document",
   approvals: "Request to the owner",
   pay_rules: "Commission rule",
   teacher_rates: "Teacher rate",

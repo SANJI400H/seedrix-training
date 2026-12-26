@@ -1,4 +1,5 @@
 import "server-only";
+import type { DocumentRow, ViewRow } from "@/components/portal/documents-card";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { todayDubai } from "@/lib/ledger/dates";
 import { rateOn, ruleOn, type ClassType, type PayRule, type PriceItem, type TeacherRate } from "@/lib/ledger/pay-rules";
@@ -82,6 +83,14 @@ function numify<T>(rows: T[], keys: string[]): T[] {
 
 export const loadStaff = (s: SupabaseClient) => fetchAll<Staff>(s, "staff", { order: "full_name", ascending: true });
 /** Safe teacher directory (every role). */
+/** The current documents of one teacher or form, and who opened them. */
+export async function loadDocuments(s: SupabaseClient, by: { teacher_id: string } | { form_id: string }) {
+  const { data } = await s.from("teacher_documents").select("id, kind, mime, size_bytes, created_at, created_by").match(by).is("removed_at", null);
+  const docs = (data ?? []) as DocumentRow[];
+  const { data: v } = docs.length ? await s.from("teacher_document_views").select("document_id, viewed_by, viewed_at").in("document_id", docs.map((d) => d.id)).order("viewed_at", { ascending: false }).limit(200) : { data: [] };
+  return { docs, views: (v ?? []) as ViewRow[] };
+}
+
 export const loadTeachers = (s: SupabaseClient) => fetchAll<TeacherPublic>(s, "teachers_public", { order: "name", ascending: true });
 /** Full teacher rows incl. pay/bank/contact — owner/admin only (RLS returns nothing for sales). */
 export const loadTeachersFull = async (s: SupabaseClient) =>

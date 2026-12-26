@@ -2,7 +2,7 @@ import { z } from "zod";
 import { toE164 } from "@/lib/leads/phone";
 
 /** Change this whenever the declarations below or the site's terms change. */
-export const TERMS_VERSION = "2026-12-24";
+export const TERMS_VERSION = "2026-12-26";
 export const MAX_STUDENTS = 6;
 export const EMIRATES = ["Dubai", "Sharjah", "Ajman", "Abu Dhabi", "Al Ain", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah"] as const;
 
@@ -37,6 +37,16 @@ function birthDate(v: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v && v >= "1930-01-01" && t < Date.now();
 }
 
+const role = pick(["guardian", "learner"]);
+/** Never ticked for the person, and never needed to send the form. */
+const marketing = z.preprocess((v) => v === true, z.boolean());
+
+/** At least 18 years old today. */
+export function isAdult(dob: string, now = new Date()) {
+  const t = new Date(now.getTime() + 4 * 3_600_000).toISOString().slice(0, 10);
+  return `${Number(dob.slice(0, 4)) + 18}${dob.slice(4)}` <= t;
+}
+
 const student = z.object({
   name: req(120),
   date_of_birth: z.preprocess(clean, z.string().refine(birthDate, "date").optional()),
@@ -51,6 +61,7 @@ const student = z.object({
 });
 
 export const clientFormSchema = z.object({
+  submitter_role: role,
   name: req(120),
   phone,
   whatsapp: optPhone,
@@ -66,6 +77,18 @@ export const clientFormSchema = z.object({
   agree_terms: mustAgree,
   agree_payment: mustAgree,
   agree_guardian: mustAgree,
+  marketing_ok: marketing,
+  signature: req(120),
+});
+
+export const studentFormSchema = z.object({
+  submitter_role: role,
+  emergency_contact: req(200),
+  students: z.array(student).min(1).max(MAX_STUDENTS),
+  notes: opt(1000),
+  agree_terms: mustAgree,
+  agree_guardian: mustAgree,
+  marketing_ok: marketing,
   signature: req(120),
 });
 
@@ -85,6 +108,7 @@ export const teacherFormSchema = z.object({
   qualifications: req(600),
   experience: req(1000),
   permit: opt(300),
+  permit_expires_on: z.preprocess(clean, z.string().refine((v) => /^20\d{2}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)), "date").optional()),
   references: opt(500),
   expected_rate: req(120),
   bio: opt(1000),
@@ -96,15 +120,26 @@ export const teacherFormSchema = z.object({
   signature: req(120),
 });
 
-export type FormKind = "client" | "teacher";
+export type FormKind = "client" | "teacher" | "student";
+const SCHEMAS = { client: clientFormSchema, teacher: teacherFormSchema, student: studentFormSchema };
 export type ClientForm = z.infer<typeof clientFormSchema>;
 export type TeacherForm = z.infer<typeof teacherFormSchema>;
 
 /** Errors as {"students.0.name": "required"} for the form to show next to each field. */
 export function checkForm(kind: FormKind, input: unknown): { data?: Record<string, unknown>; errors?: Record<string, string> } {
-  const r = (kind === "client" ? clientFormSchema : teacherFormSchema).safeParse(input);
-  if (r.success) return { data: JSON.parse(JSON.stringify(r.data)) };
+  const r = SCHEMAS[kind].safeParse(input);
   const errors: Record<string, string> = {};
+  if (r.success) {
+    if ("students" in r.data && r.data.submitter_role === "learner") {
+      // under 18, a parent or guardian has to send the form; the database checks this again
+      const dob = r.data.students[0].date_of_birth;
+      if (r.data.students.length > 1) errors.submitter_role = "guardian";
+      else if (!dob) errors["students.0.date_of_birth"] = "adult";
+      else if (!isAdult(dob)) errors.submitter_role = "guardian";
+      if (Object.keys(errors).length) return { errors };
+    }
+    return { data: JSON.parse(JSON.stringify(r.data)) };
+  }
   for (const i of r.error.issues) {
     const k = i.path.join(".");
     const known = ["required", "phone", "email", "agree", "choose", "iban", "date"].includes(i.message);

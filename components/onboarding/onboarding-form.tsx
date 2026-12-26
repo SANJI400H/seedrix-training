@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { AGREEMENTS, ERRORS, SECTIONS, STUDENT_FIELDS, TEXT, type FormField } from "@/lib/onboarding/fields";
+import { DocumentRows } from "./document-rows";
+import { AGREEMENTS, ERRORS, MARKETING, SECTIONS, STUDENT_FIELDS, TEXT, type FormField } from "@/lib/onboarding/fields";
 import { MAX_STUDENTS, checkForm, type FormKind } from "@/lib/onboarding/schema";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type Values = Record<string, string | boolean | Array<Record<string, string>>>;
-type Opened = { kind: FormKind; recipient: string; phone: string | null; email: string | null; state: string; review_note: string | null; data: Values };
+type Opened = { kind: FormKind; recipient: string; phone: string | null; email: string | null; state: string; review_note: string | null; data: Values; documents?: string[] };
 
 const box = "w-full rounded-[8px] border bg-seedrix-white px-3 text-base text-seedrix-black focus-visible:border-seedrix-green";
 
@@ -34,7 +35,7 @@ export function OnboardingForm({ locale }: { locale: "en" | "ar" }) {
         if (!r.ok) return setView(j.state === "submitted" || j.state === "accepted" ? "done" : "closed");
         const f = j as Opened;
         const agreed = Object.fromEntries(AGREEMENTS[f.kind].map((a) => [a.name, false]));
-        setValues({ name: f.recipient, phone: f.phone ?? "", email: f.email ?? "", ...(f.kind === "client" ? { students: [{}] } : {}), ...f.data, ...agreed, signature: "" });
+        setValues({ name: f.recipient, phone: f.phone ?? "", email: f.email ?? "", ...(f.kind !== "teacher" ? { students: [{}] } : {}), ...f.data, ...agreed, marketing_ok: false, signature: "" });
         setForm(f);
         setView("form");
       })
@@ -148,8 +149,8 @@ export function OnboardingForm({ locale }: { locale: "en" | "ar" }) {
   return (
     <form ref={root} onSubmit={submit} noValidate className="flex flex-col gap-8">
       <header>
-        <h1 className="text-3xl font-bold text-seedrix-green">{t(kind === "client" ? "titleClient" : "titleTeacher")}</h1>
-        <p className="mt-3">{t(kind === "client" ? "introClient" : "introTeacher")}</p>
+        <h1 className="text-3xl font-bold text-seedrix-green">{t(kind === "client" ? "titleClient" : kind === "student" ? "titleStudent" : "titleTeacher")}</h1>
+        <p className="mt-3">{t(kind === "client" ? "introClient" : kind === "student" ? "introStudent" : "introTeacher")}</p>
         <p className="mt-2 text-sm text-seedrix-black/70">{t("safety")}</p>
       </header>
       {form.review_note ? (
@@ -167,7 +168,15 @@ export function OnboardingForm({ locale }: { locale: "en" | "ar" }) {
         </section>
       ))}
 
-      {kind === "client" ? (
+      {kind === "teacher" ? (
+        <section className={section}>
+          <h2 className={h2}>{t("docs")}</h2>
+          <p className="text-sm">{t("docsIntro")}</p>
+          <DocumentRows token={token.current} received={form.documents ?? []} t={t} />
+        </section>
+      ) : null}
+
+      {kind !== "teacher" ? (
         <>
           {students.map((s, i) => (
             <section key={i} className={section}>
@@ -225,6 +234,12 @@ export function OnboardingForm({ locale }: { locale: "en" | "ar" }) {
             ) : null}
           </div>
         ))}
+        {kind !== "teacher" ? (
+          <label className="flex items-start gap-3 border-t border-seedrix-darkest/10 pt-4">
+            <input type="checkbox" name="marketing_ok" className="mt-1 h-5 w-5 shrink-0" checked={values.marketing_ok === true} onChange={(e) => set("marketing_ok", e.target.checked)} />
+            <span>{MARKETING[locale]}</span>
+          </label>
+        ) : null}
         {field({ name: "signature", label: TEXT.signature, required: true }, "signature", values.signature as string, (v) => set("signature", v))}
       </section>
 

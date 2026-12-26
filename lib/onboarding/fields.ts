@@ -40,11 +40,21 @@ export const STUDENT_FIELDS: FormField[] = [
   { name: "learning_needs", label: l("Learning needs or medical notes the teacher must know", "احتياجات تعليمية أو ملاحظات صحية يجب أن يعرفها المعلم"), hint: l("Optional. Share only what the teacher needs.", "اختياري. اكتبوا ما يحتاج المعلم إلى معرفته فقط."), type: "area" },
 ];
 
+const ROLE: FormField = {
+  name: "submitter_role", label: l("Who is filling in this form?", "من يملأ هذا النموذج؟"), type: "select", required: true,
+  hint: l("If the student is under 18, a parent or guardian must fill it in.", "إذا كان عمر الطالب أقل من 18 عاماً، يجب أن يملأه ولي الأمر."),
+  options: [{ value: "guardian", label: l("Parent or guardian", "ولي الأمر") }, { value: "learner", label: l("I am the student and I am 18 or older", "أنا الطالب وعمري 18 عاماً أو أكثر") }],
+};
+const EMERGENCY: FormField = { name: "emergency_contact", label: l("Emergency contact: name and number", "جهة اتصال للطوارئ: الاسم والرقم"), required: true };
+/** Optional, separate from the agreement, and off until the person ticks it. */
+export const MARKETING = l("Seedrix may send me news and offers on WhatsApp or by email. This is optional, and I can stop it at any time.", "يمكن لسيدركس أن ترسل لي الأخبار والعروض عبر واتساب أو البريد الإلكتروني. هذا اختياري ويمكنني إيقافه في أي وقت.");
+
 export const SECTIONS: Record<FormKind, Section[]> = {
   client: [
     {
       title: l("Parent or adult learner", "ولي الأمر أو المتعلّم البالغ"),
       fields: [
+        ROLE,
         { name: "name", label: l("Full name", "الاسم الكامل"), required: true, autoComplete: "name" },
         { name: "phone", label: l("Mobile number", "رقم الهاتف"), type: "tel", required: true, autoComplete: "tel", ltr: true },
         { name: "whatsapp", label: l("WhatsApp, if different", "رقم واتساب إن كان مختلفاً"), type: "tel", ltr: true },
@@ -54,10 +64,11 @@ export const SECTIONS: Record<FormKind, Section[]> = {
         { name: "area", label: l("Area", "المنطقة") },
         { name: "address", label: l("Address for home classes", "العنوان للحصص المنزلية"), autoComplete: "street-address" },
         { name: "payer_names", label: l("Name on the bank account or card that will pay", "الاسم على الحساب البنكي أو البطاقة التي ستدفعون منها"), hint: l("Just the name, so we can recognise your payment. Never send card numbers.", "الاسم فقط حتى نتعرّف على دفعتكم. لا ترسلوا أرقام البطاقات أبداً."), required: true },
-        { name: "emergency_contact", label: l("Emergency contact: name and number", "جهة اتصال للطوارئ: الاسم والرقم"), required: true },
+        EMERGENCY,
       ],
     },
   ],
+  student: [{ title: l("Parent or adult learner", "ولي الأمر أو المتعلّم البالغ"), fields: [ROLE, EMERGENCY] }],
   teacher: [
     {
       title: l("About you", "معلوماتك"),
@@ -82,6 +93,7 @@ export const SECTIONS: Record<FormKind, Section[]> = {
         { name: "qualifications", label: l("Degrees and certificates", "الشهادات والمؤهلات"), type: "area", required: true },
         { name: "experience", label: l("Teaching experience", "الخبرة في التدريس"), type: "area", required: true },
         { name: "permit", label: l("Teaching permit or licence, if you have one", "تصريح أو رخصة تدريس إن وجدت") },
+        { name: "permit_expires_on", label: l("Permit expiry date", "تاريخ انتهاء التصريح"), type: "date" },
         { name: "references", label: l("Two references: name and phone", "مرجعان: الاسم ورقم الهاتف"), type: "area" },
         { name: "bio", label: l("A short introduction for parents", "نبذة قصيرة لأولياء الأمور"), type: "area" },
       ],
@@ -104,6 +116,10 @@ export const AGREEMENTS: Record<FormKind, Array<{ name: string; label: L }>> = {
     { name: "agree_payment", label: l("I will pay only through a Seedrix payment link or to the Seedrix LLC bank account. I will not pay cash or pay a teacher or staff member personally.", "سأدفع فقط عبر رابط دفع من سيدركس أو إلى الحساب البنكي لشركة Seedrix LLC. لن أدفع نقداً أو إلى حساب شخصي لمعلم أو موظف.") },
     { name: "agree_guardian", label: l("I am the learner, or the parent or guardian of the students above, and Seedrix may share the details the teacher needs for the classes.", "أنا المتعلّم أو ولي أمر الطلاب المذكورين، ويمكن لسيدركس مشاركة التفاصيل التي يحتاجها المعلم للحصص.") },
   ],
+  student: [
+    { name: "agree_terms", label: l("I have read and accept the Terms and the Privacy Policy.", "قرأت الشروط وسياسة الخصوصية وأوافق عليها.") },
+    { name: "agree_guardian", label: l("I am the learner, or the parent or guardian of the students above, and Seedrix may share the details the teacher needs for the classes.", "أنا المتعلّم أو ولي أمر الطلاب المذكورين، ويمكن لسيدركس مشاركة التفاصيل التي يحتاجها المعلم للحصص.") },
+  ],
   teacher: [
     { name: "agree_true", label: l("The information above is true, and Seedrix may store it to review my application. I have read the Privacy Policy.", "المعلومات أعلاه صحيحة، ويمكن لسيدركس حفظها لمراجعة طلبي. وقد قرأت سياسة الخصوصية.") },
     { name: "agree_checks", label: l("Seedrix may check my ID, certificates and references, and ask for a police clearance certificate before I teach.", "يمكن لسيدركس التحقق من هويتي وشهاداتي والمراجع، وطلب شهادة حسن سيرة وسلوك قبل أن أبدأ التدريس.") },
@@ -114,6 +130,15 @@ export const AGREEMENTS: Record<FormKind, Array<{ name: string; label: L }>> = {
 export const TEXT = {
   titleClient: l("Welcome to Seedrix Learning", "أهلاً بكم في سيدركس للتعليم"),
   titleTeacher: l("Teach with Seedrix Learning", "درّس مع سيدركس للتعليم"),
+  titleStudent: l("Student details", "بيانات الطالب"),
+  introStudent: l("Tell us about the student so the teacher can prepare. It takes about 3 minutes.", "أخبرونا عن الطالب حتى يستعد المعلم. يستغرق النموذج حوالي 3 دقائق."),
+  docs: l("Your documents", "مستنداتك"),
+  docsIntro: l("Send a PDF or a clear photo of each one, up to 4 MB. Only the owner and admins of Seedrix can open them. You can also send them later.", "أرسل ملف PDF أو صورة واضحة لكل مستند، بحد أقصى 4 ميغابايت. لا يمكن فتحها إلا لمالك سيدركس والإداريين. يمكنك أيضاً إرسالها لاحقاً."),
+  docEmirates: l("Emirates ID", "الهوية الإماراتية"), docPermit: l("Teaching permit", "تصريح التدريس"), docConduct: l("Good conduct certificate", "شهادة حسن السيرة والسلوك"),
+  docReceived: l("Received. Choose another file to replace it.", "تم الاستلام. اختر ملفاً آخر لاستبداله."),
+  docSending: l("Uploading…", "جارٍ الرفع…"),
+  docType: l("Use a PDF, JPG or PNG file.", "استخدم ملف PDF أو JPG أو PNG."), docSize: l("This file is over 4 MB.", "حجم الملف أكبر من 4 ميغابايت."),
+  docFailed: l("The file was not saved. Please try again.", "لم يتم حفظ الملف. يرجى المحاولة مرة أخرى."),
   introClient: l("Tell us about the student so we can choose the right teacher. It takes about 5 minutes.", "أخبرونا عن الطالب لنختار المعلم المناسب. يستغرق النموذج حوالي 5 دقائق."),
   introTeacher: l("Fill in this form to apply. We review it before anything is set up. It takes about 8 minutes.", "املأ هذا النموذج للتقديم. نراجعه قبل أي خطوة أخرى. يستغرق حوالي 8 دقائق."),
   safety: l("We never ask for card numbers, passwords or codes in this form.", "لا نطلب أبداً أرقام بطاقات أو كلمات مرور أو رموزاً في هذا النموذج."),
@@ -136,15 +161,17 @@ export const TEXT = {
 export const ERRORS: Record<string, L> = {
   required: l("Please fill this in", "يرجى تعبئة هذا الحقل"), choose: l("Please choose one", "يرجى الاختيار"), phone: l("Check the number. Outside the UAE, start with + and the country code", "تحقق من الرقم. خارج الإمارات، ابدأ بعلامة + ثم رمز الدولة"),
   email: l("Check the email address", "تحقق من البريد الإلكتروني"), iban: l("Check the IBAN", "تحقق من رقم الآيبان"), date: l("Check the date", "تحقق من التاريخ"),
+  guardian: l("A parent or guardian must fill in this form for anyone under 18, or for someone else", "يجب أن يملأ ولي الأمر هذا النموذج لمن هو دون 18 عاماً أو نيابة عن شخص آخر"),
+  adult: l("Please give your date of birth, so we know you are 18 or older", "يرجى إدخال تاريخ ميلادك لنتأكد أن عمرك 18 عاماً أو أكثر"),
   agree: l("Please tick this to continue", "يرجى الموافقة للمتابعة"), long: l("This is too long", "النص طويل جداً"),
 };
 
 /** The message staff send with the link. */
 export function inviteText(kind: FormKind, locale: "en" | "ar", name: string, link: string) {
   if (locale === "ar") {
-    return [`مرحباً ${name}،`, kind === "client" ? "يرجى تعبئة نموذج التسجيل لدى سيدركس للتعليم حتى نبدأ الحصص:" : "يرجى تعبئة نموذج التقديم للتدريس مع سيدركس للتعليم:", link, "الرابط خاص بك وصالح لمدة 14 يوماً. لا نطلب فيه أرقام بطاقات أو كلمات مرور."].join("\n");
+    return [`مرحباً ${name}،`, kind === "student" ? "يرجى تعبئة بيانات الطالب لدى سيدركس للتعليم:" : kind === "client" ? "يرجى تعبئة نموذج التسجيل لدى سيدركس للتعليم حتى نبدأ الحصص:" : "يرجى تعبئة نموذج التقديم للتدريس مع سيدركس للتعليم:", link, "الرابط خاص بك وصالح لمدة 14 يوماً. لا نطلب فيه أرقام بطاقات أو كلمات مرور."].join("\n");
   }
-  return [`Hello ${name},`, kind === "client" ? "Please fill in your Seedrix Learning registration form so we can start the classes:" : "Please fill in this form to apply to teach with Seedrix Learning:", link, "The link is only for you and works for 14 days. It never asks for card numbers or passwords."].join("\n");
+  return [`Hello ${name},`, kind === "student" ? "Please fill in the student's details for Seedrix Learning:" : kind === "client" ? "Please fill in your Seedrix Learning registration form so we can start the classes:" : "Please fill in this form to apply to teach with Seedrix Learning:", link, "The link is only for you and works for 14 days. It never asks for card numbers or passwords."].join("\n");
 }
 
 /** The secret stays after the #, so it never reaches server logs, analytics or other sites. */

@@ -346,3 +346,17 @@ Test: `supabase/tests/pay_rules.sql`. The app (`lib/ledger/split.ts`) and the da
 **Paying teachers.** Open the teacher, tick the confirmed classes and record one payout. The amount comes from the classes, not from typing. The owner can confirm a class by hand, with a note saying how they know it took place. Classes held before the pay rules started have no rate, so the owner types the amount on the class. Payments recorded before the pay rules can still be paid from **Payouts**.
 
 Test: `supabase/tests/approvals_classes.sql`.
+
+## Student forms, teacher documents and permits (migration 011)
+
+**Student form.** Open a client and press **Student form**. The parent fills in the student's details through a private link, and accepting the form adds the student to that client. Sales can send one to their own clients; the owner or an admin accepts it.
+
+**Who can sign.** Under 18, a parent or guardian has to send the form. An adult learner can sign only for themselves and must give a date of birth. The website and the database both check this.
+
+**Consent.** The form keeps the statements the person agreed to, in their language, with the wording version and the time. News and offers is a separate tick box, off by default and never required. The client page shows the answer and its date.
+
+**Teacher documents.** Emirates ID, teaching permit and good conduct certificate: PDF, JPG or PNG up to 4 MB. A teacher can send them with their form, or the owner or an admin adds them on the teacher's page. Files are in the private Storage bucket `teacher-documents`, which the migration creates. A link works for 60 seconds and every opening is recorded with the name and time. Replaced and deleted files are removed from storage, and so are files sent with a form that was rejected, cancelled, or left unfinished for 30 days after its link expired.
+
+**Permits.** Enter the expiry date on the teacher. The dashboard warns from 60 days before. When `RESEND_API_KEY` is set, the owner also gets an email at 60, 30 and 7 days and once it has expired; the server checks every 6 hours. After the date, the database refuses new matches with that teacher. Matches that already exist stay as they are. A teacher with no date entered is not blocked.
+
+Test: `supabase/tests/forms_documents.sql`.

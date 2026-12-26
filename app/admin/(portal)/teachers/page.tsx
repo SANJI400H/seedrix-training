@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Empty, PageHeader, Pill, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
+import { permitState } from "@/lib/documents/kinds";
+import { todayDubai } from "@/lib/ledger/dates";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { loadTeachers, loadTeachersFull } from "@/lib/portal/data";
 import { cn } from "@/lib/utils";
@@ -15,6 +17,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const [teachers, full] = await Promise.all([loadTeachers(supabase), manager ? loadTeachersFull(supabase) : Promise.resolve([])]);
   const rate = new Map(full.map((t) => [t.id, t.rate_aed ? `AED ${t.rate_aed}${t.pay_unit ? ` / ${t.pay_unit}` : ""}` : (t.rate_note ?? "")]));
+  const permit = new Map(full.map((t) => [t.id, permitState(t.permit_expires_on, todayDubai())]));
   const has = (v: string | null | undefined, needle?: string) => !needle || (v ?? "").toLowerCase().includes(needle.toLowerCase());
   const status = sp.status ?? "current";
   const rows = teachers.filter(
@@ -85,6 +88,11 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
                     {t.name}
                   </Link>
                   {t.status !== "active" ? <Pill className="ms-1">{t.status}</Pill> : null}
+                  {permit.get(t.id) && permit.get(t.id)!.tone !== "good" ? (
+                    <Pill className="ms-1" tone={permit.get(t.id)!.tone}>
+                      {permit.get(t.id)!.text}
+                    </Pill>
+                  ) : null}
                   {t.nationality ? <div className="text-xs text-seedrix-black/55">{t.nationality}</div> : null}
                 </Td>
                 <Td className="max-w-[16rem]">

@@ -76,6 +76,9 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         <Link href={`/admin/students/new?client=${id}`} className={linkBtnOutline}>
           Add child
         </Link>
+        <Link href={`/admin/onboarding?client=${id}`} className={linkBtnOutline}>
+          Student form
+        </Link>
       </PageHeader>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -96,6 +99,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                 ["Email", client.email],
                 ["Emirate / area", [client.emirate, client.area].filter(Boolean).join(", ")],
                 ["Address", client.address],
+                ["News and offers", client.marketing_ok ? `yes, agreed ${fmtDate(client.marketing_ok_at?.slice(0, 10) ?? null)}` : "no"],
               ] as Array<[string, string | null]>
             ).map(([k, v]) => (
               <div key={k} className="contents">

@@ -7,7 +7,7 @@ import { toE164 } from "@/lib/leads/phone";
 import type { ActionState } from "@/lib/portal/action-state";
 import { ownerOr } from "@/lib/portal/approvals";
 import { requireManager } from "@/lib/portal/auth";
-import { dbError, formObject, optMoney, optText, reqText, zodErrors } from "@/lib/portal/forms";
+import { dbError, formObject, optDate, optMoney, optText, reqText, zodErrors } from "@/lib/portal/forms";
 import { TEACHER_STATUSES } from "@/lib/portal/types";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
@@ -35,6 +35,7 @@ const teacherSchema = z.object({
     .union([z.literal(""), z.undefined(), z.coerce.number().min(0).max(5)])
     .transform((v) => (v === "" || v === undefined ? null : v)),
   notes: optText,
+  permit_expires_on: optDate,
 });
 
 const kindOf = (e: { message: string }) => (/pay rate/.test(e.message) ? "teacher_rate" : /bank details/.test(e.message) ? "iban" : "teacher");

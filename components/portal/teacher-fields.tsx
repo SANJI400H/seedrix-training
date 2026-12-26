@@ -55,6 +55,9 @@ export function TeacherFields({ t, owner = false }: { t?: Teacher; owner?: boole
         <Field label="Email">
           <input className={inputCls} name="email" type="email" defaultValue={t?.email ?? ""} />
         </Field>
+        <Field label="Teaching permit expires" hint="After this date the teacher can't be matched with new students.">
+          <input className={inputCls} name="permit_expires_on" type="date" defaultValue={t?.permit_expires_on ?? ""} />
+        </Field>
         <Field label="Rating (0–5)">
           <input className={inputCls} name="rating" type="number" step="0.5" min="0" max="5" defaultValue={t?.rating ?? ""} />
         </Field>

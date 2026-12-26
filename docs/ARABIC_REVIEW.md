@@ -95,3 +95,31 @@
 | [ ] | `classesPage.disputedDone` | Thank you. We will contact you about this class. | شكراً لك. سنتواصل معك بخصوص هذه الحصة. |
 | [ ] | `classesPage.private` | This page shows only this course. Do not share the link. | تعرض هذه الصفحة هذه الدورة فقط. يرجى عدم مشاركة الرابط. |
 | [ ] | `classesPage.message` | Hello, please check and confirm your classes with Seedrix Learning: {url} The link is only for you. | مرحباً، يرجى مراجعة حصصكم مع سيدركس للتعليم وتأكيدها: {url} الرابط خاص بكم فقط. |
+
+## Phase 4: online forms
+
+This text is in `lib/onboarding/fields.ts`. The English is a working draft too: the owner will supply the final wording. Change `TERMS_VERSION` in `lib/onboarding/schema.ts` each time a statement people agree to changes.
+
+| Checked | English | Arabic |
+| --- | --- | --- |
+| [ ] | Who is filling in this form? | من يملأ هذا النموذج؟ |
+| [ ] | If the student is under 18, a parent or guardian must fill it in. | إذا كان عمر الطالب أقل من 18 عاماً، يجب أن يملأه ولي الأمر. |
+| [ ] | Parent or guardian | ولي الأمر |
+| [ ] | I am the student and I am 18 or older | أنا الطالب وعمري 18 عاماً أو أكثر |
+| [ ] | Seedrix may send me news and offers on WhatsApp or by email. This is optional, and I can stop it at any time. | يمكن لسيدركس أن ترسل لي الأخبار والعروض عبر واتساب أو البريد الإلكتروني. هذا اختياري ويمكنني إيقافه في أي وقت. |
+| [ ] | Permit expiry date | تاريخ انتهاء التصريح |
+| [ ] | Student details | بيانات الطالب |
+| [ ] | Tell us about the student so the teacher can prepare. It takes about 3 minutes. | أخبرونا عن الطالب حتى يستعد المعلم. يستغرق النموذج حوالي 3 دقائق. |
+| [ ] | Your documents | مستنداتك |
+| [ ] | Send a PDF or a clear photo of each one, up to 4 MB. Only the owner and admins of Seedrix can open them. You can also send them later. | أرسل ملف PDF أو صورة واضحة لكل مستند، بحد أقصى 4 ميغابايت. لا يمكن فتحها إلا لمالك سيدركس والإداريين. يمكنك أيضاً إرسالها لاحقاً. |
+| [ ] | Emirates ID | الهوية الإماراتية |
+| [ ] | Teaching permit | تصريح التدريس |
+| [ ] | Good conduct certificate | شهادة حسن السيرة والسلوك |
+| [ ] | Received. Choose another file to replace it. | تم الاستلام. اختر ملفاً آخر لاستبداله. |
+| [ ] | Uploading… | جارٍ الرفع… |
+| [ ] | Use a PDF, JPG or PNG file. | استخدم ملف PDF أو JPG أو PNG. |
+| [ ] | This file is over 4 MB. | حجم الملف أكبر من 4 ميغابايت. |
+| [ ] | The file was not saved. Please try again. | لم يتم حفظ الملف. يرجى المحاولة مرة أخرى. |
+| [ ] | A parent or guardian must fill in this form for anyone under 18, or for someone else | يجب أن يملأ ولي الأمر هذا النموذج لمن هو دون 18 عاماً أو نيابة عن شخص آخر |
+| [ ] | Please give your date of birth, so we know you are 18 or older | يرجى إدخال تاريخ ميلادك لنتأكد أن عمرك 18 عاماً أو أكثر |
+| [ ] | Please fill in the student's details for Seedrix Learning: | يرجى تعبئة بيانات الطالب لدى سيدركس للتعليم: |
