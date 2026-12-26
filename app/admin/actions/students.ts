@@ -98,6 +98,7 @@ const clientSchema = z.object({
   address: optText,
   preferred_language: optText,
   source: optText,
+  referred_by: optText,
   rep_id: optUuid,
   notes: optText,
 });

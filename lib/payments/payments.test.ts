@@ -132,6 +132,9 @@ describe("published prices", () => {
     const { publishedPriceToInvoice, PACKAGES, SELF_SERVE_CODES } = await import("../packages");
     expect(publishedPriceToInvoice(1200, null)).toEqual({ amountAed: 1200, vatAed: 0, totalAed: 1200 });
     expect(publishedPriceToInvoice(1050, 5)).toEqual({ amountAed: 1000, vatAed: 50, totalAed: 1050 });
+    // the three month package is off sale, and still readable for old invoices
+    expect(SELF_SERVE_CODES).not.toContain("online-language-3m");
+    expect(PACKAGES["online-language-3m"].priceAed).toBe(3000);
     expect(SELF_SERVE_CODES.every((c) => PACKAGES[c].group === "online")).toBe(true);
   });
 });

@@ -64,7 +64,7 @@
 | Checked | Key | English | Arabic |
 | --- | --- | --- | --- |
 | [ ] | `classesPage.title` | Your classes | حصصك |
-| [ ] | `classesPage.metaTitle` | Confirm classes | Seedrix Learning | تأكيد الحصص | سيدركس للتعليم |
+| [ ] | `classesPage.metaTitle` | Confirm classes | Seedrix Learning | تأكيد الحصص | سيدركس للتعلّم |
 | [ ] | `classesPage.loading` | Opening your classes... | جارٍ فتح الحصص... |
 | [ ] | `classesPage.closedTitle` | This link is not open | هذا الرابط غير متاح |
 | [ ] | `classesPage.closed` | It may have expired or been replaced by a newer one. Ask us for a new link. | ربما انتهت صلاحيته أو استُبدل برابط أحدث. اطلب منا رابطاً جديداً. |
@@ -94,7 +94,7 @@
 | [ ] | `classesPage.confirmedDone` | Class confirmed. Thank you. | تم تأكيد الحصة. شكراً لك. |
 | [ ] | `classesPage.disputedDone` | Thank you. We will contact you about this class. | شكراً لك. سنتواصل معك بخصوص هذه الحصة. |
 | [ ] | `classesPage.private` | This page shows only this course. Do not share the link. | تعرض هذه الصفحة هذه الدورة فقط. يرجى عدم مشاركة الرابط. |
-| [ ] | `classesPage.message` | Hello, please check and confirm your classes with Seedrix Learning: {url} The link is only for you. | مرحباً، يرجى مراجعة حصصكم مع سيدركس للتعليم وتأكيدها: {url} الرابط خاص بكم فقط. |
+| [ ] | `classesPage.message` | Hello, please check and confirm your classes with Seedrix Learning: {url} The link is only for you. | مرحباً، يرجى مراجعة حصصكم مع سيدركس للتعلّم وتأكيدها: {url} الرابط خاص بكم فقط. |
 
 ## Phase 4: online forms
 
@@ -122,4 +122,12 @@ This text is in `lib/onboarding/fields.ts`. The English is a working draft too: 
 | [ ] | The file was not saved. Please try again. | لم يتم حفظ الملف. يرجى المحاولة مرة أخرى. |
 | [ ] | A parent or guardian must fill in this form for anyone under 18, or for someone else | يجب أن يملأ ولي الأمر هذا النموذج لمن هو دون 18 عاماً أو نيابة عن شخص آخر |
 | [ ] | Please give your date of birth, so we know you are 18 or older | يرجى إدخال تاريخ ميلادك لنتأكد أن عمرك 18 عاماً أو أكثر |
-| [ ] | Please fill in the student's details for Seedrix Learning: | يرجى تعبئة بيانات الطالب لدى سيدركس للتعليم: |
+| [ ] | Please fill in the student's details for Seedrix Learning: | يرجى تعبئة بيانات الطالب لدى سيدركس للتعلّم: |
+
+## Phase 5: renewals and pricing
+
+| Checked | Key | English | Arabic |
+| --- | --- | --- | --- |
+| [ ] | `renewal.message` | Hello, this is Seedrix Learning. {used} of your {total} classes are used. Would you like to continue with the same teacher? Reply here and we will arrange the next classes. | مرحباً، معكم سيدركس للتعلّم. تم استخدام {used} من أصل {total} حصة. هل ترغبون في الاستمرار مع المعلم نفسه؟ ردوا هنا وسنرتب الحصص القادمة. |
+| [ ] | `renewal.finished` | Hello, this is Seedrix Learning. Your course has finished. Would you like to continue with the same teacher? Reply here and we will arrange the next classes. | مرحباً، معكم سيدركس للتعلّم. انتهت دورتكم. هل ترغبون في الاستمرار مع المعلم نفسه؟ ردوا هنا وسنرتب الحصص القادمة. |
+| [ ] | `areas.fujairah.faq1a` | Yes, online across Fujairah, and at home where a tutor covers your area. The consultant confirms availability on the first call. | نعم، أونلاين في جميع أنحاء الفجيرة، وفي المنزل حيث يغطي مدرّس منطقتك. يؤكد المستشار التوفر في المكالمة الأولى. |

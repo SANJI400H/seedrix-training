@@ -128,8 +128,8 @@ export const AGREEMENTS: Record<FormKind, Array<{ name: string; label: L }>> = {
 };
 
 export const TEXT = {
-  titleClient: l("Welcome to Seedrix Learning", "أهلاً بكم في سيدركس للتعليم"),
-  titleTeacher: l("Teach with Seedrix Learning", "درّس مع سيدركس للتعليم"),
+  titleClient: l("Welcome to Seedrix Learning", "أهلاً بكم في سيدركس للتعلّم"),
+  titleTeacher: l("Teach with Seedrix Learning", "درّس مع سيدركس للتعلّم"),
   titleStudent: l("Student details", "بيانات الطالب"),
   introStudent: l("Tell us about the student so the teacher can prepare. It takes about 3 minutes.", "أخبرونا عن الطالب حتى يستعد المعلم. يستغرق النموذج حوالي 3 دقائق."),
   docs: l("Your documents", "مستنداتك"),
@@ -169,7 +169,7 @@ export const ERRORS: Record<string, L> = {
 /** The message staff send with the link. */
 export function inviteText(kind: FormKind, locale: "en" | "ar", name: string, link: string) {
   if (locale === "ar") {
-    return [`مرحباً ${name}،`, kind === "student" ? "يرجى تعبئة بيانات الطالب لدى سيدركس للتعليم:" : kind === "client" ? "يرجى تعبئة نموذج التسجيل لدى سيدركس للتعليم حتى نبدأ الحصص:" : "يرجى تعبئة نموذج التقديم للتدريس مع سيدركس للتعليم:", link, "الرابط خاص بك وصالح لمدة 14 يوماً. لا نطلب فيه أرقام بطاقات أو كلمات مرور."].join("\n");
+    return [`مرحباً ${name}،`, kind === "student" ? "يرجى تعبئة بيانات الطالب لدى سيدركس للتعلّم:" : kind === "client" ? "يرجى تعبئة نموذج التسجيل لدى سيدركس للتعلّم حتى نبدأ الحصص:" : "يرجى تعبئة نموذج التقديم للتدريس مع سيدركس للتعلّم:", link, "الرابط خاص بك وصالح لمدة 14 يوماً. لا نطلب فيه أرقام بطاقات أو كلمات مرور."].join("\n");
   }
   return [`Hello ${name},`, kind === "student" ? "Please fill in the student's details for Seedrix Learning:" : kind === "client" ? "Please fill in your Seedrix Learning registration form so we can start the classes:" : "Please fill in this form to apply to teach with Seedrix Learning:", link, "The link is only for you and works for 14 days. It never asks for card numbers or passwords."].join("\n");
 }

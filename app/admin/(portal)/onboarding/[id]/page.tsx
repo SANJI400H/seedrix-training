@@ -92,7 +92,7 @@ export default async function OnboardingReviewPage({ params }: { params: Promise
               </a>
             ) : null}
             {f.email ? (
-              <a href={`mailto:${f.email}?subject=${encodeURIComponent(f.locale === "ar" ? "نموذج سيدركس للتعليم" : "Your Seedrix Learning form")}&body=${encodeURIComponent(text)}`} className={linkBtnOutline}>
+              <a href={`mailto:${f.email}?subject=${encodeURIComponent(f.locale === "ar" ? "نموذج سيدركس للتعلّم" : "Your Seedrix Learning form")}&body=${encodeURIComponent(text)}`} className={linkBtnOutline}>
                 Send by email
               </a>
             ) : null}

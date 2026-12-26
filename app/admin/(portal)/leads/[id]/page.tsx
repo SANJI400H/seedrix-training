@@ -52,6 +52,7 @@ export default async function LeadPage({
     ["Ad set", l.ad_set],
     ["Ad", l.ad_name],
     ["Form", l.form_name],
+    ["Referred by", l.referred_by ?? ""],
     ["UTM source / medium", [l.utm_source, l.utm_medium].filter(Boolean).join(" / ")],
     ["UTM campaign", l.utm_campaign],
     ["UTM content / term", [l.utm_content, l.utm_term].filter(Boolean).join(" / ")],

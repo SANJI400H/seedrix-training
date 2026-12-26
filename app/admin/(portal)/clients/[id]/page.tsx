@@ -64,6 +64,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         sub={
           [
             client.source ? `Found us via ${SOURCE_LABEL[client.source as LeadSource] ?? client.source}` : null,
+            client.referred_by ? `referred by ${client.referred_by}` : null,
             client.preferred_language ? `prefers ${client.preferred_language}` : null,
             manager && client.rep_id ? `rep ${staff.find((s) => s.id === client.rep_id)?.full_name ?? ""}` : null,
             `${students.length} child${students.length === 1 ? "" : "ren"}`,

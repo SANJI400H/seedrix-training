@@ -360,3 +360,15 @@ Test: `supabase/tests/approvals_classes.sql`.
 **Permits.** Enter the expiry date on the teacher. The dashboard warns from 60 days before. When `RESEND_API_KEY` is set, the owner also gets an email at 60, 30 and 7 days and once it has expired; the server checks every 6 hours. After the date, the database refuses new matches with that teacher. Matches that already exist stay as they are. A teacher with no date entered is not blocked.
 
 Test: `supabase/tests/forms_documents.sql`.
+
+## Renewals and referrals (migration 012)
+
+**Renewals** (`/admin/renewals`). A course appears after class 9 of 12, or three quarters of any other package, and when a course finishes. It leaves the list when the same student has a new enrolment, or 30 days after the course finished. Sales see their own clients. The dashboard shows how many are waiting, and each row has a WhatsApp message in the client's language. The owner and admins also see renewals by teacher and by salesperson for any period. The numbers come from the class log, so old courses without logged classes count only once they are marked finished.
+
+**Referred by** is a field on leads and clients. A client made from a lead keeps it.
+
+The AED 3,000 three month package is no longer sold. It stays in `lib/packages.ts` under `RETIRED_CODES` so older invoices still show it.
+
+The pictures shown when the site is shared are `public/brand/share-en.jpg` and `share-ar.jpg`.
+
+Test: `supabase/tests/referrals.sql`.

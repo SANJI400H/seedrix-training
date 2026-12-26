@@ -6,13 +6,15 @@
 export const PACKAGE_CODES = [
   "online-english-1m",
   "online-language-1m",
-  "online-language-3m",
   "online-ielts-toefl",
   "home-foundation",
   "home-follow-up",
 ] as const;
 
-export type PackageCode = (typeof PACKAGE_CODES)[number];
+/** No longer sold. Kept so older invoices and links still show the right name and price. */
+export const RETIRED_CODES = ["online-language-3m"] as const;
+
+export type PackageCode = (typeof PACKAGE_CODES)[number] | (typeof RETIRED_CODES)[number];
 
 export type Package = {
   code: PackageCode;
@@ -32,13 +34,13 @@ export type Package = {
 export const PACKAGES: Record<PackageCode, Package> = {
   "online-english-1m": { code: "online-english-1m", group: "online", serviceSlug: "languages", service: "online-tutoring", priceAed: 1200, classes: 12, months: 1, selfServe: true },
   "online-language-1m": { code: "online-language-1m", group: "online", serviceSlug: "languages", service: "online-tutoring", priceAed: 1200, classes: 12, months: 1, selfServe: true },
-  "online-language-3m": { code: "online-language-3m", group: "online", serviceSlug: "languages", service: "online-tutoring", priceAed: 3000, classes: null, months: 3, selfServe: true },
+  "online-language-3m": { code: "online-language-3m", group: "online", serviceSlug: "languages", service: "online-tutoring", priceAed: 3000, classes: null, months: 3, selfServe: false },
   "online-ielts-toefl": { code: "online-ielts-toefl", group: "online", serviceSlug: "test-prep", service: "test-prep", priceAed: 1500, classes: 12, months: 1, selfServe: true },
   "home-foundation": { code: "home-foundation", group: "home", serviceSlug: "school-support", service: "school-support", priceAed: 1800, classes: 12, months: 1, selfServe: false },
   "home-follow-up": { code: "home-follow-up", group: "home", serviceSlug: "school-support", service: "school-support", priceAed: 2200, classes: null, months: 1, selfServe: false },
 };
 
-export const SELF_SERVE_CODES = PACKAGE_CODES.filter((c) => PACKAGES[c].selfServe) as [PackageCode, ...PackageCode[]];
+export const SELF_SERVE_CODES = PACKAGE_CODES.filter((c) => PACKAGES[c].selfServe) as unknown as [PackageCode, ...PackageCode[]];
 
 export function packagesFor(serviceSlug: string) {
   return PACKAGE_CODES.map((c) => PACKAGES[c]).filter((p) => p.serviceSlug === serviceSlug);

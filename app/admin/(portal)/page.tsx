@@ -5,9 +5,10 @@ import { unmatchedBankLines } from "@/lib/ledger/bank";
 import { bankState, commissionPayable, overdueBalances, payoutsOverDue, totals } from "@/lib/ledger/balances";
 import { permitState } from "@/lib/documents/kinds";
 import { addDays, fmtDate, monthStartDubai, todayDubai } from "@/lib/ledger/dates";
+import { renewals, renewalsToAsk } from "@/lib/ledger/renewals";
 import { aed, toCents } from "@/lib/ledger/money";
 import { isManager, requireStaff } from "@/lib/portal/auth";
-import { byId, loadBankLines, loadLeads, loadLedger, loadOutsideReports } from "@/lib/portal/data";
+import { byId, loadBankLines, loadClasses, loadEnrolments, loadLeads, loadLedger, loadOutsideReports } from "@/lib/portal/data";
 import { isNewLead } from "@/lib/portal/leads";
 import { StagePill } from "@/components/portal/bits";
 import { METHOD_LABEL, OUTSIDE_ACCOUNT, PAYOUT_LABEL } from "@/lib/portal/types";
@@ -119,6 +120,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         text: p.state.text === "Permit expired" ? `The teaching permit of ${p.name} expired on ${fmtDate(p.permit_expires_on)}. New matches are blocked.` : `${p.state.text}: ${p.name} (${fmtDate(p.permit_expires_on)}).`,
         href: `/admin/teachers/${p.id}`,
       });
+    const ask = renewalsToAsk(renewals(await loadEnrolments(supabase), await loadClasses(supabase)), today).length;
+    if (ask) items.unshift({ tone: "warn", text: `${ask} course${ask > 1 ? "s are" : " is"} ready for a renewal call.`, href: "/admin/renewals" });
     if (disputed) items.unshift({ tone: "bad", text: `${disputed} class${disputed > 1 ? "es were" : " was"} disputed by a parent.`, href: "/admin/enrolments?classes=disputed" });
     if (asks) items.unshift({ tone: "warn", text: `${asks} request${asks > 1 ? "s are" : " is"} waiting for ${me.role === "owner" ? "your" : "the owner's"} approval.`, href: "/admin/approvals" });
     const unmatchedCredits = unmatchedBankLines(bankLines, matches).filter((l) => l.amount > 0);
@@ -271,8 +274,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 /** Sales dashboard: only their own follow-ups, new leads, students with balances and commission. */
 async function SalesDashboard({ denied }: { denied: boolean }) {
   const { supabase, me } = await requireStaff();
-  const [ledger, leads] = await Promise.all([loadLedger(supabase), loadLeads(supabase)]);
+  const [ledger, leads, courses, classes] = await Promise.all([loadLedger(supabase), loadLeads(supabase), loadEnrolments(supabase), loadClasses(supabase)]);
   const today = todayDubai();
+  const ask = renewalsToAsk(renewals(courses, classes), today).length;
   const followUps = leads
     .filter((l) => l.next_follow_up && l.next_follow_up <= today && l.stage !== "enrolled" && l.stage !== "lost")
     .sort((a, b) => (a.next_follow_up ?? "").localeCompare(b.next_follow_up ?? ""));
@@ -299,6 +303,13 @@ async function SalesDashboard({ denied }: { denied: boolean }) {
         </Link>
       </PageHeader>
       {denied ? <Notice tone="bad">That page is for the owner or an admin.</Notice> : null}
+      {ask ? (
+        <Link href="/admin/renewals" className="block">
+          <Notice tone="warn">
+            {ask} course{ask > 1 ? "s are" : " is"} ready for a renewal call. Open the list.
+          </Notice>
+        </Link>
+      ) : null}
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <Link href="/admin/leads?due=1" className="block">
           <div className="h-full rounded-[12px] border border-seedrix-darkest/10 bg-seedrix-white p-3">

@@ -99,6 +99,7 @@ export type Client = {
   terms_accepted?: boolean;
   terms_accepted_on?: string | null;
   payment_link_only?: boolean;
+  referred_by?: string | null;
   marketing_ok?: boolean;
   marketing_ok_at?: string | null;
   name: string;
@@ -150,6 +151,7 @@ export type Lead = {
   inquiry_id: string | null;
   first_contact_on: string | null;
   campaign: string | null;
+  referred_by?: string | null;
   ad_set: string | null;
   ad_name: string | null;
   form_name: string | null;
@@ -393,6 +395,7 @@ export type Enrolment = {
   workbook_paid: number | null;
   class_type?: ClassType | null;
   package_code?: string | null;
+  ended_on?: string | null;
   status: EnrolmentStatus;
   next_payment_date: string | null;
   schedule: string | null;
