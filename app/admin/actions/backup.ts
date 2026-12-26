@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { fetchImportLink } from "@/lib/backup/import-link";
 import { parseWorkbook, type Problem } from "@/lib/backup/parse";
 import { readWorkbook } from "@/lib/backup/xlsx";
 import { requireOwner } from "@/lib/portal/auth";
@@ -13,7 +14,14 @@ const MAX_BYTES = 900_000; // stays under the default 1 MB server action body li
 /** mode = "preview" (nothing is saved) or "import". Owner only, also enforced in the database. */
 export async function importMaster(fd: FormData): Promise<ImportState> {
   const { supabase } = await requireOwner();
-  const file = fd.get("file");
+  let file = fd.get("file");
+  const link = String(fd.get("link") ?? "").trim();
+  if (link) {
+    if (file instanceof File && file.size) return { error: "Choose a file or paste a link, not both." };
+    const linked = await fetchImportLink(link, MAX_BYTES);
+    if ("error" in linked) return linked;
+    file = linked.file;
+  }
   if (!(file instanceof File) || !file.size) return { error: "Choose the master or team workbook (.xlsx)." };
   if (!/\.xlsx$/i.test(file.name)) return { error: "Use an .xlsx file. In Google Sheets: File > Download > Microsoft Excel." };
   if (file.size > MAX_BYTES) return { error: "That file is too large (limit 900 KB)." };

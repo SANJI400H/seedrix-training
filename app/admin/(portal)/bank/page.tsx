@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { confirmSuggestion, importBankCsv, setLineIgnored } from "@/app/admin/actions/bank";
+import { confirmSuggestion, importBankCsv, importBankLink, setLineIgnored } from "@/app/admin/actions/bank";
 import { ActionForm } from "@/components/portal/action-form";
 import { BankPill } from "@/components/portal/bits";
-import { Card, Field, Kpi, PageHeader, Pill, SectionTitle, Table, Td, Th } from "@/components/portal/ui";
+import { Card, Field, Kpi, PageHeader, Pill, SectionTitle, Table, Td, Th, inputCls } from "@/components/portal/ui";
 import { suggestMatches, unmatchedBankLines, unmatchedEntries, type LedgerEntry } from "@/lib/ledger/bank";
 import { bankState } from "@/lib/ledger/balances";
 import { fmtDate } from "@/lib/ledger/dates";
@@ -16,7 +16,7 @@ export const metadata = { title: "Bank" };
 export const dynamic = "force-dynamic";
 
 export default async function BankPage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
-  const { supabase } = await requireManager();
+  const { supabase, me } = await requireManager();
   const sp = await searchParams;
   const [ledger, lines] = await Promise.all([loadLedger(supabase), loadBankLines(supabase)]);
   const { payments, payouts, students, matches } = ledger;
@@ -69,6 +69,13 @@ export default async function BankPage({ searchParams }: { searchParams: Promise
             <input type="file" name="file" accept=".csv,text/csv" required className="text-sm" />
           </Field>
         </ActionForm>
+        {me.role === "owner" ? (
+          <ActionForm action={importBankLink} submitLabel="Import from link" submitVariant="outline" resetOnSuccess className="mt-4">
+            <Field label="Or paste a private link (owner only)" hint="A signed link to the import storage. It stops working after 15 minutes.">
+              <input type="url" name="link" required autoComplete="off" className={inputCls} />
+            </Field>
+          </ActionForm>
+        ) : null}
       </Card>
 
       {changed.length ? (

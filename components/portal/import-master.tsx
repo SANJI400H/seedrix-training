@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { importMaster, type ImportState } from "@/app/admin/actions/backup";
-import { Field, Notice, Pill, Table, Td, Th } from "@/components/portal/ui";
+import { Field, Notice, Pill, Table, Td, Th, inputCls } from "@/components/portal/ui";
 import { Button } from "@/components/ui/button";
 
 const LABEL: Record<string, string> = {
@@ -38,7 +38,10 @@ export function ImportMaster() {
     <div className="flex flex-col gap-3">
       <form ref={form} onChange={() => setState({})} onSubmit={(e) => { e.preventDefault(); run("preview"); }} className="flex flex-col gap-3">
         <Field label="Master or team workbook (.xlsx)">
-          <input type="file" name="file" required accept=".xlsx" className="text-sm" />
+          <input type="file" name="file" accept=".xlsx" className="text-sm" />
+        </Field>
+        <Field label="Or paste a private link" hint="A signed link to the import storage. It stops working after 15 minutes.">
+          <input type="url" name="link" autoComplete="off" className={inputCls} />
         </Field>
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" name="overwrite" className="mt-0.5 h-4 w-4" />

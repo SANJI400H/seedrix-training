@@ -1,11 +1,13 @@
 "use server";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { fetchImportLink } from "@/lib/backup/import-link";
 import { dedupeByRef, parseWioCsv } from "@/lib/ledger/bank";
 import { aed, toCents } from "@/lib/ledger/money";
 import type { ActionState } from "@/lib/portal/action-state";
-import { requireManager } from "@/lib/portal/auth";
+import { requireManager, requireOwner } from "@/lib/portal/auth";
 import { fetchAll } from "@/lib/portal/data";
 import { confirmed, dbError, formObject, isoDate, money, optText, reqText, zodErrors } from "@/lib/portal/forms";
 
@@ -13,7 +15,18 @@ const MAX_BYTES = 900_000; // stays under the default 1 MB server action body li
 
 export async function importBankCsv(_: ActionState, fd: FormData): Promise<ActionState> {
   const { supabase } = await requireManager();
-  const file = fd.get("file");
+  return importBankFile(supabase, fd.get("file"));
+}
+
+/** Same import, from a signed private link. Owner only. */
+export async function importBankLink(_: ActionState, fd: FormData): Promise<ActionState> {
+  const { supabase } = await requireOwner();
+  const linked = await fetchImportLink(String(fd.get("link") ?? ""), MAX_BYTES);
+  if ("error" in linked) return linked;
+  return importBankFile(supabase, linked.file);
+}
+
+async function importBankFile(supabase: SupabaseClient, file: FormDataEntryValue | null): Promise<ActionState> {
   if (!(file instanceof File) || file.size === 0) return { error: "Choose the CSV file exported from Wio." };
   if (file.size > MAX_BYTES) return { error: "That file is too large. Export a shorter date range." };
   const text = await file.text();
