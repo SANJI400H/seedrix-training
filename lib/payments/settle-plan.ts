@@ -4,8 +4,9 @@
  * - Staff-portal bills (kind = "bill") get a real ledger entry (client_payments), so the
  *   teacher / commission / academy split, balances, reports and the bill's paid/partial
  *   status all come from the database exactly as for a payment recorded by staff.
- * - Website invoices (self-serve packs and quoted invoices, kind = null) keep the
- *   original flow: the invoice is marked paid, but only when the full total arrived.
+ * - Website invoices (self-serve packs and quoted invoices, kind = null) reach the same
+ *   ledger once the full total has arrived: settle_website_invoice() (migration 008) finds or
+ *   creates the client, student and course, and links the invoice to them.
  */
 
 export type SettleInvoice = {
@@ -18,7 +19,7 @@ export type SettleInvoice = {
 
 export type SettlePlan =
   | { action: "ledger"; amount: number; overpaid: boolean }
-  | { action: "mark_paid"; amount: number }
+  | { action: "website"; amount: number }
   | { action: "already_paid" }
   | { action: "reject"; reason: string };
 
@@ -67,5 +68,5 @@ export function planSettlement(inv: SettleInvoice, capturedAed: number | null): 
   if (cents(amount) < cents(total)) {
     return { action: "reject", reason: `captured ${amount} is less than the total ${total}` };
   }
-  return { action: "mark_paid", amount };
+  return { action: "website", amount };
 }

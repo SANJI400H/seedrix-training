@@ -310,3 +310,12 @@ Tests: `npm test`, plus `supabase/tests/import_master.sql` and `supabase/tests/r
 The form needs `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_SITE_URL` on the server. It takes no file uploads. Links and answers are kept out of the activity log. After acceptance the IBAN is kept only on the teacher's profile. Change `TERMS_VERSION` in `lib/onboarding/schema.ts` whenever the declarations or the site's terms change.
 
 Test: `supabase/tests/onboarding_forms.sql`.
+
+## Website purchases and quotes in the ledger (migration 008)
+
+- A card payment for a website or quoted invoice now creates the client, student, course and payment in one step (`settle_website_invoice()`). If the phone number belongs to exactly one client, that client is used. The student's name shows as "(student name needed)" until someone enters it.
+- Teacher share is always entered afterwards, so no commission is worked out before that.
+- **Invoices** also lists website invoices, for the owner and admins. Open one to record a bank transfer, or to add an older paid invoice marked *Not in the ledger*.
+- `/api/invoices` no longer adds 5% by itself. The quoted amount is what the client pays. VAT is shown inside it only when VAT is on in Settings and a TRN is set.
+
+Test: `supabase/tests/website_payments.sql`.

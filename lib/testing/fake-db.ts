@@ -58,5 +58,15 @@ export function fakeDb(tables: Record<string, Row[]>) {
     return q;
   }
 
-  return { tables, from: query, rpc: async () => ({ data: "SRX-2026-000099", error: null }) as Result };
+  /** Same effect as the database function; its own rules are tested in supabase/tests/website_payments.sql. */
+  async function rpc(name: string, args: Row = {}): Promise<Result> {
+    if (name !== "settle_website_invoice") return { data: "SRX-2026-000099", error: null };
+    const inv = rows("invoices").find((i) => i.id === args.p_invoice);
+    if (!inv || inv.kind || rows("client_payments").some((p) => p.bank_ref === args.p_ref)) return { data: null, error: null };
+    Object.assign(inv, { kind: "bill", student_id: "student-web", client_id: "client-web" });
+    const r = insert("client_payments", { invoice_id: inv.id, amount: args.p_amount, method: args.p_method, bank_ref: args.p_ref, teacher_share_pending: true });
+    return { data: (r.data as Row[])[0].id, error: null };
+  }
+
+  return { tables, from: query, rpc };
 }

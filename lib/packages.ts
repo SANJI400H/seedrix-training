@@ -49,22 +49,6 @@ export function formatAed(n: number) {
   return n.toLocaleString("en-US");
 }
 
-export const VAT_RATE = 0.05;
-
-export function splitVat(grossOrNet: number, pricesIncludeVat = false) {
-  if (pricesIncludeVat) {
-    const net = Math.round((grossOrNet / (1 + VAT_RATE)) * 100) / 100;
-    const vat = Math.round((grossOrNet - net) * 100) / 100;
-    return { amountAed: net, vatAed: vat, totalAed: grossOrNet };
-  }
-  const vat = Math.round(grossOrNet * VAT_RATE * 100) / 100;
-  return {
-    amountAed: grossOrNet,
-    vatAed: vat,
-    totalAed: Math.round((grossOrNet + vat) * 100) / 100,
-  };
-}
-
 /**
  * What a published price becomes on the invoice. UAE consumer prices must be shown
  * VAT-inclusive, so the customer always pays the listed price: when VAT is on in the

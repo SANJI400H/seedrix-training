@@ -33,7 +33,8 @@ export async function loadInvoiceDoc(db: SupabaseClient, invoiceId: string): Pro
     db.from("settings").select("*").maybeSingle(),
     db.from("client_payments").select("*").eq("invoice_id", invoiceId).order("paid_on"),
   ]);
-  const student = st ? ({ ...(st as Student), agreed_fee: n(st.agreed_fee) } as Student) : null;
+  // the placeholder is for the team, never for the client's invoice
+  const student = st ? ({ ...(st as Student), name: String(st.name).replace(" (student name needed)", ""), agreed_fee: n(st.agreed_fee) } as Student) : null;
   const { data: cl } = student?.client_id
     ? await db.from("clients").select("*").eq("id", student.client_id).maybeSingle()
     : invoice.client_id

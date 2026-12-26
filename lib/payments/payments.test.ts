@@ -58,7 +58,7 @@ describe("planSettlement", () => {
     expect(planSettlement(bill({ student_id: null }), 1000).action).toBe("reject");
   });
   it("marks a website invoice paid only when the full total arrived", () => {
-    expect(planSettlement(website(), 1050)).toEqual({ action: "mark_paid", amount: 1050 });
+    expect(planSettlement(website(), 1050)).toEqual({ action: "website", amount: 1050 });
     expect(planSettlement(website(), 100).action).toBe("reject");
     expect(planSettlement(website({ status: "paid" }), 1050).action).toBe("already_paid");
   });

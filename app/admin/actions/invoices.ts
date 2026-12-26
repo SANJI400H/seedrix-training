@@ -8,8 +8,10 @@ import { buildClientInvoicePdf } from "@/lib/invoices/pdf";
 import { emailInvoice, whatsappInvoiceUrl } from "@/lib/invoices/send";
 import type { MessageLocale } from "@/lib/invoices/message";
 import type { ActionState } from "@/lib/portal/action-state";
-import { requireStaff } from "@/lib/portal/auth";
-import { dbError } from "@/lib/portal/forms";
+import { todayDubai } from "@/lib/ledger/dates";
+import { requireManager, requireStaff } from "@/lib/portal/auth";
+import { dbError, formObject, isoDate, money, optText, zodErrors } from "@/lib/portal/forms";
+import { NEW_PAYMENT_METHODS } from "@/lib/portal/types";
 
 const localeOf = (fd: FormData): MessageLocale => (fd.get("locale") === "ar" ? "ar" : "en");
 
@@ -61,4 +63,31 @@ export async function cancelBill(invoiceId: string): Promise<ActionState> {
   if (error) return dbError(error);
   revalidatePath(`/admin/invoices/${invoiceId}`);
   return { ok: true, message: "Invoice cancelled." };
+}
+
+const websiteSchema = z.object({
+  paid_on: isoDate,
+  amount: money("Amount").refine((v) => v > 0, "Amount must be more than zero"),
+  method: z.enum(NEW_PAYMENT_METHODS as ["bank_transfer", "card"]),
+  bank_ref: optText,
+});
+
+/** Money for a website or quoted invoice: records the payment, client, student and course in one step. */
+export async function recordWebsitePayment(invoiceId: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  const { supabase } = await requireManager();
+  const parsed = websiteSchema.safeParse(formObject(fd));
+  if (!parsed.success) return zodErrors(parsed.error);
+  const v = parsed.data;
+  if (v.paid_on > todayDubai()) return { error: "The date can't be in the future.", fieldErrors: { paid_on: "Not in the future" } };
+  const { data, error } = await supabase.rpc("settle_website_invoice", {
+    p_invoice: invoiceId,
+    p_amount: v.amount,
+    p_method: v.method,
+    p_ref: v.bank_ref,
+    p_paid_on: v.paid_on,
+  });
+  if (error) return dbError(error);
+  if (!data) return { error: "This payment is already in the ledger. Reload the page." };
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/payments/${data}?saved=1`);
 }

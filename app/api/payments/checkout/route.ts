@@ -36,8 +36,8 @@ export async function POST(request: Request) {
 
   const pkg = PACKAGES[parsed.data.packageCode];
   const settings = await loadSettings(supabase);
-  const vatOn = settings.vat_enabled && !!settings.trn;
-  const money = publishedPriceToInvoice(pkg.priceAed, vatOn ? settings.vat_rate : null);
+  const vatRate = settings.vat_enabled && settings.trn ? settings.vat_rate : 0;
+  const money = publishedPriceToInvoice(pkg.priceAed, vatRate);
   const tc = await getTranslations({ locale: parsed.data.locale, namespace: "catalog" });
   const description = `${tc(`${pkg.code}.name`)}: ${tc(`${pkg.code}.details`)}`;
 
@@ -61,6 +61,7 @@ export async function POST(request: Request) {
       amount_aed: money.amountAed,
       vat_aed: money.vatAed,
       total_aed: money.totalAed,
+      vat_rate: vatRate,
       client_name: parsed.data.fullName,
       client_mobile: parsed.data.mobile,
       client_email: parsed.data.email,

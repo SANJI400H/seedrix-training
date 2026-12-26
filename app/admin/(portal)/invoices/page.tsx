@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InvoiceStatusPill } from "@/components/portal/bits";
-import { Empty, Money, PageHeader, Table, Td, Th, inputCls, linkBtnOutline } from "@/components/portal/ui";
+import { Empty, Money, PageHeader, Pill, Table, Td, Th, inputCls, linkBtnOutline } from "@/components/portal/ui";
 import { fmtDate } from "@/lib/ledger/dates";
 import { requireStaff } from "@/lib/portal/auth";
 import { byId, loadInvoices, loadStudents } from "@/lib/portal/data";
@@ -15,10 +15,9 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
   const [invoices, students] = await Promise.all([loadInvoices(supabase), loadStudents(supabase)]);
   const st = byId(students);
   const q = (sp.q ?? "").toLowerCase();
-  // portal invoices only (website self-serve invoices have no kind)
+  // website and quoted invoices have no kind until their payment is in the ledger (owner/admin see them)
   const rows = invoices.filter(
     (i) =>
-      i.kind &&
       (!sp.status || (sp.status === "open" ? i.status === "issued" || i.status === "partial" : i.status === sp.status)) &&
       (!q || [i.invoice_number, i.client_name, i.student_id ? st.get(i.student_id)?.name : ""].join(" ").toLowerCase().includes(q)),
   );
@@ -65,7 +64,10 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
                   {i.client_name}
                   {i.student_id ? <div className="text-xs text-seedrix-black/55">{st.get(i.student_id)?.name}</div> : null}
                 </Td>
-                <Td>{i.kind === "bill" ? "Invoice" : "Receipt"}</Td>
+                <Td>
+                  {i.kind === "bill" ? "Invoice" : i.kind === "receipt" ? "Receipt" : "Website"}
+                  {!i.kind && i.status === "paid" ? <div><Pill tone="warn">Not in the ledger</Pill></div> : null}
+                </Td>
                 <Td num>
                   <Money value={i.total_aed} />
                 </Td>
