@@ -29,7 +29,7 @@ Without those keys the form still validates and redirects, but the lead is only 
 ### Payments
 
 - `PAYMENT_PROVIDER=mock` (default): checkout creates an invoice, then marks it paid and emails a PDF.
-- `PAYMENT_PROVIDER=ngenius`: Network International N-Genius Online. Card shows by default; `PAYMENT_TABBY_ENABLED=true` and `PAYMENT_TAMARA_ENABLED=true` show each of the others once it is approved on the outlet. See "Online payments" in [docs/STAFF_PORTAL.md](docs/STAFF_PORTAL.md).
+- `PAYMENT_PROVIDER=ngenius`: Network International N-Genius Online. `PAYMENT_CARD_ENABLED=true`, `PAYMENT_TABBY_ENABLED=true` and `PAYMENT_TAMARA_ENABLED=true` each show one method once it is approved on the outlet. See "Online payments" in [docs/STAFF_PORTAL.md](docs/STAFF_PORTAL.md).
 - Set `ONLINE_10H_AED` and `ONLINE_20H_AED` before self-serve packs can be purchased. Until then the UI shows `[X]` placeholders.
 - Recruits create quoted invoices with `POST /api/invoices` and header `x-admin-secret: $INVOICE_ADMIN_SECRET`.
 

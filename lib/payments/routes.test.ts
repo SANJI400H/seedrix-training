@@ -50,7 +50,7 @@ beforeEach(() => {
   vi.stubEnv("NGENIUS_OUTLET_ID", "outlet");
   vi.stubEnv("NGENIUS_WEBHOOK_SECRET", "hook");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://site.test/");
-  for (const k of ["PAYMENT_CARD_ENABLED", "PAYMENT_TABBY_ENABLED", "PAYMENT_TAMARA_ENABLED"]) vi.stubEnv(k, "");
+  for (const k of ["PAYMENT_CARD_ENABLED", "PAYMENT_TABBY_ENABLED", "PAYMENT_TAMARA_ENABLED"]) vi.stubEnv(k, k === "PAYMENT_CARD_ENABLED" ? "true" : "");
   vi.spyOn(console, "error").mockImplementation(() => {});
   orders = [];
   captured = { value: 100000, state: "CAPTURED", ref: "order-1" };
@@ -133,6 +133,11 @@ describe("starting an online payment", () => {
   it("refuses when no provider is configured", async () => {
     vi.stubEnv("PAYMENT_PROVIDER", "");
     expect(await pay()).toEqual({ status: 503, body: { error: "payments_unavailable" } });
+  });
+  it("refuses card too until it is switched on, even with a provider set", async () => {
+    vi.stubEnv("PAYMENT_CARD_ENABLED", "");
+    expect((await pay()).body).toEqual({ error: "method_unavailable" });
+    expect(orders).toHaveLength(0);
   });
   it("refuses Tabby and Tamara until each is switched on", async () => {
     expect((await pay({ method: "tabby" })).body).toEqual({ error: "method_unavailable" });

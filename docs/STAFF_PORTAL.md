@@ -186,7 +186,7 @@ Store the secret as an n8n credential (Header Auth) rather than in the node.
 
 ## Online payments
 
-- Settings (server variables, by name): `PAYMENT_PROVIDER`, `NGENIUS_API_KEY`, `NGENIUS_OUTLET_ID`, `NGENIUS_WEBHOOK_SECRET`, `NGENIUS_API_BASE`, and the switches `PAYMENT_CARD_ENABLED` (on unless `false`), `PAYMENT_TABBY_ENABLED`, `PAYMENT_TAMARA_ENABLED` (off unless `true`). With no provider, clients see only the bank details.
+- Settings (server variables, by name): `PAYMENT_PROVIDER`, `NGENIUS_API_KEY`, `NGENIUS_OUTLET_ID`, `NGENIUS_WEBHOOK_SECRET`, `NGENIUS_API_BASE`, and the switches `PAYMENT_CARD_ENABLED`, `PAYMENT_TABBY_ENABLED`, `PAYMENT_TAMARA_ENABLED` (each off unless `true`). With no provider or no method switched on, clients see only the bank details.
 - The amount is always worked out on the server from the invoice. After paying, the client sees "We are confirming your payment" until N-Genius confirms it through the webhook.
 - **N-Genius sends each webhook once and does not retry.** If a client says they paid and nothing shows here, check the order in the N-Genius portal.
 - Tabby uses the documented `merchantAttributes.offerOnly = "TABBY"`. Tamara is not in the published N-Genius list, so ask Network International to confirm it before switching it on.
