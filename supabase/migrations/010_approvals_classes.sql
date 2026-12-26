@@ -1,6 +1,7 @@
 -- 010: owner approvals, class confirmation by parents, and teacher pay from
 -- confirmed classes. Apply AFTER 009. Additive and safe to run again.
 -- Existing records are not changed, except that classes remember who taught them.
+-- Teacher pay already saved on a class stays as it is.
 
 -- True when a signed-in person who is not the owner is saving (not the import, not the website).
 create or replace function public.needs_owner()
@@ -18,11 +19,18 @@ alter table public.classes add constraint classes_status_check
 alter table public.classes
   add column if not exists teacher_id uuid references public.teachers (id),
   add column if not exists delivery_mode text check (delivery_mode is null or delivery_mode in ('home', 'online', 'centre')),
-  add column if not exists pay_by_owner boolean not null default false,
   add column if not exists confirmed_by text check (confirmed_by is null or confirmed_by in ('parent', 'owner')),
   add column if not exists confirmed_at timestamptz,
   add column if not exists confirm_note text,
   add column if not exists parent_note text;
+-- Pay already saved on a class is kept as it is. Only on the first run: later rows can
+-- hold pay that came from the rates.
+do $$ begin
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'classes' and column_name = 'pay_by_owner') then
+    alter table public.classes add column pay_by_owner boolean not null default false;
+    update public.classes set pay_by_owner = true where teacher_pay is not null;
+  end if;
+end $$;
 create index if not exists classes_teacher_idx on public.classes (teacher_id, status);
 create index if not exists classes_payout_idx on public.classes (payout_id);
 
@@ -71,7 +79,7 @@ begin
       raise exception 'Only the owner can change a class the parent has answered.';
     end if;
     if new.teacher_pay is distinct from old.teacher_pay then
-      new.pay_by_owner := own and new.teacher_pay is not null;
+      new.pay_by_owner := (importing or own) and new.teacher_pay is not null;
     else
       new.pay_by_owner := old.pay_by_owner;
     end if;
@@ -112,7 +120,7 @@ create trigger classes_pay_guard before insert or update on public.classes
 -- classes logged before this keep the course's teacher
 do $$ begin
   perform set_config('seedrix.importing', 'on', true);
-  update public.classes c set teacher_id = e.teacher_id, pay_by_owner = c.teacher_pay is not null
+  update public.classes c set teacher_id = e.teacher_id
     from public.enrolments e where e.id = c.enrolment_id and c.teacher_id is null and e.teacher_id is not null;
   perform set_config('seedrix.importing', 'off', true);
 end $$;
