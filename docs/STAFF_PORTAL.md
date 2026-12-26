@@ -193,6 +193,8 @@ Store the secret as an n8n credential (Header Auth) rather than in the node.
 - Money that can't be recorded (for example, the invoice was cancelled while the client was paying) is kept in the `payments` table as `failed` and emailed to `SEEDRIX_TEAM_EMAIL`.
 - **Teacher share needed:** an online payment arrives without a teacher share. It is listed on the dashboard under "Needs attention", and its commission is AED 0 and can't be paid out until the owner or an admin confirms the share on the payment page. When the teacher has an agreed rate, a share is suggested.
 
+- **Until a gateway is approved** the website says bank transfer only and packages link to the registration form. When card, Tabby or Tamara is approved, revert the commit "Website: bank transfer only until a payment gateway is approved" and switch the method on.
+
 ## No cash, no personal accounts
 
 - New client payments can only be **Bank transfer** or **Card**. New payouts can only be **Bank transfer**. The form, the server and the database (migration 005) all refuse anything else, for every role.

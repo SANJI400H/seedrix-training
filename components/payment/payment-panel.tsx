@@ -36,13 +36,15 @@ export function PaymentPanel({
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         <section className="rounded-[12px] border border-seedrix-darkest/10 p-6">
           <h2 className="text-xl font-bold text-seedrix-dark-green">
-            {t("pathATitle")}
+            {methods.length ? t("pathATitle") : t("requestTitle")}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed">{t("pathABody")}</p>
+          <p className="mt-2 text-sm leading-relaxed">{methods.length ? t("pathABody") : t("requestBody")}</p>
           {methods.length ? (
             <CheckoutForm locale={locale} options={options} selected={selected} methods={methods} />
           ) : (
-            <p className="mt-6 text-sm font-bold">{t("onlineUnavailable")}</p>
+            <Button asChild className="mt-6 w-full">
+              <Link href="/register">{t("requestCta")}</Link>
+            </Button>
           )}
         </section>
         <section className="rounded-[12px] border border-seedrix-darkest/10 p-6">

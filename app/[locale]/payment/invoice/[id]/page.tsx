@@ -44,7 +44,7 @@ export default async function InvoicePayPage({
   const due = amountDue(invoice);
   const state = invoicePageState(invoice, returned === "1");
   const methods = state === "pay" ? enabledMethods() : [];
-  const settings = portal && state === "pay" ? await loadSettings(supabase) : null;
+  const settings = state === "pay" ? await loadSettings(supabase) : null;
   const status: string = invoice.status;
   const statusLabel =
     status === "paid" ? t("statusPaid") : status === "partial" ? t("statusPartial") : status === "cancelled" ? t("statusCancelled") : t("statusUnpaid");
@@ -128,7 +128,7 @@ export default async function InvoicePayPage({
               <InvoicePay invoiceId={invoice.id} locale={locale} methods={methods} amount={aed(due)} />
             </section>
           ) : null}
-          {settings ? (
+          {settings && (portal || settings.iban) ? (
             <section className="mt-6 rounded-[12px] border border-seedrix-darkest/10 p-5">
               <h2 className="text-lg font-bold text-seedrix-dark-green">
                 {methods.length ? t("bankOrTitle") : t("bankTitle")}

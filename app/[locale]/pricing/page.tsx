@@ -86,7 +86,7 @@ export default async function PricingPage({ params }: Props) {
       <section className="mt-12">
         <h2 className="text-xl font-bold text-seedrix-green">{t("methodsTitle")}</h2>
         <ul className="mt-4 flex flex-wrap gap-2">
-          {[t("card"), t("bank"), t("tabby"), t("tamara"), t("payFull")].map((method) => (
+          {[t("bank"), t("payFull")].map((method) => (
             <li key={method} className="rounded-[8px] border border-seedrix-darkest/15 px-3 py-2 text-sm font-bold">
               {method}
             </li>
