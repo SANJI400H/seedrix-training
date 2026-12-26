@@ -30,6 +30,11 @@ const payoutSchema = z.object({
   client_payment_id: optUuid,
   method: z.enum(PAYMENT_METHODS).default("bank_transfer"),
   note: optText,
+  enrolment_id: optUuid,
+  sent_through: optText,
+  bank_ref: optText,
+  confirmed_by: optText,
+  proof: optText,
 });
 
 export async function savePayout(id: string | null, _: ActionState, fd: FormData): Promise<ActionState> {
@@ -118,6 +123,11 @@ export async function savePayout(id: string | null, _: ActionState, fd: FormData
     client_payment_id: v.client_payment_id,
     method: v.method,
     note: v.note,
+    enrolment_id: v.enrolment_id,
+    sent_through: v.sent_through,
+    bank_ref: v.bank_ref,
+    confirmed_by: v.confirmed_by,
+    proof: v.proof,
     overpay_confirmed: overpayConfirmed,
   };
   let savedId = id;

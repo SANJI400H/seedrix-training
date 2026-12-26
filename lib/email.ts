@@ -1,6 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
 import { site } from "./site";
+import { publicOrigin } from "./site-url";
 import { composeMobile, type InquiryInput } from "./validation";
 
 function getResend() {
@@ -134,6 +135,19 @@ export async function notifyPaymentProblem(opts: {
       <p>Check it in the N-Genius portal, then refund the client or record it by hand.</p>`,
   });
   if (error) console.error("payment problem email", error);
+}
+
+/** Tells the team a form is waiting. The answers stay in the staff portal, not in email. */
+export async function notifyOnboarding(kind: "client" | "teacher") {
+  const resend = getResend();
+  if (!resend) return;
+  const { error } = await resend.emails.send({
+    from: fromAddress(),
+    to: process.env.SEEDRIX_TEAM_EMAIL || site.email,
+    subject: `New ${kind} onboarding form to review`,
+    html: `<p>A ${kind} has sent an onboarding form. Review it in the staff portal: <a href="${publicOrigin()}/admin/onboarding">Onboarding</a>.</p>`,
+  });
+  if (error) console.error("onboarding email", error);
 }
 
 function wrapEmail(inner: string, rtl: boolean) {

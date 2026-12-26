@@ -4,7 +4,8 @@ import { Card, PageHeader } from "@/components/portal/ui";
 import { paidByStudent } from "@/lib/ledger/balances";
 import { todayDubai } from "@/lib/ledger/dates";
 import { isManager, requireStaff } from "@/lib/portal/auth";
-import { loadInvoices, loadPayments, loadSettings, loadStaff, loadStudents } from "@/lib/portal/data";
+import { loadEnrolments, loadInvoices, loadPayments, loadSettings, loadStaff, loadStudents } from "@/lib/portal/data";
+import { enrolmentLabel } from "@/lib/portal/enrolments";
 import { aed } from "@/lib/ledger/money";
 
 export const metadata = { title: "Record payment" };
@@ -13,12 +14,13 @@ export const dynamic = "force-dynamic";
 export default async function NewPaymentPage({ searchParams }: { searchParams: Promise<{ student?: string; invoice?: string }> }) {
   const { supabase, me } = await requireStaff();
   const sp = await searchParams;
-  const [students, payments, staff, settings, invoices] = await Promise.all([
+  const [students, payments, staff, settings, invoices, enrolments] = await Promise.all([
     loadStudents(supabase),
     loadPayments(supabase),
     loadStaff(supabase),
     loadSettings(supabase),
     loadInvoices(supabase),
+    loadEnrolments(supabase),
   ]);
   const openBills = invoices
     .filter((i) => i.kind === "bill" && (i.status === "issued" || i.status === "partial") && i.student_id)
@@ -48,6 +50,7 @@ export default async function NewPaymentPage({ searchParams }: { searchParams: P
           canAssign={isManager(me.role)}
           openBills={openBills}
           defaultInvoiceId={sp.invoice}
+          enrolments={enrolments.map((e) => ({ id: e.id, student_id: e.student_id, label: enrolmentLabel(e, students), active: e.status === "active" }))}
         />
       </Card>
     </>

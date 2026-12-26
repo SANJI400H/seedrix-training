@@ -24,6 +24,7 @@ const paymentSchema = z
     bank_ref: optText,
     rep_id: optUuid,
     invoice_id: optUuid,
+    enrolment_id: optUuid,
     // absent only when a rep edits a payment whose share is still to be entered by a manager
     teacher_share: money("Teacher share").optional(),
     note: optText,
@@ -142,6 +143,7 @@ export async function savePayment(id: string | null, _: ActionState, fd: FormDat
     bank_ref: v.bank_ref,
     // sales: the database sets the rep to the person recording it
     rep_id: isManager(me.role) ? v.rep_id : me.staff.id,
+    enrolment_id: v.student_id === "__new" ? null : v.enrolment_id,
     ...(shareStaysPending ? {} : { teacher_share: v.teacher_share, teacher_share_pending: false }),
     ...(v.invoice_id ? { invoice_id: v.invoice_id } : {}),
     note: v.note,

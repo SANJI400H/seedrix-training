@@ -12,7 +12,8 @@ import { fmtDate, fmtDateTime, todayDubai } from "@/lib/ledger/dates";
 import { aed } from "@/lib/ledger/money";
 import { requireManager } from "@/lib/portal/auth";
 import { loadBankContext } from "@/lib/portal/bank-view";
-import { byId, loadLedger, staffByUser } from "@/lib/portal/data";
+import { byId, loadEnrolments, loadLedger, staffByUser } from "@/lib/portal/data";
+import { enrolmentLabel } from "@/lib/portal/enrolments";
 import { paymentOptions, payoutLikes } from "@/lib/portal/payout-options";
 import { PAYOUT_LABEL } from "@/lib/portal/types";
 
@@ -30,13 +31,14 @@ export default async function PayoutPage({
   // only owner/admin manage payouts; sales see their commission on the list page
   const { supabase } = await requireManager();
   const manager = true;
-  const ledger = await loadLedger(supabase);
+  const [ledger, enrolments] = await Promise.all([loadLedger(supabase), loadEnrolments(supabase)]);
   const o = ledger.payouts.find((x) => x.id === id);
   if (!o) notFound();
   const bank = await loadBankContext(supabase, "payout", o, manager);
   const who = staffByUser(ledger.staff);
   const payment = o.client_payment_id ? byId(ledger.payments).get(o.client_payment_id) : undefined;
   const student = payment ? byId(ledger.students).get(payment.student_id) : undefined;
+  const enrolment = enrolments.find((e) => e.id === o.enrolment_id);
   const check = payment ? checkPayout(payment, o.type, 0, ledger.payouts) : null;
 
   return (
@@ -80,6 +82,33 @@ export default async function PayoutPage({
                 </dd>
               </>
             ) : null}
+            <dt className="text-seedrix-black/55">For enrolment</dt>
+            <dd>
+              {enrolment ? (
+                <Link href={`/admin/enrolments/${enrolment.id}`} className="font-bold text-seedrix-green underline">
+                  {enrolmentLabel(enrolment, ledger.students)}
+                </Link>
+              ) : (
+                <Pill tone="warn">Not known</Pill>
+              )}
+            </dd>
+            {(
+              [
+                ["Sent through", o.sent_through],
+                ["Match", [o.match_label, o.match_reason].filter(Boolean).join(": ")],
+                ["Team's answer", o.confirmed_detail],
+                ["Confirmed by", o.confirmed_by],
+                ["Proof", o.proof],
+                ["Record ID", o.external_ref],
+              ] as Array<[string, string | null | undefined]>
+            )
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-seedrix-black/55">{k}</dt>
+                  <dd className="min-w-0 break-words">{v}</dd>
+                </div>
+              ))}
             <dt className="text-seedrix-black/55">Note</dt>
             <dd>{o.note ?? "—"}</dd>
             <dt className="text-seedrix-black/55">Recorded</dt>
@@ -115,6 +144,7 @@ export default async function PayoutPage({
                   teachers={ledger.teachers.filter((t) => t.active || t.id === o.teacher_id).map((t) => ({ id: t.id, name: t.name }))}
                   staff={ledger.staff.map((s) => ({ id: s.id, full_name: s.full_name }))}
                   today={todayDubai()}
+                  enrolments={enrolments.map((e) => ({ id: e.id, label: enrolmentLabel(e, ledger.students) }))}
                 />
               </div>
             </details>

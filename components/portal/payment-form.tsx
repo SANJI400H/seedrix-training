@@ -31,10 +31,12 @@ export function PaymentForm({
   canAssign = true,
   openBills = [],
   defaultInvoiceId,
+  enrolments = [],
 }: {
   canAssign?: boolean;
   openBills?: OpenBill[];
   defaultInvoiceId?: string;
+  enrolments?: Array<{ id: string; student_id: string; label: string; active: boolean }>;
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
   students: StudentOption[];
   staff: Array<{ id: string; full_name: string }>;
@@ -56,6 +58,8 @@ export function PaymentForm({
   const student = students.find((s) => s.id === studentId);
   const paidBefore = student ? student.paid - (payment && payment.student_id === student.id && !payment.void ? payment.amount : 0) : 0;
   const after = paidBefore + Number(amount || 0);
+  const courses = enrolments.filter((e) => e.student_id === studentId);
+  const activeCourses = courses.filter((e) => e.active);
   const studentBills = openBills.filter((b) => b.student_id === studentId);
 
   return (
@@ -123,6 +127,23 @@ export function PaymentForm({
             </>
           ) : null}
         </div>
+      ) : null}
+      {courses.length ? (
+        <Field label="For which enrolment" hint="The course or renewal this money pays for.">
+          <select
+            key={studentId}
+            className={inputCls}
+            name="enrolment_id"
+            defaultValue={payment?.enrolment_id ?? (activeCourses.length === 1 ? activeCourses[0].id : "")}
+          >
+            <option value="">Not known</option>
+            {courses.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.label}
+              </option>
+            ))}
+          </select>
+        </Field>
       ) : null}
       <Grid>
         <Field label="Paid by (name on the transfer)">
@@ -225,6 +246,12 @@ export function PaymentForm({
           <div className="col-span-3 text-sm font-bold text-red-700">{amount ? split.error : "Enter the amount to see the split."}</div>
         )}
       </div>
+      {payment?.commission_fixed !== null && payment?.commission_fixed !== undefined ? (
+        <p className="text-sm text-seedrix-black/60">
+          This payment keeps the commission agreed at the time: AED {aed(payment.commission_fixed)}. Changing the amount or the teacher&apos;s share recalculates
+          it at {pct}%.
+        </p>
+      ) : null}
         </>
       )}
       <Field label="Note">

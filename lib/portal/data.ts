@@ -1,6 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
+  ClassLog,
+  Enrolment,
+  RecordQuestion,
   Client,
   Invoice,
   TeacherPublic,
@@ -103,6 +106,13 @@ export const loadMatches = async (s: SupabaseClient) =>
   numify(await fetchAll<BankMatch>(s, "bank_matches", { order: "matched_at" }), ["matched_amount", "manual_amount"]);
 export const loadBankLines = async (s: SupabaseClient) =>
   numify(await fetchAll<BankLine>(s, "bank_lines", { order: "booked_on" }), ["amount", "balance"]);
+
+export const loadEnrolments = async (s: SupabaseClient) =>
+  numify(await fetchAll<Enrolment>(s, "enrolments", { order: "external_ref" }), ["agreed_fee", "teacher_due", "commission_due", "workbook_paid"]);
+export const loadClasses = async (s: SupabaseClient) =>
+  numify(await fetchAll<ClassLog>(s, "classes", { order: "held_on" }), ["teacher_pay"]);
+export const loadQuestions = async (s: SupabaseClient) =>
+  numify(await fetchAll<RecordQuestion>(s, "record_questions", { order: "external_ref", ascending: true }), ["amount"]);
 
 /** Everything the money screens need, in one go. */
 export async function loadLedger(supabase: SupabaseClient) {

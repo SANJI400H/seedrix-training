@@ -59,6 +59,17 @@ export type Teacher = TeacherPublic & {
   iban: string | null;
   rating: number | null;
   notes: string | null;
+  external_ref?: string | null;
+  name_ar?: string | null;
+  form_received?: boolean;
+  id_checked?: boolean;
+  qualification_checked?: boolean;
+  clearance_checked?: boolean;
+  demo_passed?: boolean;
+  contract_signed?: boolean;
+  bank_details_saved?: boolean;
+  onboarded_on?: string | null;
+  owner_approved?: boolean;
 };
 
 export const TEACHER_STATUSES = ["active", "onboarding", "inactive"] as const;
@@ -78,6 +89,13 @@ export const DELIVERY_LABEL: Record<DeliveryMode, string> = { home: "At home", o
 
 export type Client = {
   id: string;
+  external_ref?: string | null;
+  name_ar?: string | null;
+  payer_names?: string | null;
+  onboarding_done?: boolean;
+  terms_accepted?: boolean;
+  terms_accepted_on?: string | null;
+  payment_link_only?: boolean;
   name: string;
   phone: string | null;
   phone2: string | null;
@@ -158,6 +176,12 @@ export type StudentStatus = (typeof STUDENT_STATUSES)[number];
 
 export type Student = {
   id: string;
+  external_ref?: string | null;
+  date_of_birth?: string | null;
+  goal?: string | null;
+  learning_needs?: string | null;
+  emergency_contact?: string | null;
+  consent_signed?: boolean;
   lead_id: string | null;
   client_id: string | null;
   grade: string | null;
@@ -203,6 +227,9 @@ export const OUTSIDE_ACCOUNT: PaymentMethod[] = ["cash", "staff"];
 
 export type ClientPayment = {
   id: string;
+  external_ref?: string | null;
+  enrolment_id?: string | null;
+  commission_fixed?: number | null;
   paid_on: string;
   student_id: string;
   amount: number;
@@ -231,17 +258,27 @@ export type ClientPayment = {
   updated_by: string | null;
 };
 
-export const PAYOUT_TYPES = ["teacher", "commission", "refund", "other"] as const;
+export const PAYOUT_TYPES = ["teacher", "commission", "refund", "other", "unconfirmed"] as const;
 export type PayoutType = (typeof PAYOUT_TYPES)[number];
 export const PAYOUT_LABEL: Record<PayoutType, string> = {
   teacher: "Teacher pay",
   commission: "Commission",
   refund: "Client refund",
   other: "Other",
+  unconfirmed: "To confirm",
 };
 
 export type Payout = {
   id: string;
+  external_ref?: string | null;
+  enrolment_id?: string | null;
+  bank_ref?: string | null;
+  sent_through?: string | null;
+  match_label?: string | null;
+  match_reason?: string | null;
+  confirmed_detail?: string | null;
+  confirmed_by?: string | null;
+  proof?: string | null;
   paid_on: string;
   type: PayoutType;
   payee: string;
@@ -310,6 +347,78 @@ export type BankMatch = {
   unmatched_at: string | null;
   unmatched_by: string | null;
   unmatch_reason: string | null;
+};
+
+export const ENROLMENT_STATUSES = ["not_started", "active", "paused", "finished", "cancelled", "unconfirmed"] as const;
+export type EnrolmentStatus = (typeof ENROLMENT_STATUSES)[number];
+export const ENROLMENT_LABEL: Record<EnrolmentStatus, string> = {
+  not_started: "Not started",
+  active: "Active",
+  paused: "Paused",
+  finished: "Finished",
+  cancelled: "Cancelled",
+  unconfirmed: "To confirm",
+};
+
+/** One course sold or renewed. */
+export type Enrolment = {
+  id: string;
+  external_ref: string | null;
+  student_id: string;
+  teacher_id: string | null;
+  rep_id: string | null;
+  students_label: string | null;
+  course: string | null;
+  delivery_mode: DeliveryMode | null;
+  start_date: string | null;
+  classes: number | null;
+  agreed_fee: number | null;
+  teacher_due: number | null;
+  commission_due: number | null;
+  workbook_paid: number | null;
+  status: EnrolmentStatus;
+  next_payment_date: string | null;
+  schedule: string | null;
+  notes: string | null;
+  created_at: string;
+};
+
+export const CLASS_STATUSES = ["done", "client_cancelled", "teacher_cancelled", "no_show"] as const;
+export type ClassStatus = (typeof CLASS_STATUSES)[number];
+export const CLASS_LABEL: Record<ClassStatus, string> = {
+  done: "Done",
+  client_cancelled: "Client cancelled",
+  teacher_cancelled: "Teacher cancelled",
+  no_show: "No show",
+};
+
+export type ClassLog = {
+  id: string;
+  external_ref: string | null;
+  enrolment_id: string;
+  held_on: string;
+  class_no: number | null;
+  students_present: number | null;
+  minutes: number | null;
+  status: ClassStatus;
+  teacher_confirmed: boolean;
+  client_confirmed: boolean;
+  teacher_pay: number | null;
+  payout_id: string | null;
+  notes: string | null;
+};
+
+export type RecordQuestion = {
+  id: string;
+  external_ref: string | null;
+  topic: string | null;
+  record_ref: string | null;
+  question: string;
+  amount: number | null;
+  who: string | null;
+  answer: string | null;
+  answered_by: string | null;
+  answered_on: string | null;
 };
 
 export type AuditEntry = {

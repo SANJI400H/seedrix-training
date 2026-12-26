@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { saveTeacher, uploadTeacherPhoto } from "@/app/admin/actions/teachers";
 import { ActionForm } from "@/components/portal/action-form";
+import { OnboardingCard } from "@/components/portal/onboarding-card";
 import { TeacherFields } from "@/components/portal/teacher-fields";
 import { Card, Field, Kpi, Money, PageHeader, Pill, SectionTitle, Table, Td, Th } from "@/components/portal/ui";
 import { fmtDate } from "@/lib/ledger/dates";
@@ -117,6 +118,7 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
             </dl>
             {full.notes ? <p className="mt-2 whitespace-pre-wrap text-sm text-seedrix-black/70">{full.notes}</p> : null}
           </Card>
+          <OnboardingCard entity="teachers" id={id} row={full} isOwner={me.role === "owner"} />
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <Kpi label="Teacher share due" value={owed.due} note="On payments from current students" />
             <Kpi label="Paid to teacher" value={owed.paid} />

@@ -12,9 +12,10 @@ import { checkPayout, paidByStudent } from "@/lib/ledger/balances";
 import { fmtDate, fmtDateTime, todayDubai } from "@/lib/ledger/dates";
 import { aed } from "@/lib/ledger/money";
 import { unitsFromText } from "@/lib/ledger/share";
+import { enrolmentLabel } from "@/lib/portal/enrolments";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { loadBankContext } from "@/lib/portal/bank-view";
-import { loadPayments, loadStaff, loadStudents, staffByUser } from "@/lib/portal/data";
+import { loadEnrolments, loadPayments, loadStaff, loadStudents, staffByUser } from "@/lib/portal/data";
 import { PAYOUT_LABEL, type ClientPayment, type Payout, type Teacher } from "@/lib/portal/types";
 import { cn } from "@/lib/utils";
 
@@ -40,19 +41,22 @@ export default async function PaymentPage({
     commission: Number(data.commission),
     academy: Number(data.academy),
     sales_pct: Number(data.sales_pct),
+    commission_fixed: data.commission_fixed === null || data.commission_fixed === undefined ? null : Number(data.commission_fixed),
   };
-  const [students, payments, staff, { data: outs }, { data: inv }, bank] = await Promise.all([
+  const [students, payments, staff, { data: outs }, { data: inv }, bank, enrolments] = await Promise.all([
     loadStudents(supabase),
     loadPayments(supabase),
     loadStaff(supabase),
     supabase.from("payouts").select("*").eq("client_payment_id", id).order("paid_on"),
     p.invoice_id ? supabase.from("invoices").select("invoice_number, kind, total_aed, hours, description, service").eq("id", p.invoice_id).maybeSingle() : Promise.resolve({ data: null }),
     loadBankContext(supabase, "payment", p, manager),
+    loadEnrolments(supabase),
   ]);
   const payouts = ((outs ?? []) as Payout[]).map((o) => ({ ...o, amount: Number(o.amount) }));
   const student = students.find((s) => s.id === p.student_id);
   const who = staffByUser(staff);
   const staffName = new Map(staff.map((s) => [s.id, s.full_name]));
+  const enrolment = enrolments.find((e) => e.id === p.enrolment_id);
   const { data: teacher } =
     manager && p.teacher_share_pending && student?.teacher_id
       ? await supabase.from("teachers").select("name, rate_aed, pay_unit").eq("id", student.teacher_id).maybeSingle<Pick<Teacher, "name" | "rate_aed" | "pay_unit">>()
@@ -127,11 +131,21 @@ export default async function PaymentPage({
             <dd>{p.payer_name ?? "—"}</dd>
             <dt className="text-seedrix-black/55">Bank ref</dt>
             <dd>{p.bank_ref ?? "—"}</dd>
+            <dt className="text-seedrix-black/55">For enrolment</dt>
+            <dd>
+              {enrolment ? (
+                <Link href={`/admin/enrolments/${enrolment.id}`} className="font-bold text-seedrix-green underline">
+                  {enrolmentLabel(enrolment, students)}
+                </Link>
+              ) : (
+                "Not known"
+              )}
+            </dd>
             <dt className="text-seedrix-black/55">Sales rep</dt>
             <dd>{p.rep_id ? staffName.get(p.rep_id) : "—"}</dd>
             {manager ? (
               <>
-                <dt className="text-seedrix-black/55">Split ({p.sales_pct}% sales)</dt>
+                <dt className="text-seedrix-black/55">{p.commission_fixed !== null && p.commission_fixed !== undefined ? "Split (agreed commission)" : `Split (${p.sales_pct}% sales)`}</dt>
                 <dd>
                   {p.teacher_share_pending ? (
                     <SharePill />
@@ -250,6 +264,7 @@ export default async function PaymentPage({
                 salesPct={p.sales_pct}
                 today={todayDubai()}
                 canAssign={manager}
+                enrolments={enrolments.map((e) => ({ id: e.id, student_id: e.student_id, label: enrolmentLabel(e, students), active: e.status === "active" }))}
               />
             </div>
           </details>

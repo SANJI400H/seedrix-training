@@ -20,6 +20,7 @@ export function PayoutForm({
   payout,
   today,
   defaultPaymentId,
+  enrolments = [],
 }: {
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
   payments: PaymentOption[];
@@ -29,6 +30,7 @@ export function PayoutForm({
   payout?: Payout;
   today: string;
   defaultPaymentId?: string;
+  enrolments?: Array<{ id: string; label: string }>;
 }) {
   const [type, setType] = React.useState<PayoutType>(payout?.type ?? "teacher");
   const [amount, setAmount] = React.useState(payout ? String(payout.amount) : "");
@@ -129,7 +131,7 @@ export function PayoutForm({
             className={inputCls}
             name="payee"
             defaultValue={payout?.payee ?? ""}
-            required={type === "refund" || type === "other"}
+            required={type === "refund" || type === "other" || type === "unconfirmed"}
             placeholder={type === "refund" ? "Parent's name" : ""}
           />
           <FieldError name="payee" />
@@ -156,6 +158,30 @@ export function PayoutForm({
               </option>
             ))}
           </select>
+        </Field>
+      </Grid>
+      <Field label="For which enrolment" hint="The course this money belongs to.">
+        <select className={inputCls} name="enrolment_id" defaultValue={payout?.enrolment_id ?? ""}>
+          <option value="">Not known</option>
+          {enrolments.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Grid>
+        <Field label="Sent through" hint="Who passed the money on, if it wasn't paid directly.">
+          <input className={inputCls} name="sent_through" defaultValue={payout?.sent_through ?? ""} />
+        </Field>
+        <Field label="Bank reference">
+          <input className={inputCls} name="bank_ref" defaultValue={payout?.bank_ref ?? ""} />
+        </Field>
+        <Field label="Confirmed by">
+          <input className={inputCls} name="confirmed_by" defaultValue={payout?.confirmed_by ?? ""} />
+        </Field>
+        <Field label="Proof of transfer" hint="Receipt number or a link to the screenshot.">
+          <input className={inputCls} name="proof" defaultValue={payout?.proof ?? ""} />
         </Field>
       </Grid>
       <Field label="Note">

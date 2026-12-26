@@ -4,7 +4,7 @@ import { addLeadNote, convertLead, updateLead } from "@/app/admin/actions/leads"
 import { ActionForm } from "@/components/portal/action-form";
 import { ContactLinks, StagePill } from "@/components/portal/bits";
 import { LeadFields } from "@/components/portal/lead-fields";
-import { Card, Field, Grid, Notice, PageHeader, Pill, SectionTitle, inputCls, textareaCls } from "@/components/portal/ui";
+import { Card, Field, Grid, Notice, PageHeader, Pill, SectionTitle, inputCls, linkBtnOutline, textareaCls } from "@/components/portal/ui";
 import { fmtDateTime } from "@/lib/ledger/dates";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { loadClients, loadStaff, loadTeachers, staffByUser } from "@/lib/portal/data";
@@ -76,6 +76,9 @@ export default async function LeadPage({
         }
       >
         <ContactLinks phone={l.phone} />
+        <Link href={`/admin/onboarding?lead=${l.id}`} className={linkBtnOutline}>
+          Send onboarding form
+        </Link>
       </PageHeader>
       {sp.lost ? <Notice tone="warn">To mark this lead as lost, choose “Lost” below and say why.</Notice> : null}
       {sp.convert ? <Notice tone="info">To enrol this lead, fill in “Convert to student” below.</Notice> : null}

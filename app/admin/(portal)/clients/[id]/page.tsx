@@ -4,6 +4,7 @@ import { saveClient } from "@/app/admin/actions/students";
 import { ActionForm } from "@/components/portal/action-form";
 import { BalancePill, ContactLinks, InvoiceStatusPill, MethodLabel, StagePill } from "@/components/portal/bits";
 import { ClientFields } from "@/components/portal/client-fields";
+import { OnboardingCard } from "@/components/portal/onboarding-card";
 import { Card, Kpi, Money, PageHeader, SectionTitle, Table, Td, Th, linkBtnOutline } from "@/components/portal/ui";
 import { paidByStudent } from "@/lib/ledger/balances";
 import { fmtDate, fmtDateTime } from "@/lib/ledger/dates";
@@ -131,6 +132,8 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           )}
         </Card>
       </div>
+
+      <OnboardingCard entity="clients" id={id} row={client} isOwner={me.role === "owner"} />
 
       <section className="flex flex-col gap-2">
         <SectionTitle>Children / students</SectionTitle>

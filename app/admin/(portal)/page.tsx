@@ -103,6 +103,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   if (unassigned.length)
     items.push({ tone: "warn", text: `${unassigned.length} open lead${unassigned.length > 1 ? "s are" : " is"} not assigned to a rep (${newLeads.length} new).`, href: "/admin/leads?queue=unassigned&view=table" });
   if (manager) {
+    const { count } = await supabase.from("onboarding_forms").select("id", { count: "exact", head: true }).eq("status", "submitted");
+    if (count) items.unshift({ tone: "warn", text: `${count} onboarding form${count > 1 ? "s are" : " is"} waiting for review.`, href: "/admin/onboarding" });
     const unmatchedCredits = unmatchedBankLines(bankLines, matches).filter((l) => l.amount > 0);
     if (unmatchedCredits.length)
       items.push({
@@ -138,16 +140,19 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           label="Teachers still owed"
           value={t.teacherOwed}
           tone={t.teacherOwed < 0 ? "bad" : undefined}
-          note={`Due ${aed(t.teacherDue)} · paid ${aed(t.teacherPaid)}`}
+          note={`Due ${aed(t.teacherDue)} · paid ${aed(t.teacherPaid)}${t.unconfirmed > 0 ? ". Some payouts to confirm may belong here" : ""}`}
         />
         <Kpi
           label="Commission still owed"
           value={t.commissionOwed}
           tone={t.commissionOwed < 0 ? "bad" : undefined}
-          note={`Due ${aed(t.commissionDue)} · paid ${aed(t.commissionPaid)}`}
+          note={`Due ${aed(t.commissionDue)} · paid ${aed(t.commissionPaid)}${t.unconfirmed > 0 ? ". Some payouts to confirm may belong here" : ""}`}
         />
         <Kpi label="Academy share" value={t.academy} note={`${100 - ledger.settings.sales_pct}% after teacher pay`} />
         <Kpi label="Clients still owe" value={t.clientsOwe} note="Agreed fees not yet paid" href="/admin/students?filter=owes" />
+        {t.unconfirmed > 0 ? (
+          <Kpi label="Payouts to confirm" value={t.unconfirmed} tone="warn" note="Nobody has said who this was for" href="/admin/payouts?type=unconfirmed" />
+        ) : null}
         <Kpi label="Refunds + other out" value={t.refunds + t.other} note={`Refunds ${aed(t.refunds)}`} href="/admin/payouts" />
         <Link href="/admin/leads?due=1" className="block">
           <div className="h-full rounded-[12px] border border-seedrix-darkest/10 bg-seedrix-white p-3">
