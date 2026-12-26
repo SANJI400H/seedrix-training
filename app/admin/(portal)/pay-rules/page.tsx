@@ -26,7 +26,7 @@ export default async function PayRulesPage() {
     loadStaff(supabase),
   ]);
   const now = ruleOn(rules, today);
-  const rate = (t: ClassType, s: number) => rateOn(rates, t, s, today) ?? 0;
+  const rate = (t: ClassType, s: number) => rateOn(rates, t, s, today);
   const who = staffByUser(staff);
   const vatRate = settings.vat_enabled && settings.trn ? settings.vat_rate : 0;
   const teacherName = new Map(teachers.map((t) => [t.id, t.name]));
@@ -116,7 +116,7 @@ export default async function PayRulesPage() {
 
       <Card>
         <SectionTitle className="mb-1">Teacher pay for one class (AED)</SectionTitle>
-        <p className="mb-3 text-sm text-seedrix-black/60">A teacher&apos;s step is the number of paying students they had on the first day of the month.</p>
+        <p className="mb-3 text-sm text-seedrix-black/60">A teacher&apos;s step is the number of paying students they had on the first day of the month. Where a rate is empty, the teacher&apos;s own rate is used.</p>
         <fieldset disabled={!owner} className="contents">
           <ActionForm action={addTeacherRates} submitLabel="Save rates" className={owner ? "" : "[&_button]:hidden"}>
             <div className="overflow-x-auto">
@@ -138,8 +138,8 @@ export default async function PayRulesPage() {
                       <td className="p-1 font-bold">{CLASS_TYPE_LABEL[t]}</td>
                       {STEPS.map((s) => (
                         <td key={s} className="p-1">
-                          <input type="hidden" name={`was_${t}_${s}`} value={rate(t, s)} />
-                          <input className={inputCls} type="number" min="0" step="0.01" required aria-label={`${CLASS_TYPE_LABEL[t]}, step ${s}`} name={`${t}_${s}`} defaultValue={rate(t, s)} />
+                          <input type="hidden" name={`was_${t}_${s}`} value={rate(t, s) ?? ""} />
+                          <input className={inputCls} type="number" min="0" step="0.01" aria-label={`${CLASS_TYPE_LABEL[t]}, step ${s}`} name={`${t}_${s}`} defaultValue={rate(t, s) ?? ""} />
                         </td>
                       ))}
                     </tr>
@@ -191,7 +191,9 @@ export default async function PayRulesPage() {
               {!p.confirmed ? <Pill tone="warn">Waiting for the owner to confirm</Pill> : null}
               {!p.on_sale ? <Pill tone="muted">Not for sale</Pill> : null}
             </div>
-            {p.classes && now ? (
+            {p.classes && now && STEPS.every((s) => rate(p.class_type, s) === null) ? (
+              <p className="mt-2 text-sm text-seedrix-black/60">Set the teacher pay above to see what Seedrix keeps.</p>
+            ) : p.classes && now ? (
               <div className="mt-2 grid grid-cols-[auto_repeat(3,minmax(0,1fr))] items-center gap-x-2 gap-y-1 text-sm sm:gap-x-3 [&_span]:whitespace-normal">
                 <span />
                 {STEPS.map((s) => (
@@ -203,7 +205,9 @@ export default async function PayRulesPage() {
                   <Fragment key={sale}>
                     <span>{sale === "new" ? "New client" : "Renewal"}</span>
                     {STEPS.map((s) => {
-                      const share = packageShare({ price: p.price_aed, classes: p.classes as number, rate: rate(p.class_type, s), pct: sale === "new" ? now.new_pct : now.renewal_pct, vatRate, feePct: now.card_fee_pct, feeFixed: now.card_fee_fixed });
+                      const r = rate(p.class_type, s);
+                      if (r === null) return <span key={s}>Not set</span>;
+                      const share = packageShare({ price: p.price_aed, classes: p.classes as number, rate: r, pct: sale === "new" ? now.new_pct : now.renewal_pct, vatRate, feePct: now.card_fee_pct, feeFixed: now.card_fee_fixed });
                       return <span key={s}>{share ? <KeptPill pct={share.kept} /> : <Pill tone="bad">Loss</Pill>}</span>;
                     })}
                   </Fragment>

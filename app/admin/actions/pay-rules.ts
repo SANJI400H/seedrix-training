@@ -40,9 +40,12 @@ export async function addTeacherRates(_: ActionState, fd: FormData): Promise<Act
   const rows: Array<{ starts_on: string; class_type: string; step: number; rate_aed: number }> = [];
   for (const class_type of CLASS_TYPES) {
     for (const step of STEPS) {
-      const v = money("Rate").safeParse(f[`${class_type}_${step}`]);
-      if (!v.success) return { error: "Enter every rate." };
-      if (String(v.data) !== f[`was_${class_type}_${step}`]) rows.push({ starts_on: date.data, class_type, step, rate_aed: v.data });
+      const raw = f[`${class_type}_${step}`];
+      const was = f[`was_${class_type}_${step}`];
+      if (!raw && !was) continue; // never set, still not set
+      const v = money("Rate").safeParse(raw);
+      if (!raw || !v.success) return { error: "Enter a number for each rate. A saved rate can't be emptied." };
+      if (String(v.data) !== was) rows.push({ starts_on: date.data, class_type, step, rate_aed: v.data });
     }
   }
   if (!rows.length) return { error: "No rate was changed." };

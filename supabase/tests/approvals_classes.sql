@@ -22,6 +22,9 @@ begin
   execute 'set local role authenticated';
 end $$;
 
+select pg_temp.ok((select count(*) from public.teacher_rates) = 0, 'no teacher rate is loaded by the migration');
+insert into public.teacher_rates (starts_on, class_type, step, rate_aed) values ('2026-01-01', 'online', 1, 40), ('2026-01-01', 'online', 2, 45), ('2026-01-01', 'online', 3, 50);
+insert into public.price_list (code, name, class_type, classes, price_aed, confirmed) values ('test-new', 'Not confirmed', 'online', 12, 1400, false);
 insert into t_ids select k, gen_random_uuid() from unnest(array['owner', 'admin', 'sales', 'sales2']) k;
 insert into auth.users (id, email, aud, role) select id, 'ap-' || k || '@test.local', 'authenticated', 'authenticated' from t_ids;
 insert into public.staff (user_id, full_name, role) select id, 'AP ' || k, replace(k, '2', '') from t_ids;
@@ -43,7 +46,7 @@ insert into public.enrolments (student_id, course, package_code, classes, agreed
 select pg_temp.ok(true, 'and half the classes at half the price');
 select pg_temp.must_fail(format($q$insert into public.enrolments (student_id, course, package_code, classes, agreed_fee) values (%L, 'x', 'online-english-1m', 12, 1100)$q$, pg_temp.id_of('st')), 'below the list price', 'a discount needs the owner');
 select pg_temp.must_fail(format($q$insert into public.enrolments (student_id, course, agreed_fee) values (%L, 'x', 5000)$q$, pg_temp.id_of('st')), 'not from the price list', 'so does a price with no package');
-select pg_temp.must_fail(format($q$insert into public.enrolments (student_id, course, package_code, classes, agreed_fee) values (%L, 'x', 'v2-online', 12, 1400)$q$, pg_temp.id_of('st')), 'not from the price list', 'a price the owner has not confirmed is not a list price');
+select pg_temp.must_fail(format($q$insert into public.enrolments (student_id, course, package_code, classes, agreed_fee) values (%L, 'x', 'test-new', 12, 1400)$q$, pg_temp.id_of('st')), 'not from the price list', 'a price the owner has not confirmed is not a list price');
 select pg_temp.must_fail(format('update public.enrolments set agreed_fee = 900 where id = %L', pg_temp.id_of('e')), 'below the list price', 'lowering the price later needs the owner too');
 select pg_temp.must_fail(format('update public.students set agreed_fee = 1 where id = %L', pg_temp.id_of('st')), 'lower fee is a discount', 'the fee cannot be lowered on the student instead');
 update public.enrolments set notes = 'fine' where id = pg_temp.id_of('e');
@@ -85,6 +88,17 @@ reset role; select pg_temp.act_as('owner');
 select public.decide_approval(pg_temp.last_approval(), true);
 select pg_temp.ok((select iban = 'AE2' from public.teachers where id = pg_temp.id_of('t')), 'the owner approves the new IBAN');
 reset role;
+
+-- ---- pay with and without a saved rate
+create or replace function pg_temp.rate_for(ct text, unit text, own numeric, mins int) returns numeric language plpgsql as $$
+declare tid uuid; eid uuid; begin
+  insert into public.teachers (name, rate_aed, pay_unit) values ('AP rate', own, unit) returning id into tid;
+  insert into public.enrolments (student_id, teacher_id, course, class_type, agreed_fee) values (pg_temp.id_of('st'), tid, 'AP rate', ct, 1200) returning id into eid;
+  return public.class_rate(tid, eid, '2026-12-26', mins); end $$;
+select pg_temp.ok(pg_temp.rate_for('home_1_6', 'class', 77, 60) = 77, 'with no saved rate the teacher keeps their own rate');
+select pg_temp.ok(pg_temp.rate_for('home_1_6', 'hour', 60, 90) = 90, 'also when it is by the hour');
+select pg_temp.ok(pg_temp.rate_for('online', 'class', 77, 60) = 40, 'a saved rate wins');
+select pg_temp.ok(pg_temp.rate_for('home_1_6', 'course', 900, 60) is null, 'a rate for a whole course is never used for one class');
 
 -- ---- classes
 select pg_temp.act_as('sales');

@@ -28,6 +28,9 @@ create or replace function pg_temp.pay(k text, st text, e text, d date, amt nume
     values (d, pg_temp.id_of(st), pg_temp.id_of(e), amt, share, m, st_type) returning id)
   insert into t_ids select k, id from x $$;
 
+select pg_temp.ok((select count(*) from public.teacher_rates) = 0, 'no teacher rate is loaded by the migration');
+insert into public.teacher_rates (starts_on, class_type, step, rate_aed) values ('2026-01-01', 'online', 1, 40), ('2026-01-01', 'online', 2, 45), ('2026-01-01', 'online', 3, 50), ('2026-01-01', 'home_7_12', 3, 105);
+insert into public.price_list (code, name, class_type, classes, price_aed, confirmed) values ('test-new', 'Not confirmed', 'online', 12, 1400, false);
 insert into t_ids select k, gen_random_uuid() from unnest(array['owner', 'admin', 'sales']) k;
 insert into auth.users (id, email, aud, role) select id, 'pr-' || k || '@test.local', 'authenticated', 'authenticated' from t_ids;
 with x as (insert into public.staff (user_id, full_name, role) select id, 'PR ' || k, k from t_ids returning id, role) insert into t_ids select 's_' || role, id from x;
@@ -64,7 +67,7 @@ reset role;
 select pg_temp.act_as('admin');
 select pg_temp.must_fail($q$insert into public.pay_rules (starts_on, new_pct, renewal_pct) values ('2027-01-01', 90, 90)$q$, 'row-level security', 'an admin cannot change the rules');
 select pg_temp.must_fail($q$insert into public.teacher_rates (starts_on, class_type, step, rate_aed) values ('2027-01-01', 'online', 1, 1)$q$, 'row-level security', 'an admin cannot change teacher rates');
-do $$ declare n int; begin update public.price_list set confirmed = true where code = 'v2-online'; get diagnostics n = row_count; perform pg_temp.ok(n = 0, 'an admin cannot confirm a price'); end $$;
+do $$ declare n int; begin update public.price_list set confirmed = true where code = 'test-new'; get diagnostics n = row_count; perform pg_temp.ok(n = 0, 'an admin cannot confirm a price'); end $$;
 update public.client_payments set sale_type = 'new' where id = pg_temp.id_of('ren');
 select pg_temp.ok(pg_temp.split('ren') = '216.00/504.00/0.00/0.00/30.00', 'an admin can correct new or renewal and the split follows');
 select pg_temp.ok(exists (select 1 from public.audit_log where row_id::text = pg_temp.id_of('ren')::text and actor = pg_temp.id_of('admin')), 'and it is in the activity log');
@@ -126,6 +129,6 @@ select pg_temp.ok(public.teacher_step(pg_temp.id_of('teacher'), '2027-05-20') = 
 select pg_temp.ok(public.teacher_step(pg_temp.id_of('teacher'), '2027-06-20') = 3 and public.teacher_class_rate(pg_temp.id_of('teacher'), 'home_7_12', '2027-06-20') = 105, '7 paying students is step 3');
 update public.enrolments set status = 'finished' where course = 'x';
 select pg_temp.ok((select bool_and(ended_on is not null) from public.enrolments where course = 'x'), 'finishing a course saves the day it ended');
-select pg_temp.ok((select count(*) = 5 from public.price_list where not confirmed) and (select not on_sale from public.price_list where code = 'online-language-3m'), 'new prices wait for the owner and the 3,000 package is off sale');
+select pg_temp.ok((select count(*) = 1 from public.price_list where not confirmed) and (select not on_sale from public.price_list where code = 'online-language-3m'), 'no unapproved price is loaded and the 3,000 package is off sale');
 rollback;
 \echo 'pay rules: all passed'

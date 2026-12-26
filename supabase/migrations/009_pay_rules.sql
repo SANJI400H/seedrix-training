@@ -50,18 +50,11 @@ create table if not exists public.teacher_rates (
   updated_by uuid
 );
 create index if not exists teacher_rates_lookup_idx on public.teacher_rates (class_type, step, starts_on desc);
-insert into public.teacher_rates (starts_on, class_type, step, rate_aed)
-select (now() at time zone 'Asia/Dubai')::date, v.t, v.s, v.r
-from (values ('online', 1, 40), ('online', 2, 45), ('online', 3, 50),
-  ('ielts_toefl', 1, 50), ('ielts_toefl', 2, 55), ('ielts_toefl', 3, 65),
-  ('home_1_6', 1, 75), ('home_1_6', 2, 80), ('home_1_6', 3, 88),
-  ('home_7_12', 1, 90), ('home_7_12', 2, 95), ('home_7_12', 3, 105),
-  ('online_premium', 1, 75), ('online_premium', 2, 75), ('online_premium', 3, 75)) v(t, s, r)
-where not exists (select 1 from public.teacher_rates);
+-- No rates are loaded: until the owner saves them, each teacher keeps their own agreed rate.
 
 -- ---------------------------------------------------------------------------
--- Price list. The website's published prices are loaded as confirmed. The new prices
--- are proposals: nothing uses them until the owner confirms each one.
+-- Price list. Only the website's published prices are loaded. A price added later is not
+-- used until the owner confirms it.
 -- ---------------------------------------------------------------------------
 create table if not exists public.price_list (
   code text primary key,
@@ -85,12 +78,7 @@ insert into public.price_list (code, name, class_type, classes, price_aed, confi
   ('online-ielts-toefl', 'IELTS or TOEFL online', 'ielts_toefl', 12, 1500, true, true, 3),
   ('home-foundation', 'Home, Grades 1 to 6', 'home_1_6', 12, 1800, true, true, 4),
   ('home-follow-up', 'Home, Grades 7 to 12', 'home_7_12', 12, 2200, true, true, 5),
-  ('online-language-3m', 'Online language, 3 months (no longer sold)', 'online', null, 3000, true, false, 6),
-  ('v2-online', 'Online (new price)', 'online', 12, 1400, false, true, 11),
-  ('v2-ielts-toefl', 'IELTS or TOEFL (new price)', 'ielts_toefl', 12, 1800, false, true, 12),
-  ('v2-home-1-6', 'Home, Grades 1 to 6 (new price)', 'home_1_6', 12, 2400, false, true, 13),
-  ('v2-home-7-12', 'Home, Grades 7 to 12 (new price)', 'home_7_12', 12, 2900, false, true, 14),
-  ('v2-online-premium', 'Online premium', 'online_premium', 12, 2050, false, true, 15)
+  ('online-language-3m', 'Online language, 3 months (no longer sold)', 'online', null, 3000, true, false, 6)
 on conflict (code) do nothing;
 
 -- ---------------------------------------------------------------------------

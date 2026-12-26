@@ -29,13 +29,14 @@ create index if not exists classes_payout_idx on public.classes (payout_id);
 -- true when the payout was made from confirmed classes (pay_classes below)
 alter table public.payouts add column if not exists from_classes boolean not null default false;
 
--- What one class pays: the rate table when the course has a class type, else the
--- teacher's own rate per class or per hour.
+-- What one class pays: the rate table when the course has a class type and the owner has
+-- saved a rate for it, else the teacher's own rate per class or per hour.
 create or replace function public.class_rate(p_teacher uuid, p_enrolment uuid, p_date date, p_minutes integer)
 returns numeric language sql stable security definer set search_path = public as $$
-  select case when e.class_type is not null then public.teacher_class_rate(p_teacher, e.class_type, p_date)
-    when t.pay_unit = 'class' then t.rate_aed
-    when t.pay_unit = 'hour' then round(t.rate_aed * p_minutes / 60.0, 2) end
+  select coalesce(
+    case when e.class_type is not null then public.teacher_class_rate(p_teacher, e.class_type, p_date) end,
+    case when t.pay_unit = 'class' then t.rate_aed
+      when t.pay_unit = 'hour' then round(t.rate_aed * p_minutes / 60.0, 2) end)
   from public.enrolments e left join public.teachers t on t.id = p_teacher where e.id = p_enrolment;
 $$;
 revoke all on function public.class_rate(uuid, uuid, date, integer) from public, anon, authenticated;
