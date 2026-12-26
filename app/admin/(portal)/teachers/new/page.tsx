@@ -7,13 +7,13 @@ import { requireManager } from "@/lib/portal/auth";
 export const metadata = { title: "Add teacher" };
 
 export default async function NewTeacherPage() {
-  await requireManager();
+  const { me } = await requireManager();
   return (
     <>
       <PageHeader title="Add a teacher" />
       <Card>
         <ActionForm action={saveTeacher.bind(null, null)} submitLabel="Add teacher">
-          <TeacherFields />
+          <TeacherFields owner={me.role === "owner"} />
         </ActionForm>
       </Card>
     </>

@@ -18,6 +18,7 @@ export default async function PortalLayout({ children }: { children: React.React
         { href: "/admin/payments", label: "Payments in" },
         { href: "/admin/invoices", label: "Invoices" },
         { href: "/admin/payouts", label: "Payouts" },
+        { href: "/admin/approvals", label: "Approvals" },
         { href: "/admin/bank", label: "Bank" },
         ...(me.role === "owner" ? [{ href: "/admin/outside", label: "Paid outside" }] : []),
         { href: "/admin/teachers", label: "Teachers" },

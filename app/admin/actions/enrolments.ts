@@ -6,6 +6,7 @@ import { z } from "zod";
 import { todayDubai } from "@/lib/ledger/dates";
 import { CLASS_TYPES } from "@/lib/ledger/pay-rules";
 import type { ActionState } from "@/lib/portal/action-state";
+import { ownerOr } from "@/lib/portal/approvals";
 import { requireManager, requireStaff } from "@/lib/portal/auth";
 import { dbError, formObject, isoDate, optDate, optMoney, optText, optUuid, reqText, zodErrors } from "@/lib/portal/forms";
 import { CLASS_STATUSES, DELIVERY_MODES, ENROLMENT_STATUSES } from "@/lib/portal/types";
@@ -43,13 +44,13 @@ export async function saveEnrolment(id: string | null, _: ActionState, fd: FormD
   }
   if (id) {
     const { data, error } = await supabase.from("enrolments").update(v).eq("id", id).select("id");
-    if (error) return dbError(error);
+    if (error) return ownerOr(supabase, fd, error, { kind: "discount", table: "enrolments", id, row: v });
     if (!data?.length) return { error: "Enrolment not found" };
     revalidatePath(`/admin/enrolments/${id}`);
     return { ok: true, message: "Saved" };
   }
   const { data, error } = await supabase.from("enrolments").insert(v).select("id").single();
-  if (error || !data) return dbError(error);
+  if (error || !data) return ownerOr(supabase, fd, error, { kind: "discount", table: "enrolments", id: null, row: v });
   revalidatePath("/admin/enrolments");
   redirect(`/admin/enrolments/${data.id}`);
 }
@@ -59,21 +60,25 @@ const classSchema = z.object({
   class_no: optInt,
   students_present: optInt,
   minutes: optInt,
-  status: z.enum(CLASS_STATUSES).default("done"),
+  // empty for a class the parent already answered: it keeps its status
+  status: z.enum(CLASS_STATUSES).optional(),
+  delivery_mode: z.enum(DELIVERY_MODES).optional().transform((v) => v ?? null),
   teacher_pay: optMoney,
   notes: optText,
 });
 
 export async function saveClass(enrolmentId: string, classId: string | null, _: ActionState, fd: FormData): Promise<ActionState> {
-  const { supabase } = await requireStaff();
+  const { supabase, me } = await requireStaff();
   const parsed = classSchema.safeParse(formObject(fd));
   if (!parsed.success) return zodErrors(parsed.error);
-  if (parsed.data.held_on > todayDubai()) return { error: "Log a class after it has happened.", fieldErrors: { held_on: "Not in the future" } };
+  if (parsed.data.held_on > todayDubai() && !/planned|cancelled/.test(parsed.data.status ?? "planned")) {
+    return { error: "This class is in the future. Save it as planned.", fieldErrors: { held_on: "In the future" } };
+  }
   const row = {
     ...parsed.data,
+    ...(me.role === "owner" ? {} : { teacher_pay: undefined }),
     enrolment_id: enrolmentId,
     teacher_confirmed: fd.get("teacher_confirmed") === "on",
-    client_confirmed: fd.get("client_confirmed") === "on",
   };
   const { data, error } = classId
     ? await supabase.from("classes").update(row).eq("id", classId).select("id")

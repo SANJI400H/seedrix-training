@@ -1,6 +1,6 @@
 import { aed } from "@/lib/ledger/money";
 import { CLASS_TYPE_LABEL, type ClassType } from "@/lib/ledger/pay-rules";
-import type { AuditEntry } from "./types";
+import { APPROVAL_LABEL, type ApprovalKind, type AuditEntry } from "./types";
 
 const IGNORE = new Set(["updated_at", "updated_by", "created_at", "created_by", "raw", "voided_at", "voided_by"]);
 const MONEY = new Set([
@@ -48,6 +48,7 @@ export const TABLE_LABEL: Record<string, string> = {
   classes: "Class",
   record_questions: "Question",
   onboarding_forms: "Onboarding form",
+  approvals: "Request to the owner",
   pay_rules: "Commission rule",
   teacher_rates: "Teacher rate",
   price_list: "Price list",
@@ -108,6 +109,8 @@ export function auditSummary(e: Pick<AuditEntry, "table_name" | "before" | "afte
       return `${r.full_name ?? ""} · ${r.service ?? ""}`;
     case "settings":
       return `Split ${show("sales_pct", r.sales_pct)} sales`;
+    case "approvals":
+      return `${APPROVAL_LABEL[r.kind as ApprovalKind] ?? r.kind}: ${r.status ?? ""}. ${show("reason", r.reason)}`;
     case "pay_rules":
       return `From ${r.starts_on ?? ""}: new clients ${Number(r.new_pct)}%, renewals ${Number(r.renewal_pct)}%`;
     case "teacher_rates":
@@ -133,6 +136,7 @@ export function auditLink(table: string, rowId: string | null, row: Record<strin
   if (!rowId) return null;
   if (table === "client_payments") return `/admin/payments/${rowId}`;
   if (table === "payouts") return `/admin/payouts/${rowId}`;
+  if (table === "approvals") return "/admin/approvals";
   if (table === "pay_rules" || table === "teacher_rates" || table === "price_list") return "/admin/pay-rules";
   if (table === "outside_payment_reports") return "/admin/outside";
   if (table === "students") return `/admin/students/${rowId}`;

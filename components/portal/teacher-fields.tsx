@@ -1,7 +1,7 @@
 import { Field, Grid, inputCls, textareaCls } from "@/components/portal/ui";
 import type { Teacher } from "@/lib/portal/types";
 
-export function TeacherFields({ t }: { t?: Teacher }) {
+export function TeacherFields({ t, owner = false }: { t?: Teacher; owner?: boolean }) {
   return (
     <>
       <p className="text-xs font-bold uppercase tracking-wider text-seedrix-black/50">Profile (visible to all staff)</p>
@@ -34,7 +34,7 @@ export function TeacherFields({ t }: { t?: Teacher }) {
           <input className={inputCls} name="delivery_modes" defaultValue={t?.delivery_modes ?? ""} placeholder="home, online, centre" />
         </Field>
         <Field label="Status">
-          <select className={inputCls} name="status" defaultValue={t?.status ?? "active"}>
+          <select className={inputCls} name="status" defaultValue={t?.status ?? (owner ? "active" : "onboarding")}>
             <option value="active">Active</option>
             <option value="onboarding">Onboarding</option>
             <option value="inactive">Inactive</option>

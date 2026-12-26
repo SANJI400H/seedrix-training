@@ -7,6 +7,7 @@ import { checkPayout } from "@/lib/ledger/balances";
 import { todayDubai } from "@/lib/ledger/dates";
 import { aed, toCents } from "@/lib/ledger/money";
 import type { ActionState } from "@/lib/portal/action-state";
+import { ownerOr } from "@/lib/portal/approvals";
 import { isManager, requireManager } from "@/lib/portal/auth";
 import { confirmed, dbError, formObject, isoDate, money, optText, optUuid, reqText, zodErrors } from "@/lib/portal/forms";
 import {
@@ -141,10 +142,10 @@ export async function savePayout(id: string | null, _: ActionState, fd: FormData
   let savedId = id;
   if (id) {
     const { error } = await supabase.from("payouts").update(row).eq("id", id);
-    if (error) return dbError(error);
+    if (error) return ownerOr(supabase, fd, error, { kind: v.type === "refund" ? "refund" : v.type === "commission" ? "commission_payout" : "teacher_payout", table: "payouts", id, row });
   } else {
     const { data, error } = await supabase.from("payouts").insert(row).select("id").single();
-    if (error || !data) return dbError(error);
+    if (error || !data) return ownerOr(supabase, fd, error, { kind: v.type === "refund" ? "refund" : v.type === "commission" ? "commission_payout" : "teacher_payout", table: "payouts", id, row });
     savedId = data.id;
   }
   revalidatePath("/admin/payouts");

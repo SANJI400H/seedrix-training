@@ -8,13 +8,14 @@ import { SendInvoice } from "@/components/portal/send-invoice";
 import { StudentFields } from "@/components/portal/student-fields";
 import { Card, Field, Grid, Kpi, Money, PageHeader, SectionTitle, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
 import { bankState, paidByStudent, studentBalance } from "@/lib/ledger/balances";
+import { classUsage } from "@/lib/ledger/classes";
 import { fmtDate } from "@/lib/ledger/dates";
 import { aed } from "@/lib/ledger/money";
 import { publicInvoiceUrl } from "@/lib/invoices/document";
 import { clientLocale } from "@/lib/invoices/message";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { loadClients, loadMatches, loadStaff, loadTeachers } from "@/lib/portal/data";
-import { CURRICULUM_LABEL, DELIVERY_LABEL, ENROLMENT_LABEL, PAYOUT_LABEL, type ClientPayment, type Enrolment, type Invoice, type Payout, type Student } from "@/lib/portal/types";
+import { CURRICULUM_LABEL, DELIVERY_LABEL, ENROLMENT_LABEL, PAYOUT_LABEL, type ClassLog, type ClientPayment, type Enrolment, type Invoice, type Payout, type Student } from "@/lib/portal/types";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +51,11 @@ export default async function StudentPage({
     academy: Number(p.academy),
   }));
   const enrolments = (ens ?? []) as Enrolment[];
+  const { data: cls } = enrolments.length ? await supabase.from("classes").select("*").in("enrolment_id", enrolments.map((e) => e.id)) : { data: [] };
+  const usage = (e: Enrolment) => {
+    const u = classUsage(((cls ?? []) as ClassLog[]).filter((c) => c.enrolment_id === e.id), e.classes);
+    return u.left === null ? `${u.used} classes used` : `${u.used} classes used, ${u.left} left`;
+  };
   const invoices = (invs ?? []) as Invoice[];
   const payIds = payments.map((p) => p.id);
   const { data: outs } =
@@ -156,7 +162,7 @@ export default async function StudentPage({
                 {e.start_date ? ` · ${fmtDate(e.start_date)}` : ""}
               </Link>
               <span className="text-seedrix-black/60">
-                {ENROLMENT_LABEL[e.status]}
+                {ENROLMENT_LABEL[e.status]}, {usage(e)}
                 {e.agreed_fee !== null ? (
                   <>
                     {" "}

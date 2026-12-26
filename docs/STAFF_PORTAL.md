@@ -26,12 +26,13 @@ Everything below is enforced by Postgres row level security (RLS) in the databas
 | Record payments | any student | any student | **only for their own students**; commission always goes to them |
 | See payments | all, with teacher / commission / academy split | all, with split | their students' payments; only **their own commission** shown |
 | Invoices: issue, download, send | all | all | only for their own students |
-| Payouts (teacher pay, commission, refunds) | create / edit / void | create / edit / void | **cannot create**; see commission paid to themselves ("My commission") |
+| Payouts (teacher pay, commission, refunds) | create / edit / void | **ask the owner**; can void | **cannot create**; see commission paid to themselves ("My commission") |
 | Void an entry | ✓ | ✓ | their own students' payments (with a reason) |
 | Edit or restore a voided entry | ✓ | ✓ | ✗ |
 | Enter the teacher share on an online payment | ✓ | ✓ | ✗ |
 | Report money paid outside the company (`/admin/outside`) | ✓ | ✗ (can't see it) | ✗ |
-| Teachers | full profile incl. phone, email, pay rate, bank / IBAN, private notes, payout history, amount owed | same | **safe profile only** (subjects, curricula, grades, areas, delivery, languages, availability, bio) via the `teachers_public` view; no pay, bank, phone, email or notes |
+| Discounts, new teachers, pay rates and IBANs | decide | **ask the owner** (`/admin/approvals`) | ✗ |
+| Teachers | full profile incl. phone, email, pay rate, bank / IBAN, private notes, payout history, amount owed | same, but status, pay rate and IBAN need the owner | **safe profile only** (subjects, curricula, grades, areas, delivery, languages, availability, bio) via the `teachers_public` view; no pay, bank, phone, email or notes |
 | Bank page (statement import, matching) | ✓ | ✓ | ✗ (sees the Bank ✓ status on their own payments) |
 | Reports (company-wide, per rep / teacher / source / campaign, CSV) | ✓ | ✓ | ✗ — "My performance" instead (own leads, conversions, revenue, commission) |
 | Activity log | everything | everything | only their own actions |
@@ -273,7 +274,7 @@ The same formulas live in `lib/ledger/*.ts` (with tests: `npm test`) and in the 
 
 ## Master workbook: enrolments, import and backup (migration 006)
 
-**Put it live in this order:** 1) take a database backup, 2) run `supabase/migrations/005_no_cash_teacher_share_outside_reports.sql` then `006_master_workbook.sql`, then `007_onboarding_forms.sql` in the Supabase SQL editor, 3) deploy the code. The new pages fail if the code goes live before the migrations.
+**Put it live in this order:** 1) take a database backup, 2) run `supabase/migrations/005_no_cash_teacher_share_outside_reports.sql` then `006_master_workbook.sql`, then `007_onboarding_forms.sql`, then every later file in number order, in the Supabase SQL editor, 3) deploy the code. The new pages fail if the code goes live before the migrations.
 
 - **Enrolments**: one record for each course sold or renewed: price, classes, teacher, teacher pay, commission, class log, and the money in and out for that course. A student's agreed fee is now the total of their enrolments, so change the price on the enrolment. Students with no enrolment keep the fee typed on their page.
 - **Onboarding**: checklists on the client, student and teacher pages. Only the owner can tick "Approved by owner".
@@ -333,3 +334,15 @@ The **Pay rules** page holds commission, teacher pay and prices. Only the owner 
 - **Packages** show what Seedrix keeps for each step, with a warning below 40%. The five new prices are marked as waiting for the owner. Confirming one makes it available on enrolments. It does not change the website.
 
 Test: `supabase/tests/pay_rules.sql`. The app (`lib/ledger/split.ts`) and the database (`client_payment_split()`) must give the same result; change both together.
+
+## Approvals and class confirmation (migration 010)
+
+**Approvals** (`/admin/approvals`). The database refuses these unless the owner makes or approves the change: making a teacher active, a teacher's pay rate, a teacher's IBAN, a course price that is not the list price, a refund, a teacher payout and a commission payout. When an admin tries one, the form asks for a reason and sends the request to the owner. The owner sees the old and new values and approves or refuses. The change is made only at the moment of approval, and it is checked again then. The person who asked can take the request back.
+
+**Class log.** A class is planned, done, confirmed, disputed, cancelled or no-show. *Used* counts done, confirmed and disputed classes. A class cancelled in time, or a no-show, is not counted and does not pay the teacher unless the owner decides otherwise.
+
+**Parent's link.** On the enrolment, make a link in English or Arabic and send it on WhatsApp. It opens `/{en|ar}/classes#<token>`, lasts 45 days and covers one course. The page shows the course, dates, length, place and status only. Making a new link stops the old one.
+
+**Paying teachers.** Open the teacher, tick the confirmed classes and record one payout. The amount comes from the classes, not from typing. The owner can confirm a class by hand, with a note saying how they know it took place. Classes held before the pay rules started have no rate, so the owner types the amount on the class. Payments recorded before the pay rules can still be paid from **Payouts**.
+
+Test: `supabase/tests/approvals_classes.sql`.

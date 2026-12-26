@@ -31,7 +31,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
       (!q || [o.payee, o.note].join(" ").toLowerCase().includes(q)) &&
       (!sp.type || o.type === sp.type) &&
       (!sp.bank || (!o.void && bankState(o, "payout", matches) === sp.bank)) &&
-      (!sp.linked || (sp.linked === "no" ? !o.client_payment_id && (o.type === "teacher" || o.type === "commission") : !!o.client_payment_id)) &&
+      (!sp.linked || (sp.linked === "no" ? !o.client_payment_id && !o.from_classes && (o.type === "teacher" || o.type === "commission") : !!o.client_payment_id || !!o.from_classes)) &&
       (!sp.over || (!o.void && overKeys.has(`${o.client_payment_id}:${o.type}`))),
   );
 
@@ -105,6 +105,10 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
                     {p ? (
                       <Link href={`/admin/payments/${p.id}`} className="hover:underline">
                         {fmtDate(p.paid_on)} · {studentById.get(p.student_id)?.name}
+                      </Link>
+                    ) : o.from_classes ? (
+                      <Link href={`/admin/payouts/${o.id}`} className="hover:underline">
+                        Confirmed classes
                       </Link>
                     ) : o.enrolment_id ? (
                       <Link href={`/admin/enrolments/${o.enrolment_id}`} className="hover:underline">

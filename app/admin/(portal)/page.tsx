@@ -87,7 +87,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       text: `${unmatchedIn.length} payment${unmatchedIn.length > 1 ? "s" : ""} (AED ${aed(unmatchedIn.reduce((a, p) => a + p.amount, 0))}) not yet matched to the bank statement.`,
       href: "/admin/payments?bank=none",
     });
-  const unlinked = livePayouts.filter((o) => (o.type === "teacher" || o.type === "commission") && !o.client_payment_id);
+  const unlinked = livePayouts.filter((o) => (o.type === "teacher" || o.type === "commission") && !o.client_payment_id && !o.from_classes);
   if (unlinked.length)
     items.push({
       tone: "warn",
@@ -106,6 +106,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   if (manager) {
     const { count } = await supabase.from("onboarding_forms").select("id", { count: "exact", head: true }).eq("status", "submitted");
     if (count) items.unshift({ tone: "warn", text: `${count} onboarding form${count > 1 ? "s are" : " is"} waiting for review.`, href: "/admin/onboarding" });
+    const [{ count: asks }, { count: disputed }] = await Promise.all([
+      supabase.from("approvals").select("id", { count: "exact", head: true }).eq("status", "waiting"),
+      supabase.from("classes").select("id", { count: "exact", head: true }).eq("status", "disputed"),
+    ]);
+    if (disputed) items.unshift({ tone: "bad", text: `${disputed} class${disputed > 1 ? "es were" : " was"} disputed by a parent.`, href: "/admin/enrolments?classes=disputed" });
+    if (asks) items.unshift({ tone: "warn", text: `${asks} request${asks > 1 ? "s are" : " is"} waiting for ${me.role === "owner" ? "your" : "the owner's"} approval.`, href: "/admin/approvals" });
     const unmatchedCredits = unmatchedBankLines(bankLines, matches).filter((l) => l.amount > 0);
     if (unmatchedCredits.length)
       items.push({

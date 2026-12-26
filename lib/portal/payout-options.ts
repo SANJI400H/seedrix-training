@@ -25,6 +25,7 @@ export function paymentOptions(ledger: Ledger, includeId?: string | null): Payme
         void: p.void,
         teacher_id: s?.teacher_id ?? null,
         rep_id: p.rep_id,
+        old_rules: !p.pay_rule_id,
         in_bank: bankState(p, "payment", ledger.matches) === "ok",
         share_pending: p.teacher_share_pending,
         label: `${fmtDate(p.paid_on)} · ${s?.name ?? p.payer_name ?? "Client"} · AED ${aed(p.amount)} ${p.teacher_share_pending ? "(teacher share needed)" : `(teacher ${aed(p.teacher_share)}, comm. ${aed(p.commission)})`}`,

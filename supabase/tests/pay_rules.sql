@@ -102,6 +102,7 @@ insert into public.bank_matches (client_payment_id, matched_amount, manual_date,
 select pg_temp.must_fail(format($q$insert into public.payouts (paid_on, type, payee, amount, client_payment_id) values ('2027-03-05', 'commission', 'x', 10, %L)$q$, pg_temp.id_of('card')), 'not matched to the bank', 'a match for another amount is not enough');
 update public.bank_matches set unmatched_at = now(), unmatch_reason = 'x' where client_payment_id = pg_temp.id_of('card');
 insert into public.bank_matches (client_payment_id, matched_amount, manual_date, manual_amount) values (pg_temp.id_of('card'), 1050, '2027-03-04', 1050);
+select set_config('request.jwt.claims', json_build_object('sub', pg_temp.id_of('owner'), 'role', 'authenticated')::text, true);
 insert into public.payouts (paid_on, type, payee, amount, client_payment_id) values ('2027-03-05', 'commission', 'PR rep', 29, pg_temp.id_of('card'));
 select pg_temp.ok(true, 'commission can be paid once matched');
 insert into public.payouts (paid_on, type, payee, amount, client_payment_id) values ('2027-03-06', 'refund', 'PR client', 525, pg_temp.id_of('card'));

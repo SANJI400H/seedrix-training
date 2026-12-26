@@ -65,9 +65,12 @@ begin
   end if;
   update public.leads set stage = 'enrolled' where id = ld.id and stage <> 'enrolled';
 
+  -- the price was agreed when the invoice was issued, so it isn't a new discount (010)
+  perform set_config('seedrix.settling', 'on', true);
   insert into public.enrolments (student_id, rep_id, course, classes, agreed_fee, status, notes)
   values (sid, rep, course_name, inv.hours, inv.total_aed, 'active', 'Bought with invoice ' || inv.invoice_number)
   returning id into pid;
+  perform set_config('seedrix.settling', 'off', true);
   update public.invoices set kind = 'bill', student_id = sid, client_id = cid, payment_method = coalesce(payment_method, p_method)
   where id = inv.id;
   insert into public.client_payments (paid_on, student_id, enrolment_id, amount, method, payer_name, bank_ref, rep_id,

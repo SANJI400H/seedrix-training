@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { todayDubai } from "@/lib/ledger/dates";
 import { rateOn, ruleOn, type ClassType, type PayRule, type PriceItem, type TeacherRate } from "@/lib/ledger/pay-rules";
 import type {
+  Approval,
   ClassLog,
   Enrolment,
   RecordQuestion,
@@ -149,6 +150,9 @@ export async function loadPricing(s: SupabaseClient) {
   const [prices, rates, rules, steps, settings] = await Promise.all([loadPriceList(s), loadTeacherRates(s), loadPayRules(s), loadTeacherSteps(s, today), loadSettings(s)]);
   return { prices, rates, rule: ruleOn(rules, today), steps, vatRate: settings.vat_enabled && settings.trn ? settings.vat_rate : 0, today };
 }
+
+/** Owner and admins only. */
+export const loadApprovals = (s: SupabaseClient) => fetchAll<Approval>(s, "approvals", { order: "created_at" });
 
 /** Everything the money screens need, in one go. */
 export async function loadLedger(supabase: SupabaseClient) {

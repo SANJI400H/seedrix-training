@@ -1,78 +1,43 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { saveClass, saveEnrolment } from "@/app/admin/actions/enrolments";
+import { saveEnrolment } from "@/app/admin/actions/enrolments";
 import { ActionForm } from "@/components/portal/action-form";
+import { ClassSection } from "@/components/portal/class-section";
 import { EnrolmentFields } from "@/components/portal/enrolment-fields";
 import { RowHistory } from "@/components/portal/row-history";
-import { Card, Field, Grid, Kpi, Money, PageHeader, Pill, SectionTitle, Table, Td, Th, inputCls } from "@/components/portal/ui";
-import { fmtDate, todayDubai } from "@/lib/ledger/dates";
+import { Card, Kpi, Money, PageHeader, Pill, SectionTitle, Table, Td, Th } from "@/components/portal/ui";
+import { classMessage, classUrl } from "@/lib/classes/link";
+import { fmtDate } from "@/lib/ledger/dates";
 import { isManager, requireStaff } from "@/lib/portal/auth";
-import { loadClasses, loadEnrolments, loadPayments, loadPayouts, loadPricing, loadStaff, loadStudents, loadTeachers, staffByUser } from "@/lib/portal/data";
+import { loadClasses, loadClients, loadEnrolments, loadPayments, loadPayouts, loadPricing, loadStaff, loadStudents, loadTeachers, staffByUser } from "@/lib/portal/data";
 import { enrolmentMoney } from "@/lib/portal/enrolments";
-import { CLASS_LABEL, CLASS_STATUSES, ENROLMENT_LABEL, PAYOUT_LABEL, type ClassLog } from "@/lib/portal/types";
+import { publicOrigin } from "@/lib/site-url";
+import { ENROLMENT_LABEL, PAYOUT_LABEL, type ClassLink } from "@/lib/portal/types";
 
 export const dynamic = "force-dynamic";
-
-function ClassFields({ c, manager }: { c?: ClassLog; manager: boolean }) {
-  return (
-    <Grid cols={4}>
-      <Field label="Date">
-        <input className={inputCls} type="date" name="held_on" required max={todayDubai()} defaultValue={c?.held_on ?? todayDubai()} />
-      </Field>
-      <Field label="Class number">
-        <input className={inputCls} type="number" min="1" name="class_no" defaultValue={c?.class_no ?? ""} />
-      </Field>
-      <Field label="Students present">
-        <input className={inputCls} type="number" min="0" name="students_present" defaultValue={c?.students_present ?? ""} />
-      </Field>
-      <Field label="Length (minutes)">
-        <input className={inputCls} type="number" min="1" name="minutes" defaultValue={c?.minutes ?? ""} />
-      </Field>
-      <Field label="Status">
-        <select className={inputCls} name="status" defaultValue={c?.status ?? "done"}>
-          {CLASS_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {CLASS_LABEL[s]}
-            </option>
-          ))}
-        </select>
-      </Field>
-      {manager ? (
-        <Field label="Teacher pay (AED)">
-          <input className={inputCls} type="number" min="0" step="0.01" name="teacher_pay" defaultValue={c?.teacher_pay ?? ""} />
-        </Field>
-      ) : null}
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="teacher_confirmed" defaultChecked={c?.teacher_confirmed} className="h-4 w-4" /> Teacher confirmed
-      </label>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="client_confirmed" defaultChecked={c?.client_confirmed} className="h-4 w-4" /> Client confirmed
-      </label>
-      <Field label="Notes" className="sm:col-span-2">
-        <input className={inputCls} name="notes" defaultValue={c?.notes ?? ""} />
-      </Field>
-    </Grid>
-  );
-}
 
 export default async function EnrolmentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, me } = await requireStaff();
   const manager = isManager(me.role);
-  const [enrolments, students, teachers, staff, payments, payouts, allClasses, pricing] = await Promise.all([
+  const [enrolments, students, teachers, staff, payments, payouts, allClasses, pricing, clients, { data: linkRows }] = await Promise.all([
     loadEnrolments(supabase), loadStudents(supabase), loadTeachers(supabase), loadStaff(supabase),
     loadPayments(supabase), loadPayouts(supabase), loadClasses(supabase),
     manager ? loadPricing(supabase) : null,
+    loadClients(supabase),
+    supabase.from("class_links").select("*").eq("enrolment_id", id).eq("cancelled", false).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(1),
   ]);
   const e = enrolments.find((x) => x.id === id);
   if (!e) notFound();
   const student = students.find((s) => s.id === e.student_id);
   const teacher = teachers.find((t) => t.id === e.teacher_id);
-  const m = enrolmentMoney(e, payments, payouts);
+  const m = enrolmentMoney(e, payments, payouts, allClasses);
   const pays = payments.filter((p) => p.enrolment_id === id);
   const outs = payouts.filter((o) => o.enrolment_id === id);
   const classes = allClasses.filter((c) => c.enrolment_id === id);
-  const done = classes.filter((c) => c.status === "done").length;
+  const client = clients.find((c) => c.id === student?.client_id);
+  const link = ((linkRows ?? []) as ClassLink[])[0] ?? null;
+  const url = link ? classUrl(publicOrigin(), link.locale, link.token) : null;
 
   return (
     <>
@@ -96,49 +61,22 @@ export default async function EnrolmentPage({ params }: { params: Promise<{ id: 
         <Kpi label="Client still owes" value={m.clientOwes ?? 0} tone={m.clientOwes ? "warn" : undefined} />
         {manager ? (
           <>
-            <Kpi label="Teacher pay agreed" value={e.teacher_due ?? 0} note={<>AED <Money value={m.teacherPaid} /> linked payouts so far</>} />
+            <Kpi label="Teacher pay agreed" value={e.teacher_due ?? 0} note={<>AED <Money value={m.teacherPaid} /> paid so far</>} />
             <Kpi label="Left for Seedrix" value={m.left ?? 0} tone={(m.left ?? 0) < 0 ? "bad" : undefined} note={m.left === null ? "Teacher pay not known yet" : "After teacher pay, commission and refunds"} />
           </>
         ) : null}
       </div>
       {e.notes ? <Card className="whitespace-pre-wrap text-sm">{e.notes}</Card> : null}
 
-      <section className="flex flex-col gap-2">
-        <SectionTitle>
-          Classes ({done}
-          {e.classes ? ` of ${e.classes}` : ""} done)
-        </SectionTitle>
-        <Card>
-          <details>
-            <summary className="cursor-pointer text-sm font-bold text-seedrix-darkest">Log a class</summary>
-            <div className="mt-3">
-              <ActionForm action={saveClass.bind(null, id, null)} submitLabel="Save class" resetOnSuccess>
-                <ClassFields manager={manager} />
-              </ActionForm>
-            </div>
-          </details>
-        </Card>
-        {classes.map((c) => (
-          <Card key={c.id} className="p-3">
-            <details>
-              <summary className="flex cursor-pointer flex-wrap items-center gap-2 text-sm">
-                <b>{fmtDate(c.held_on)}</b>
-                {c.class_no ? <span>Class {c.class_no}</span> : null}
-                <Pill tone={c.status === "done" ? "good" : "warn"}>{CLASS_LABEL[c.status]}</Pill>
-                <Pill tone={c.teacher_confirmed && c.client_confirmed ? "good" : "warn"}>
-                  {c.teacher_confirmed && c.client_confirmed ? "Both confirmed" : c.teacher_confirmed ? "Client not confirmed" : c.client_confirmed ? "Teacher not confirmed" : "Not confirmed"}
-                </Pill>
-              </summary>
-              <div className="mt-3">
-                <ActionForm action={saveClass.bind(null, id, c.id)} submitLabel="Save changes">
-                  <ClassFields c={c} manager={manager} />
-                </ActionForm>
-              </div>
-            </details>
-          </Card>
-        ))}
-        {!classes.length ? <p className="text-sm text-seedrix-black/55">No classes logged yet.</p> : null}
-      </section>
+      <ClassSection
+        e={e}
+        classes={classes}
+        link={link}
+        url={url}
+        role={me.role}
+        phone={client?.whatsapp ?? client?.phone ?? student?.phone ?? null}
+        message={url && link ? classMessage(link.locale, url) : ""}
+      />
 
       <section className="flex flex-col gap-2">
         <SectionTitle>Money in and out</SectionTitle>

@@ -17,7 +17,7 @@ const AI_AGENTS = [
 
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://seedrixlearning.ae";
-  const disallow = ["/api/", "/admin", "/en/onboarding", "/ar/onboarding"];
+  const disallow = ["/api/", "/admin", "/en/onboarding", "/ar/onboarding", "/en/classes", "/ar/classes"];
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow },

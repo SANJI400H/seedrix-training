@@ -58,3 +58,40 @@
 | [ ] | `paymentPage.requestCta` | Register now | سجّل الآن |
 | [ ] | `serviceDetail.test-prep.faq3a` | Register and a consultant sends your invoice and schedules your first class; tell us your exam date and the plan fits around it. | سجّل ويرسل لك مستشار الفاتورة ويحدد موعد حصتك الأولى؛ أخبرنا بموعد اختبارك لتناسبه الخطة. |
 | [ ] | `serviceDetail.online-home-tutoring.faq3a` | One-to-one live video classes at times you agree with the tutor. Register and a consultant sends your invoice and schedules the first class. | حصص فردية مباشرة بالفيديو في أوقات تتفق عليها مع المدرّس. سجّل ويرسل لك مستشار الفاتورة ويحدد موعد الحصة الأولى. |
+
+## Parents' class confirmation page
+
+| Checked | Key | English | Arabic |
+| --- | --- | --- | --- |
+| [ ] | `classesPage.title` | Your classes | حصصك |
+| [ ] | `classesPage.metaTitle` | Confirm classes | Seedrix Learning | تأكيد الحصص | سيدركس للتعليم |
+| [ ] | `classesPage.loading` | Opening your classes... | جارٍ فتح الحصص... |
+| [ ] | `classesPage.closedTitle` | This link is not open | هذا الرابط غير متاح |
+| [ ] | `classesPage.closed` | It may have expired or been replaced by a newer one. Ask us for a new link. | ربما انتهت صلاحيته أو استُبدل برابط أحدث. اطلب منا رابطاً جديداً. |
+| [ ] | `classesPage.whatsapp` | Message us on WhatsApp | راسلنا على واتساب |
+| [ ] | `classesPage.intro` | Please check each class below. Confirm it if it took place, or tell us if something is wrong. | يرجى مراجعة كل حصة أدناه. أكّدها إذا تمت، أو أخبرنا إذا كان هناك خطأ. |
+| [ ] | `classesPage.used` | {used} of {total} classes used, {left} left | تم استخدام {used} من {total} حصة، وتبقّى {left} |
+| [ ] | `classesPage.usedOnly` | {used} classes used | عدد الحصص المستخدمة: {used} |
+| [ ] | `classesPage.minutes` | {n} minutes | {n} دقيقة |
+| [ ] | `classesPage.mode_home` | At home | في المنزل |
+| [ ] | `classesPage.mode_online` | Online | أونلاين |
+| [ ] | `classesPage.mode_centre` | At the centre | في المركز |
+| [ ] | `classesPage.status_planned` | Planned | مُجدولة |
+| [ ] | `classesPage.status_done` | Waiting for you | بانتظار تأكيدك |
+| [ ] | `classesPage.status_confirmed` | Confirmed | مؤكدة |
+| [ ] | `classesPage.status_disputed` | You told us something is wrong | أبلغتنا بوجود خطأ |
+| [ ] | `classesPage.status_client_cancelled` | Cancelled by you | أُلغيت من طرفك |
+| [ ] | `classesPage.status_teacher_cancelled` | Cancelled by the teacher | ألغاها المدرّس |
+| [ ] | `classesPage.status_no_show` | Student did not attend | لم يحضر الطالب |
+| [ ] | `classesPage.confirm` | It took place | تمت الحصة |
+| [ ] | `classesPage.dispute` | Something is wrong | هناك خطأ |
+| [ ] | `classesPage.what` | What is wrong? | ما الخطأ؟ |
+| [ ] | `classesPage.send` | Send | إرسال |
+| [ ] | `classesPage.cancel` | Go back | رجوع |
+| [ ] | `classesPage.saving` | Saving... | جارٍ الحفظ... |
+| [ ] | `classesPage.failed` | This was not saved. Check your connection and try again. | لم يتم الحفظ. تحقق من الاتصال وحاول مرة أخرى. |
+| [ ] | `classesPage.empty` | No classes are recorded yet. | لا توجد حصص مسجّلة بعد. |
+| [ ] | `classesPage.confirmedDone` | Class confirmed. Thank you. | تم تأكيد الحصة. شكراً لك. |
+| [ ] | `classesPage.disputedDone` | Thank you. We will contact you about this class. | شكراً لك. سنتواصل معك بخصوص هذه الحصة. |
+| [ ] | `classesPage.private` | This page shows only this course. Do not share the link. | تعرض هذه الصفحة هذه الدورة فقط. يرجى عدم مشاركة الرابط. |
+| [ ] | `classesPage.message` | Hello, please check and confirm your classes with Seedrix Learning: {url} The link is only for you. | مرحباً، يرجى مراجعة حصصكم مع سيدركس للتعليم وتأكيدها: {url} الرابط خاص بكم فقط. |

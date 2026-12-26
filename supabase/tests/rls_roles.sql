@@ -241,8 +241,13 @@ update public.client_payments set teacher_share = 480, teacher_share_pending = f
 select pg_temp.check((select commission = 416 and academy = 104 from public.client_payments where id = pg_temp.id_of('online')), 'the split is worked out once a manager enters the share');
 select pg_temp.must_fail(format($q$insert into public.payouts (paid_on, type, payee, amount, client_payment_id) values ('2026-10-07', 'commission', 'x', 1, %L)$q$, pg_temp.id_of('online')), 'not matched to the bank', 'commission waits for the bank match');
 insert into public.bank_matches (client_payment_id, matched_amount, manual_date, manual_amount) values (pg_temp.id_of('online'), 1000, '2026-10-07', 1000);
+select pg_temp.must_fail(format($q$insert into public.payouts (paid_on, type, payee, amount, client_payment_id) values ('2026-10-07', 'commission', 'x', 1, %L)$q$, pg_temp.id_of('online')), 'owner has to approve', 'an admin cannot pay commission without the owner');
+reset role;
+select pg_temp.act_as('u_owner');
 insert into public.payouts (paid_on, type, payee, amount, client_payment_id) values ('2026-10-07', 'commission', 'RLS released', 416, pg_temp.id_of('online'));
 select pg_temp.check(exists (select 1 from public.payouts where payee = 'RLS released'), 'commission can be paid after that');
+reset role;
+select pg_temp.act_as('u_admin');
 select pg_temp.must_fail(format($q$update public.client_payments set teacher_share_pending = true where id = %L$q$, pg_temp.id_of('online')), 'already entered', 'a confirmed share cannot go back to missing');
 
 -- ---- money paid outside the company: owner only

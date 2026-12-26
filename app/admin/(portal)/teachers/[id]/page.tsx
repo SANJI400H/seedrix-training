@@ -2,15 +2,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { saveTeacher, uploadTeacherPhoto } from "@/app/admin/actions/teachers";
+import { payClasses } from "@/app/admin/actions/classes";
 import { ActionForm } from "@/components/portal/action-form";
 import { OnboardingCard } from "@/components/portal/onboarding-card";
 import { TeacherFields } from "@/components/portal/teacher-fields";
-import { Card, Field, Kpi, Money, PageHeader, Pill, SectionTitle, Table, Td, Th } from "@/components/portal/ui";
-import { fmtDate } from "@/lib/ledger/dates";
+import { Card, Field, Grid, Kpi, Money, PageHeader, Pill, SectionTitle, Table, Td, Th, inputCls } from "@/components/portal/ui";
+import { classPay, payableClasses } from "@/lib/ledger/classes";
+import { fmtDate, todayDubai } from "@/lib/ledger/dates";
 import { sum } from "@/lib/ledger/money";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { teacherPhotoUrl } from "@/lib/portal/storage";
-import type { ClientPayment, Payout, Student, Teacher, TeacherPublic } from "@/lib/portal/types";
+import { loadEnrolments, loadStudents } from "@/lib/portal/data";
+import type { ClassLog, ClientPayment, Payout, Student, Teacher, TeacherPublic } from "@/lib/portal/types";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +32,8 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
   const students = (studs ?? []) as Student[];
   const photo = await teacherPhotoUrl(t.photo_path);
 
+  let payable: Array<ClassLog & { label: string }> = [];
+  let unpriced: Array<ClassLog & { label: string }> = [];
   let owed: { due: number; paid: number; payouts: Payout[] } | null = null;
   if (manager) {
     const ids = students.map((s) => s.id);
@@ -36,6 +41,17 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
       ids.length ? supabase.from("client_payments").select("*").in("student_id", ids).eq("void", false) : Promise.resolve({ data: [] }),
       supabase.from("payouts").select("*").eq("teacher_id", id).eq("void", false).order("paid_on", { ascending: false }),
     ]);
+    const [{ data: cls }, enrolments, allStudents] = await Promise.all([
+      supabase.from("classes").select("*").eq("teacher_id", id).eq("status", "confirmed").is("payout_id", null).order("held_on"),
+      loadEnrolments(supabase),
+      loadStudents(supabase),
+    ]);
+    const labelled = ((cls ?? []) as ClassLog[]).map((c) => {
+      const e = enrolments.find((x) => x.id === c.enrolment_id);
+      return { ...c, label: `${allStudents.find((s) => s.id === e?.student_id)?.name ?? "Student"}, ${e?.course ?? "course"}` };
+    });
+    payable = payableClasses(labelled, id);
+    unpriced = labelled.filter((c) => c.teacher_pay === null);
     const payouts = ((outs ?? []) as Payout[]).map((o) => ({ ...o, amount: Number(o.amount) }));
     owed = {
       due: sum(((pays ?? []) as ClientPayment[]).map((p) => Number(p.teacher_share))),
@@ -120,10 +136,65 @@ export default async function TeacherPage({ params }: { params: Promise<{ id: st
           </Card>
           <OnboardingCard entity="teachers" id={id} row={full} isOwner={me.role === "owner"} />
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <Kpi label="Teacher share due" value={owed.due} note="On payments from current students" />
+            <Kpi label="Teacher share due" value={owed.due} note="On payments from current students. It can be paid once the classes are confirmed." />
             <Kpi label="Paid to teacher" value={owed.paid} />
             <Kpi hero label="Owed to teacher" value={Math.round((owed.due - owed.paid) * 100) / 100} />
           </div>
+          <Card>
+            <SectionTitle className="mb-1">Pay for confirmed classes</SectionTitle>
+            {payable.length ? (
+              <ActionForm action={payClasses.bind(null, id)} submitLabel={me.role === "owner" ? "Record payout" : "Ask the owner to approve"}>
+                <p className="text-sm text-seedrix-black/60">
+                  All {payable.length} confirmed classes come to AED <Money value={classPay(payable)} />. Untick any you are not paying now. One payout can cover several students, so it matches one bank transfer.
+                </p>
+                <div className="grid max-h-80 gap-1 overflow-y-auto">
+                  {payable.map((c) => (
+                    <label key={c.id} className="flex min-h-8 items-center gap-2 text-sm">
+                      <input type="checkbox" name="class_ids" value={c.id} defaultChecked className="h-4 w-4" />
+                      <span className="w-24 shrink-0">{fmtDate(c.held_on)}</span>
+                      <span className="min-w-0 flex-1 truncate">{c.label}</span>
+                      <Money value={c.teacher_pay} />
+                    </label>
+                  ))}
+                </div>
+                <Grid cols={3}>
+                  <Field label="Date sent">
+                    <input className={inputCls} type="date" name="paid_on" required max={todayDubai()} defaultValue={todayDubai()} />
+                  </Field>
+                  <Field label="Bank reference">
+                    <input className={inputCls} name="bank_ref" />
+                  </Field>
+                  <Field label="Note">
+                    <input className={inputCls} name="note" placeholder="e.g. December classes" />
+                  </Field>
+                </Grid>
+                {me.role !== "owner" ? (
+                  <Field label="Reason, for the owner">
+                    <input className={inputCls} name="approval_reason" required maxLength={1000} />
+                  </Field>
+                ) : null}
+              </ActionForm>
+            ) : (
+              <p className="text-sm text-seedrix-black/60">No confirmed classes are waiting to be paid. A class can be paid once the parent confirms it, or the owner confirms it with a note.</p>
+            )}
+            {unpriced.length ? (
+              <div className="mt-3 rounded-[8px] border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                <b>
+                  {unpriced.length} confirmed class{unpriced.length > 1 ? "es have" : " has"} no pay amount
+                </b>
+                , because no rate applies on that date or the class type is not set. The owner can type the amount on the class.
+                <ul className="mt-1 flex flex-col gap-1">
+                  {unpriced.map((c) => (
+                    <li key={c.id}>
+                      <Link className="font-bold underline" href={`/admin/enrolments/${c.enrolment_id}`}>
+                        {fmtDate(c.held_on)}, {c.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </Card>
           <Table>
             <thead>
               <tr>
