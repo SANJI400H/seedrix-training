@@ -26,12 +26,13 @@ Everything below is enforced by Postgres row level security (RLS) in the databas
 | Record payments | any student | any student | **only for their own students**; commission always goes to them |
 | See payments | all, with teacher / commission / academy split | all, with split | their students' payments; only **their own commission** shown |
 | Invoices: issue, download, send | all | all | only for their own students |
-| Payouts (teacher pay, commission, refunds) | create / edit / void | create / edit / void | **cannot create**; see commission paid to themselves ("My commission") |
+| Payouts (teacher pay, commission, refunds) | create / edit / void | **ask the owner**; can void | **cannot create**; see commission paid to themselves ("My commission") |
 | Void an entry | ✓ | ✓ | their own students' payments (with a reason) |
 | Edit or restore a voided entry | ✓ | ✓ | ✗ |
 | Enter the teacher share on an online payment | ✓ | ✓ | ✗ |
 | Report money paid outside the company (`/admin/outside`) | ✓ | ✗ (can't see it) | ✗ |
-| Teachers | full profile incl. phone, email, pay rate, bank / IBAN, private notes, payout history, amount owed | same | **safe profile only** (subjects, curricula, grades, areas, delivery, languages, availability, bio) via the `teachers_public` view; no pay, bank, phone, email or notes |
+| Discounts, new teachers, pay rates and IBANs | decide | **ask the owner** (`/admin/approvals`) | ✗ |
+| Teachers | full profile incl. phone, email, pay rate, bank / IBAN, private notes, payout history, amount owed | same, but status, pay rate and IBAN need the owner | **safe profile only** (subjects, curricula, grades, areas, delivery, languages, availability, bio) via the `teachers_public` view; no pay, bank, phone, email or notes |
 | Bank page (statement import, matching) | ✓ | ✓ | ✗ (sees the Bank ✓ status on their own payments) |
 | Reports (company-wide, per rep / teacher / source / campaign, CSV) | ✓ | ✓ | ✗ — "My performance" instead (own leads, conversions, revenue, commission) |
 | Activity log | everything | everything | only their own actions |
@@ -254,7 +255,8 @@ If a matched entry is edited afterwards so the amount no longer matches, it show
 
 ## How the money is calculated
 
-- For each client payment: `commission = round((amount − teacher share) × sales % / 100, 2)` and `academy = amount − teacher share − commission`. The sales % (default 80) is copied onto the payment when it is saved, so changing it in Settings never rewrites history.
+- For each client payment, in this order: take out VAT (only when VAT is on), the teacher's share and the payment fee. Commission is the sales % of what is left, never below 0. Seedrix keeps the rest. See **Pay rules** below.
+- Payments dated before the first pay rule keep the old split: `commission = (amount - teacher share) x 80%`.
 - **Client balance** = agreed fee − all payments that are not void.
 - **Should be in the account** = all non-void payments in − all non-void payouts.
 - **Teachers / commission still owed** = total shares due on payments − payouts of that type.
@@ -272,7 +274,7 @@ The same formulas live in `lib/ledger/*.ts` (with tests: `npm test`) and in the 
 
 ## Master workbook: enrolments, import and backup (migration 006)
 
-**Put it live in this order:** 1) take a database backup, 2) run `supabase/migrations/005_no_cash_teacher_share_outside_reports.sql` then `006_master_workbook.sql`, then `007_onboarding_forms.sql` in the Supabase SQL editor, 3) deploy the code. The new pages fail if the code goes live before the migrations.
+**Put it live in this order:** 1) take a database backup, 2) run `supabase/migrations/005_no_cash_teacher_share_outside_reports.sql` then `006_master_workbook.sql`, then `007_onboarding_forms.sql`, then every later file in number order, in the Supabase SQL editor, 3) deploy the code. The new pages fail if the code goes live before the migrations.
 
 - **Enrolments**: one record for each course sold or renewed: price, classes, teacher, teacher pay, commission, class log, and the money in and out for that course. A student's agreed fee is now the total of their enrolments, so change the price on the enrolment. Students with no enrolment keep the fee typed on their page.
 - **Onboarding**: checklists on the client, student and teacher pages. Only the owner can tick "Approved by owner".
@@ -310,3 +312,63 @@ Tests: `npm test`, plus `supabase/tests/import_master.sql` and `supabase/tests/r
 The form needs `SUPABASE_SERVICE_ROLE_KEY` and `NEXT_PUBLIC_SITE_URL` on the server. It takes no file uploads. Links and answers are kept out of the activity log. After acceptance the IBAN is kept only on the teacher's profile. Change `TERMS_VERSION` in `lib/onboarding/schema.ts` whenever the declarations or the site's terms change.
 
 Test: `supabase/tests/onboarding_forms.sql`.
+
+## Website purchases and quotes in the ledger (migration 008)
+
+- A card payment for a website or quoted invoice now creates the client, student, course and payment in one step (`settle_website_invoice()`). If the phone number belongs to exactly one client, that client is used. The student's name shows as "(student name needed)" until someone enters it.
+- Teacher share is always entered afterwards, so no commission is worked out before that.
+- **Invoices** also lists website invoices, for the owner and admins. Open one to record a bank transfer, or to add an older paid invoice marked *Not in the ledger*.
+- `/api/invoices` no longer adds 5% by itself. The quoted amount is what the client pays. VAT is shown inside it only when VAT is on in Settings and a TRN is set.
+
+Test: `supabase/tests/website_payments.sql`.
+
+## Pay rules (migration 009)
+
+The **Pay rules** page holds commission, teacher pay and prices. Only the owner can change them; admins can read them; sales see only the commission on their own payments.
+
+- **Commission**: one % for a new client and one for a renewal, each with a start date. A payment keeps the rule it was saved with. A new rule is a new line; saved lines are never edited.
+- **New or renewal** is worked out from the client's history (`suggest_sale_type()`): the first payment of a family is new, later instalments of that course stay new, every other course is a renewal. The owner or an admin can correct it on the payment, and the activity log keeps the change.
+- **Payment fee**: enter the real fee on a card payment when you know it. Until then the owner's estimate is used.
+- **Commission can be paid** only when the client's payment is matched to the bank for the same amount. A refund must name its payment, and takes back the same part of the commission. If the commission was already paid, *Can be paid now* goes down by that amount.
+- **Teacher pay for one class** depends on the class type and the teacher's step. The step is the number of paying students on the first day of the month: 1 to 2, 3 to 5, 6 or more. A student counts when their course with this teacher has started, has not ended and has been paid for. Set the class type on the enrolment; without it, or while no rate is saved for that class type, the teacher's own rate is used. No rates are loaded: the owner enters them when they are agreed.
+- **Packages** show what Seedrix keeps for each step, with a warning below 40%. It needs the teacher rates. Only the prices already on the website are loaded. A price marked as not confirmed can't be used on enrolments. Changing a price here does not change the website.
+
+Test: `supabase/tests/pay_rules.sql`. The app (`lib/ledger/split.ts`) and the database (`client_payment_split()`) must give the same result; change both together.
+
+## Approvals and class confirmation (migration 010)
+
+**Approvals** (`/admin/approvals`). The database refuses these unless the owner makes or approves the change: making a teacher active, a teacher's pay rate, a teacher's IBAN, a course price that is not the list price, a refund, a teacher payout and a commission payout. When an admin tries one, the form asks for a reason and sends the request to the owner. The owner sees the old and new values and approves or refuses. The change is made only at the moment of approval, and it is checked again then. The person who asked can take the request back.
+
+**Class log.** A class is planned, done, confirmed, disputed, cancelled or no-show. *Used* counts done, confirmed and disputed classes. A class cancelled in time, or a no-show, is not counted and does not pay the teacher unless the owner decides otherwise.
+
+**Parent's link.** On the enrolment, make a link in English or Arabic and send it on WhatsApp. It opens `/{en|ar}/classes#<token>`, lasts 45 days and covers one course. The page shows the course, dates, length, place and status only. Making a new link stops the old one.
+
+**Paying teachers.** Open the teacher, tick the confirmed classes and record one payout. The amount comes from the classes, not from typing. The owner can confirm a class by hand, with a note saying how they know it took place. Classes held before the pay rules started have no rate, so the owner types the amount on the class. Payments recorded before the pay rules can still be paid from **Payouts**.
+
+Test: `supabase/tests/approvals_classes.sql`.
+
+## Student forms, teacher documents and permits (migration 011)
+
+**Student form.** Open a client and press **Student form**. The parent fills in the student's details through a private link, and accepting the form adds the student to that client. Sales can send one to their own clients; the owner or an admin accepts it.
+
+**Who can sign.** Under 18, a parent or guardian has to send the form. An adult learner can sign only for themselves and must give a date of birth. The website and the database both check this.
+
+**Consent.** The form keeps the statements the person agreed to, in their language, with the wording version and the time. News and offers is a separate tick box, off by default and never required. The client page shows the answer and its date.
+
+**Teacher documents.** Emirates ID, teaching permit and good conduct certificate: PDF, JPG or PNG up to 4 MB. A teacher can send them with their form, or the owner or an admin adds them on the teacher's page. Files are in the private Storage bucket `teacher-documents`, which the migration creates. A link works for 60 seconds and every opening is recorded with the name and time. Replaced and deleted files are removed from storage, and so are files sent with a form that was rejected, cancelled, or left unfinished for 30 days after its link expired.
+
+**Permits.** Enter the expiry date on the teacher. The dashboard warns from 60 days before. When `RESEND_API_KEY` is set, the owner also gets an email at 60, 30 and 7 days and once it has expired; the server checks every 6 hours. After the date, the database refuses new matches with that teacher. Matches that already exist stay as they are. A teacher with no date entered is not blocked.
+
+Test: `supabase/tests/forms_documents.sql`.
+
+## Renewals and referrals (migration 012)
+
+**Renewals** (`/admin/renewals`). A course appears after class 9 of 12, or three quarters of any other package, and when a course finishes. It leaves the list when the same student has a new enrolment, or 30 days after the course finished. Sales see their own clients. The dashboard shows how many are waiting, and each row has a WhatsApp message in the client's language. The owner and admins also see renewals by teacher and by salesperson for any period. The numbers come from the class log, so old courses without logged classes count only once they are marked finished.
+
+**Referred by** is a field on leads and clients. A client made from a lead keeps it.
+
+The AED 3,000 three month package is no longer sold. It stays in `lib/packages.ts` under `RETIRED_CODES` so older invoices still show it.
+
+The pictures shown when the site is shared are `public/brand/share-en.jpg` and `share-ar.jpg`.
+
+Test: `supabase/tests/referrals.sql`.

@@ -64,6 +64,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         sub={
           [
             client.source ? `Found us via ${SOURCE_LABEL[client.source as LeadSource] ?? client.source}` : null,
+            client.referred_by ? `referred by ${client.referred_by}` : null,
             client.preferred_language ? `prefers ${client.preferred_language}` : null,
             manager && client.rep_id ? `rep ${staff.find((s) => s.id === client.rep_id)?.full_name ?? ""}` : null,
             `${students.length} child${students.length === 1 ? "" : "ren"}`,
@@ -75,6 +76,9 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         <ContactLinks phone={client.whatsapp ?? client.phone} />
         <Link href={`/admin/students/new?client=${id}`} className={linkBtnOutline}>
           Add child
+        </Link>
+        <Link href={`/admin/onboarding?client=${id}`} className={linkBtnOutline}>
+          Student form
         </Link>
       </PageHeader>
 
@@ -96,6 +100,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                 ["Email", client.email],
                 ["Emirate / area", [client.emirate, client.area].filter(Boolean).join(", ")],
                 ["Address", client.address],
+                ["News and offers", client.marketing_ok ? `yes, agreed ${fmtDate(client.marketing_ok_at?.slice(0, 10) ?? null)}` : "no"],
               ] as Array<[string, string | null]>
             ).map(([k, v]) => (
               <div key={k} className="contents">

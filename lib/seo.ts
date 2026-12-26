@@ -19,6 +19,14 @@ export function pageAlternates(locale: string, path: string): Metadata["alternat
   };
 }
 
+/** The picture shown when a page is shared on WhatsApp, Instagram, X or LinkedIn. */
+export const shareImage = (locale: string) => ({
+  url: `/brand/share-${locale === "ar" ? "ar" : "en"}.jpg`,
+  width: 1200,
+  height: 630,
+  alt: locale === "ar" ? "سيدركس للتعلّم" : site.name,
+});
+
 export const organizationLd = {
   "@type": "Organization",
   "@id": `${siteUrl}/#organization`,

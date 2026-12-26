@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { AREA_SCHEMA_NAME, AREA_SLUGS, isAreaSlug } from "@/lib/areas";
 import { OFFER_CARDS } from "@/lib/services";
-import { ldJson, organizationLd, pageAlternates, siteUrl } from "@/lib/seo";
+import { ldJson, organizationLd, pageAlternates, siteUrl, shareImage } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; emirate: string }> };
 
@@ -33,6 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: t(`${emirate}.metaDescription`),
       locale: locale === "ar" ? "ar_AE" : "en_AE",
       type: "website",
+      images: [shareImage(locale)],
     },
   };
 }

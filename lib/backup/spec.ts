@@ -29,7 +29,7 @@ export const ENROLMENT_STATUS = {
 } as const;
 export const PAYOUT_TYPE = { teacher: "teacher", commission: "commission", refund: "refund", other: "other", "to confirm": "unconfirmed" } as const;
 export const CLASS_STATUS = {
-  done: "done", "client cancelled": "client_cancelled", "teacher cancelled": "teacher_cancelled", "no show": "no_show",
+  planned: "planned", done: "done", confirmed: "confirmed", disputed: "disputed", "client cancelled": "client_cancelled", "teacher cancelled": "teacher_cancelled", "no show": "no_show",
 } as const;
 
 export const TABS: Tab[] = [

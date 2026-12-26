@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { toE164 } from "@/lib/leads/phone";
 import type { ActionState } from "@/lib/portal/action-state";
+import { ownerOr } from "@/lib/portal/approvals";
 import { requireManager } from "@/lib/portal/auth";
-import { dbError, formObject, optMoney, optText, reqText, zodErrors } from "@/lib/portal/forms";
+import { dbError, formObject, optDate, optMoney, optText, reqText, zodErrors } from "@/lib/portal/forms";
 import { TEACHER_STATUSES } from "@/lib/portal/types";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
@@ -34,7 +35,10 @@ const teacherSchema = z.object({
     .union([z.literal(""), z.undefined(), z.coerce.number().min(0).max(5)])
     .transform((v) => (v === "" || v === undefined ? null : v)),
   notes: optText,
+  permit_expires_on: optDate,
 });
+
+const kindOf = (e: { message: string }) => (/pay rate/.test(e.message) ? "teacher_rate" : /bank details/.test(e.message) ? "iban" : "teacher");
 
 export async function saveTeacher(id: string | null, _: ActionState, fd: FormData): Promise<ActionState> {
   const { supabase } = await requireManager();
@@ -43,13 +47,13 @@ export async function saveTeacher(id: string | null, _: ActionState, fd: FormDat
   const row = { ...parsed.data, phone: parsed.data.phone ? (toE164(parsed.data.phone) ?? parsed.data.phone) : null, iban: parsed.data.iban?.replace(/\s+/g, "") ?? null };
   if (id) {
     const { data, error } = await supabase.from("teachers").update(row).eq("id", id).select("id");
-    if (error) return dbError(error);
+    if (error) return ownerOr(supabase, fd, error, { kind: kindOf(error), table: "teachers", id, row });
     if (!data?.length) return { error: "Only the owner or an admin can edit teachers." };
     revalidatePath(`/admin/teachers/${id}`);
     return { ok: true, message: "Saved" };
   }
   const { data, error } = await supabase.from("teachers").insert(row).select("id").single();
-  if (error || !data) return dbError(error);
+  if (error || !data) return ownerOr(supabase, fd, error, { kind: "teacher", table: "teachers", id: null, row });
   revalidatePath("/admin/teachers");
   redirect(`/admin/teachers/${data.id}`);
 }

@@ -16,6 +16,7 @@ const leadSchema = z
     email: z.string().email("Enter a valid email").optional().transform((v) => v ?? null),
     source: z.enum(LEAD_SOURCES).default("other"),
     campaign: optText,
+    referred_by: optText,
     emirate: optText,
     interest: optText,
     child_grades: optText,

@@ -1,3 +1,5 @@
+import type { ClassType, SaleType } from "@/lib/ledger/pay-rules";
+
 export type Role = "owner" | "admin" | "sales";
 
 export type Staff = {
@@ -70,6 +72,7 @@ export type Teacher = TeacherPublic & {
   bank_details_saved?: boolean;
   onboarded_on?: string | null;
   owner_approved?: boolean;
+  permit_expires_on?: string | null;
 };
 
 export const TEACHER_STATUSES = ["active", "onboarding", "inactive"] as const;
@@ -96,6 +99,9 @@ export type Client = {
   terms_accepted?: boolean;
   terms_accepted_on?: string | null;
   payment_link_only?: boolean;
+  referred_by?: string | null;
+  marketing_ok?: boolean;
+  marketing_ok_at?: string | null;
   name: string;
   phone: string | null;
   phone2: string | null;
@@ -145,6 +151,7 @@ export type Lead = {
   inquiry_id: string | null;
   first_contact_on: string | null;
   campaign: string | null;
+  referred_by?: string | null;
   ad_set: string | null;
   ad_name: string | null;
   form_name: string | null;
@@ -242,8 +249,17 @@ export type ClientPayment = {
   /** True until an owner or admin enters the teacher share. Commission is 0 until then. */
   teacher_share_pending: boolean;
   sales_pct: number;
+  /** Commission still due, after any part taken back by a refund. */
   commission: number;
   academy: number;
+  /** Empty on payments saved before the pay rules started: their split never changes. */
+  pay_rule_id?: string | null;
+  sale_type?: SaleType | null;
+  vat_rate?: number;
+  vat_amount?: number;
+  fee_actual?: number | null;
+  fee_amount?: number;
+  commission_reversed?: number;
   invoice_id: string | null;
   note: string | null;
   duplicate_confirmed: boolean;
@@ -279,6 +295,7 @@ export type Payout = {
   confirmed_detail?: string | null;
   confirmed_by?: string | null;
   proof?: string | null;
+  from_classes?: boolean;
   paid_on: string;
   type: PayoutType;
   payee: string;
@@ -376,6 +393,9 @@ export type Enrolment = {
   teacher_due: number | null;
   commission_due: number | null;
   workbook_paid: number | null;
+  class_type?: ClassType | null;
+  package_code?: string | null;
+  ended_on?: string | null;
   status: EnrolmentStatus;
   next_payment_date: string | null;
   schedule: string | null;
@@ -383,14 +403,49 @@ export type Enrolment = {
   created_at: string;
 };
 
-export const CLASS_STATUSES = ["done", "client_cancelled", "teacher_cancelled", "no_show"] as const;
+export const CLASS_STATUSES = ["planned", "done", "confirmed", "disputed", "client_cancelled", "teacher_cancelled", "no_show"] as const;
 export type ClassStatus = (typeof CLASS_STATUSES)[number];
 export const CLASS_LABEL: Record<ClassStatus, string> = {
-  done: "Done",
+  planned: "Planned",
+  done: "Done, waiting for the parent",
+  confirmed: "Confirmed",
+  disputed: "Disputed by the parent",
   client_cancelled: "Client cancelled",
   teacher_cancelled: "Teacher cancelled",
   no_show: "No show",
 };
+
+/** What a person can choose. Confirmed and disputed come from the parent's link or the owner. */
+export const CLASS_CHOICES: ClassStatus[] = ["planned", "done", "client_cancelled", "teacher_cancelled", "no_show"];
+
+export const APPROVAL_KINDS = ["teacher", "teacher_rate", "iban", "discount", "refund", "teacher_payout", "commission_payout"] as const;
+export type ApprovalKind = (typeof APPROVAL_KINDS)[number];
+export const APPROVAL_LABEL: Record<ApprovalKind, string> = {
+  teacher: "New teacher",
+  teacher_rate: "Teacher pay rate",
+  iban: "Teacher bank details",
+  discount: "Price below or outside the list",
+  refund: "Client refund",
+  teacher_payout: "Teacher payout",
+  commission_payout: "Commission payout",
+};
+export type Approval = {
+  id: string;
+  kind: ApprovalKind;
+  target_table: "teachers" | "enrolments" | "payouts" | "classes";
+  target_id: string | null;
+  payload: Record<string, unknown>;
+  before: Record<string, unknown> | null;
+  reason: string;
+  status: "waiting" | "approved" | "rejected" | "cancelled";
+  requested_by: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  result_id: string | null;
+  created_at: string;
+};
+export type ClassLink = { id: string; enrolment_id: string; token: string; locale: "en" | "ar"; expires_at: string; cancelled: boolean; created_at: string };
 
 export type ClassLog = {
   id: string;
@@ -406,6 +461,13 @@ export type ClassLog = {
   teacher_pay: number | null;
   payout_id: string | null;
   notes: string | null;
+  teacher_id?: string | null;
+  delivery_mode?: DeliveryMode | null;
+  pay_by_owner?: boolean;
+  confirmed_by?: "parent" | "owner" | null;
+  confirmed_at?: string | null;
+  confirm_note?: string | null;
+  parent_note?: string | null;
 };
 
 export type RecordQuestion = {

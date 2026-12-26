@@ -31,7 +31,7 @@ export async function exportMaster(s: SupabaseClient): Promise<{ name: string; d
     students: order(students).map((x) => ({ ...x, client_ref: cl.get(x.client_id ?? "")?.external_ref, "Client name": cl.get(x.client_id ?? "")?.name })),
     teachers: order(teachers).map((t) => ({ ...t, bank_name: undefined, iban: undefined })),
     enrolments: order(enrolments).map((e) => {
-      const m = enrolmentMoney(e, payments, payouts);
+      const m = enrolmentMoney(e, payments, payouts, classes);
       const c = clientOf(e.student_id);
       return {
         ...e, client_ref: c?.external_ref, "Client name": c?.name, rep: rep(e.rep_id), teacher_ref: te.get(e.teacher_id ?? "")?.external_ref,
@@ -46,7 +46,7 @@ export async function exportMaster(s: SupabaseClient): Promise<{ name: string; d
     })),
     classes: order(classes).map((c) => ({
       ...c, enrolment_ref: en.get(c.enrolment_id)?.external_ref, payout_ref: po.get(c.payout_id ?? "")?.external_ref,
-      "Client name": clientOf(en.get(c.enrolment_id)?.student_id)?.name, Teacher: te.get(en.get(c.enrolment_id)?.teacher_id ?? "")?.name,
+      "Client name": clientOf(en.get(c.enrolment_id)?.student_id)?.name, Teacher: te.get(c.teacher_id ?? en.get(c.enrolment_id)?.teacher_id ?? "")?.name,
     })),
     leads: order(leads as Array<(typeof leads)[number] & { external_ref?: string | null }>).map((l) => ({ ...l, rep: rep(l.assigned_rep_id), notes: noteText.get(l.id)?.join("\n") })),
   };

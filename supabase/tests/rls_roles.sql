@@ -37,6 +37,8 @@ begin
   insert into public.teachers (name, rate_aed, phone, iban, notes) values ('RLS-TEST teacher', 120, '+971500000001', 'AE00TEST', 'private') returning id into t1;
   insert into public.client_payments (paid_on, student_id, amount, teacher_share, rep_id) values ('2026-10-01', st1, 850, 350, s_s1) returning id into p1;
   insert into public.client_payments (paid_on, student_id, amount, teacher_share, rep_id) values ('2026-10-01', st2, 600, 200, s_s2) returning id into p2;
+  -- commission can only be paid once the client's money is matched to the bank (009)
+  insert into public.bank_matches (client_payment_id, matched_amount, manual_date, manual_amount) values (p1, 850, '2026-10-01', 850), (p2, 600, '2026-10-01', 600);
   insert into public.payouts (paid_on, type, payee, staff_id, amount, client_payment_id) values ('2026-10-02', 'commission', 'RLS Sales One', s_s1, 100, p1);
   insert into public.payouts (paid_on, type, payee, staff_id, amount, client_payment_id) values ('2026-10-02', 'commission', 'RLS Sales Two', s_s2, 100, p2);
   insert into public.payouts (paid_on, type, payee, teacher_id, amount, client_payment_id) values ('2026-10-02', 'teacher', 'RLS-TEST teacher', t1, 350, p1);
@@ -237,8 +239,15 @@ select pg_temp.act_as('u_admin');
 select pg_temp.must_fail(format($q$insert into public.payouts (paid_on, type, payee, amount, client_payment_id) values ('2026-10-07', 'commission', 'x', 1, %L)$q$, pg_temp.id_of('online')), 'commission cannot be paid yet', 'commission cannot be paid while the share is missing');
 update public.client_payments set teacher_share = 480, teacher_share_pending = false where id = pg_temp.id_of('online');
 select pg_temp.check((select commission = 416 and academy = 104 from public.client_payments where id = pg_temp.id_of('online')), 'the split is worked out once a manager enters the share');
+select pg_temp.must_fail(format($q$insert into public.payouts (paid_on, type, payee, amount, client_payment_id) values ('2026-10-07', 'commission', 'x', 1, %L)$q$, pg_temp.id_of('online')), 'not matched to the bank', 'commission waits for the bank match');
+insert into public.bank_matches (client_payment_id, matched_amount, manual_date, manual_amount) values (pg_temp.id_of('online'), 1000, '2026-10-07', 1000);
+select pg_temp.must_fail(format($q$insert into public.payouts (paid_on, type, payee, amount, client_payment_id) values ('2026-10-07', 'commission', 'x', 1, %L)$q$, pg_temp.id_of('online')), 'owner has to approve', 'an admin cannot pay commission without the owner');
+reset role;
+select pg_temp.act_as('u_owner');
 insert into public.payouts (paid_on, type, payee, amount, client_payment_id) values ('2026-10-07', 'commission', 'RLS released', 416, pg_temp.id_of('online'));
 select pg_temp.check(exists (select 1 from public.payouts where payee = 'RLS released'), 'commission can be paid after that');
+reset role;
+select pg_temp.act_as('u_admin');
 select pg_temp.must_fail(format($q$update public.client_payments set teacher_share_pending = true where id = %L$q$, pg_temp.id_of('online')), 'already entered', 'a confirmed share cannot go back to missing');
 
 -- ---- money paid outside the company: owner only

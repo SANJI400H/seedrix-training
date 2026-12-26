@@ -6,7 +6,7 @@ import { ActionForm, FieldError } from "@/components/portal/action-form";
 import { Field, Grid, inputCls } from "@/components/portal/ui";
 import { aed } from "@/lib/ledger/money";
 import { suggestTeacherShare, type PayUnit } from "@/lib/ledger/share";
-import { previewSplit } from "@/lib/ledger/split";
+import { previewSplit, type SplitExtras } from "@/lib/ledger/split";
 
 /** Owner/admin: enter the missing teacher share, starting from the teacher's agreed rate when known. */
 export function TeacherShareForm({
@@ -18,6 +18,7 @@ export function TeacherShareForm({
   rate,
   unit,
   units: knownUnits,
+  extras,
 }: {
   paymentId: string;
   amount: number;
@@ -27,12 +28,13 @@ export function TeacherShareForm({
   rate: number | null;
   unit: PayUnit | null;
   units: number | null;
+  extras?: SplitExtras;
 }) {
   const [units, setUnits] = useState(knownUnits ? String(knownUnits) : "");
   const suggestion = suggestTeacherShare({ amount, total, rate, unit, units: Number(units) || null });
   const [typed, setTyped] = useState<string | null>(null);
   const value = typed ?? (suggestion?.share != null ? String(suggestion.share) : "");
-  const split = value === "" ? null : previewSplit(amount, Number(value), salesPct);
+  const split = value === "" ? null : previewSplit(amount, Number(value), salesPct, extras);
 
   return (
     <ActionForm action={confirmTeacherShare.bind(null, paymentId)} submitLabel="Confirm teacher share">

@@ -1,3 +1,4 @@
+import { commissionPayable } from "@/lib/ledger/balances";
 import { fromCents, toCents } from "@/lib/ledger/money";
 import type { Ledger } from "./data";
 import type { Lead } from "./types";
@@ -15,6 +16,8 @@ export type RepRow = {
   commissionDue: number;
   commissionPaid: number;
   commissionOwed: number;
+  /** Can be paid now: matched to the bank and not paid yet. All dates, not only the chosen period. */
+  commissionPayable: number;
 };
 
 export function repReport(ledger: Ledger, leads: Lead[], r: Range): RepRow[] {
@@ -37,6 +40,7 @@ export function repReport(ledger: Ledger, leads: Lead[], r: Range): RepRow[] {
       commissionDue: fromCents(due),
       commissionPaid: fromCents(paid),
       commissionOwed: fromCents(due - paid),
+      commissionPayable: commissionPayable(ledger.payments, ledger.payouts, ledger.matches, s.id),
     };
   });
   const noRep = P.filter((p) => !p.rep_id);
@@ -53,6 +57,7 @@ export function repReport(ledger: Ledger, leads: Lead[], r: Range): RepRow[] {
       commissionDue: fromCents(due),
       commissionPaid: fromCents(unassignedPaid),
       commissionOwed: fromCents(due - unassignedPaid),
+      commissionPayable: commissionPayable(ledger.payments, ledger.payouts, ledger.matches, null),
     });
   }
   return rows.filter((x) => x.leads || x.revenue || x.commissionDue || x.commissionPaid || x.enrolments);
@@ -92,6 +97,8 @@ export type MonthRow = {
   moneyIn: number;
   teacherShare: number;
   commission: number;
+  vat: number;
+  fees: number;
   academy: number;
   teacherPaid: number;
   commissionPaid: number;
@@ -106,7 +113,7 @@ export function monthlyReport(ledger: Ledger, r: Range): MonthRow[] {
   const get = (m: string) => {
     let x = map.get(m);
     if (!x) {
-      x = { moneyIn: 0, teacherShare: 0, commission: 0, academy: 0, teacherPaid: 0, commissionPaid: 0, refunds: 0, other: 0, net: 0, payments: 0 };
+      x = { moneyIn: 0, teacherShare: 0, commission: 0, vat: 0, fees: 0, academy: 0, teacherPaid: 0, commissionPaid: 0, refunds: 0, other: 0, net: 0, payments: 0 };
       map.set(m, x);
     }
     return x;
@@ -118,6 +125,8 @@ export function monthlyReport(ledger: Ledger, r: Range): MonthRow[] {
     x.teacherShare += toCents(p.teacher_share);
     x.commission += toCents(p.commission);
     x.academy += toCents(p.academy);
+    x.vat += toCents(p.vat_amount ?? 0);
+    x.fees += toCents(p.fee_amount ?? 0);
     x.net += toCents(p.amount);
     x.payments += 1;
   }
@@ -139,6 +148,8 @@ export function monthlyReport(ledger: Ledger, r: Range): MonthRow[] {
       teacherShare: fromCents(x.teacherShare),
       commission: fromCents(x.commission),
       academy: fromCents(x.academy),
+      vat: fromCents(x.vat),
+      fees: fromCents(x.fees),
       teacherPaid: fromCents(x.teacherPaid),
       commissionPaid: fromCents(x.commissionPaid),
       refunds: fromCents(x.refunds),

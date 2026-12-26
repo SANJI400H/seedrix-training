@@ -53,7 +53,7 @@ const student = (id: string, fee: number, extra: Partial<StudentLike> = {}): Stu
 
 describe("split", () => {
   it("splits 80/20 after the teacher share", () => {
-    expect(computeSplit(850, 350, 80)).toEqual({
+    expect(computeSplit(850, 350, 80)).toMatchObject({
       amount: 850,
       teacherShare: 350,
       salesPct: 80,

@@ -11,6 +11,7 @@ export type OnboardingFormRow = {
   locale: "en" | "ar";
   rep_id: string | null;
   lead_id: string | null;
+  for_client_id?: string | null;
   status: FormStatus;
   expires_at: string;
   data: Record<string, unknown>;

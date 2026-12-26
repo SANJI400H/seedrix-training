@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cancelBill } from "@/app/admin/actions/invoices";
+import { cancelBill, recordWebsitePayment } from "@/app/admin/actions/invoices";
 import { ActionForm } from "@/components/portal/action-form";
 import { InvoiceStatusPill, MethodLabel } from "@/components/portal/bits";
 import { SendInvoice } from "@/components/portal/send-invoice";
-import { Card, Kpi, Money, Notice, PageHeader, SectionTitle, Table, Td, Th, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
-import { fmtDate, fmtDateTime } from "@/lib/ledger/dates";
+import { Card, Field, Grid, Kpi, Money, Notice, PageHeader, SectionTitle, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
+import { fmtDate, fmtDateTime, todayDubai } from "@/lib/ledger/dates";
 import { loadInvoiceDoc, publicInvoiceUrl } from "@/lib/invoices/document";
 import { clientLocale } from "@/lib/invoices/message";
-import { requireStaff } from "@/lib/portal/auth";
+import { isManager, requireStaff } from "@/lib/portal/auth";
 import { loadStaff, staffByUser } from "@/lib/portal/data";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +19,7 @@ type Send = { id: string; channel: string; recipient: string | null; ok: boolean
 export default async function InvoicePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const { supabase } = await requireStaff();
+  const { supabase, me } = await requireStaff();
   const doc = await loadInvoiceDoc(supabase, id);
   if (!doc) notFound();
   const [{ data: sends }, staff] = await Promise.all([
@@ -29,7 +29,8 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   const who = staffByUser(staff);
   const { invoice: inv, progress, client, student, course } = doc;
   const phone = client?.whatsapp ?? client?.phone ?? (inv.client_mobile !== "-" ? inv.client_mobile : "");
-  const isBill = inv.kind === "bill";
+  const website = !inv.kind;
+  const isBill = inv.kind !== "receipt";
 
   return (
     <>
@@ -60,6 +61,35 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
       {sp.error === "phone" ? <Notice tone="bad">Add a phone number to open WhatsApp.</Notice> : null}
       {sp.error === "cancelled" ? <Notice tone="bad">This invoice is cancelled, so it can&apos;t be sent.</Notice> : null}
       {doc.amended ? <Notice tone="warn">The payment on this receipt was edited after it was issued; the PDF shows the correction.</Notice> : null}
+
+      {website && inv.status !== "cancelled" && isManager(me.role) ? (
+        <Card className="border-amber-300 bg-amber-50">
+          <SectionTitle className="mb-1">{inv.status === "paid" ? "Paid, but not in the ledger yet" : "Record the payment for this website invoice"}</SectionTitle>
+          <p className="mb-3 text-sm">
+            This adds the payment, and the client, student and course if they are new. Check the money reached the company account first. The teacher
+            share is entered afterwards.
+          </p>
+          <ActionForm action={recordWebsitePayment.bind(null, id)} submitLabel="Record payment">
+            <Grid cols={4}>
+              <Field label="Date received">
+                <input className={inputCls} type="date" name="paid_on" required max={todayDubai()} defaultValue={todayDubai()} />
+              </Field>
+              <Field label="Amount (AED)">
+                <input className={inputCls} type="number" step="0.01" min={inv.total_aed} name="amount" required defaultValue={inv.total_aed} />
+              </Field>
+              <Field label="How">
+                <select className={inputCls} name="method" defaultValue="bank_transfer">
+                  <option value="bank_transfer">Bank transfer to Wio</option>
+                  <option value="card">Card / payment link</option>
+                </select>
+              </Field>
+              <Field label="Bank reference (optional)">
+                <input className={inputCls} name="bank_ref" />
+              </Field>
+            </Grid>
+          </ActionForm>
+        </Card>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Kpi label="Invoice total" value={inv.total_aed} note={inv.vat_rate > 0 ? `incl. VAT ${inv.vat_rate}% (${inv.vat_aed.toFixed(2)})` : "No VAT"} />

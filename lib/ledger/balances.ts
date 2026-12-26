@@ -191,6 +191,22 @@ export function bankState(
   return toCents(m.matched_amount) === toCents(entry.amount) ? "ok" : "changed";
 }
 
+/**
+ * Commission that may be paid now: only from client payments matched to the bank,
+ * less what was already paid. Negative on one payment means it was refunded after
+ * the commission went out, so that part has to come back.
+ */
+export function commissionPayable(payments: Array<PaymentLike & { teacher_share_pending?: boolean }>, payouts: PayoutLike[], matches: MatchLike[], repId?: string | null): number {
+  let c = 0;
+  for (const p of live(payments)) {
+    if (repId !== undefined && (p.rep_id ?? null) !== repId) continue;
+    if (p.teacher_share_pending) continue;
+    const left = toCents(p.commission) - toCents(paidOutFor(p.id, "commission", payouts));
+    if (left < 0 || bankState(p, "payment", matches) === "ok") c += left;
+  }
+  return fromCents(c);
+}
+
 export type Totals = {
   moneyIn: number;
   moneyOut: number;

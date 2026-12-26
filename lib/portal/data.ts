@@ -1,6 +1,10 @@
 import "server-only";
+import type { DocumentRow, ViewRow } from "@/components/portal/documents-card";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { todayDubai } from "@/lib/ledger/dates";
+import { rateOn, ruleOn, type ClassType, type PayRule, type PriceItem, type TeacherRate } from "@/lib/ledger/pay-rules";
 import type {
+  Approval,
   ClassLog,
   Enrolment,
   RecordQuestion,
@@ -79,6 +83,14 @@ function numify<T>(rows: T[], keys: string[]): T[] {
 
 export const loadStaff = (s: SupabaseClient) => fetchAll<Staff>(s, "staff", { order: "full_name", ascending: true });
 /** Safe teacher directory (every role). */
+/** The current documents of one teacher or form, and who opened them. */
+export async function loadDocuments(s: SupabaseClient, by: { teacher_id: string } | { form_id: string }) {
+  const { data } = await s.from("teacher_documents").select("id, kind, mime, size_bytes, created_at, created_by").match(by).is("removed_at", null);
+  const docs = (data ?? []) as DocumentRow[];
+  const { data: v } = docs.length ? await s.from("teacher_document_views").select("document_id, viewed_by, viewed_at").in("document_id", docs.map((d) => d.id)).order("viewed_at", { ascending: false }).limit(200) : { data: [] };
+  return { docs, views: (v ?? []) as ViewRow[] };
+}
+
 export const loadTeachers = (s: SupabaseClient) => fetchAll<TeacherPublic>(s, "teachers_public", { order: "name", ascending: true });
 /** Full teacher rows incl. pay/bank/contact — owner/admin only (RLS returns nothing for sales). */
 export const loadTeachersFull = async (s: SupabaseClient) =>
@@ -89,14 +101,21 @@ export const loadInvoices = async (s: SupabaseClient) =>
   numify(await fetchAll<Invoice>(s, "invoices", { order: "created_at" }), ["amount_aed", "vat_aed", "total_aed", "amount_paid", "vat_rate"]);
 export const loadStudents = async (s: SupabaseClient) =>
   numify(await fetchAll<Student>(s, "students", { order: "name", ascending: true }), ["agreed_fee", "next_payment_amount"]);
-export const loadPayments = async (s: SupabaseClient) =>
-  numify(await fetchAll<ClientPayment>(s, "client_payments", { order: "paid_on" }), [
+const PAYMENT_NUMBERS = [
     "amount",
     "teacher_share",
     "sales_pct",
     "commission",
     "academy",
-  ]);
+    "vat_rate",
+    "vat_amount",
+    "fee_actual",
+    "fee_amount",
+    "commission_reversed",
+    "commission_fixed",
+  ];
+export const numifyPayment = (p: ClientPayment) => numify([{ ...p }], PAYMENT_NUMBERS)[0];
+export const loadPayments = async (s: SupabaseClient) => numify(await fetchAll<ClientPayment>(s, "client_payments", { order: "paid_on" }), PAYMENT_NUMBERS);
 export const loadPayouts = async (s: SupabaseClient) =>
   numify(await fetchAll<Payout>(s, "payouts", { order: "paid_on" }), ["amount"]);
 /** Owner only: row level security returns nothing for anyone else. */
@@ -113,6 +132,36 @@ export const loadClasses = async (s: SupabaseClient) =>
   numify(await fetchAll<ClassLog>(s, "classes", { order: "held_on" }), ["teacher_pay"]);
 export const loadQuestions = async (s: SupabaseClient) =>
   numify(await fetchAll<RecordQuestion>(s, "record_questions", { order: "external_ref", ascending: true }), ["amount"]);
+
+export const loadPayRules = async (s: SupabaseClient) =>
+  numify(await fetchAll<PayRule>(s, "pay_rules", { order: "starts_on" }), ["new_pct", "renewal_pct", "card_fee_pct", "card_fee_fixed"]);
+/** Owner and admins only: row level security returns nothing for sales. */
+export const loadTeacherRates = async (s: SupabaseClient) =>
+  numify(await fetchAll<TeacherRate>(s, "teacher_rates", { order: "starts_on" }), ["rate_aed"]);
+export const loadPriceList = async (s: SupabaseClient) =>
+  numify(await fetchAll<PriceItem>(s, "price_list", { order: "sort", ascending: true }), ["price_aed"]);
+export type TeacherStep = { teacher_id: string; students: number; step: number };
+export async function loadTeacherSteps(s: SupabaseClient, date: string): Promise<TeacherStep[]> {
+  const { data, error } = await s.rpc("teacher_steps", { p_date: date });
+  if (error) throw new Error(`teacher_steps: ${error.message}`);
+  return (data ?? []) as TeacherStep[];
+}
+
+/** Owner and admins only: what this teacher earns for one class of this type on a date. */
+export async function loadClassRate(s: SupabaseClient, teacherId: string, classType: string, date: string): Promise<number | null> {
+  const [rates, steps] = await Promise.all([loadTeacherRates(s), loadTeacherSteps(s, date)]);
+  return rateOn(rates, classType as ClassType, steps.find((x) => x.teacher_id === teacherId)?.step ?? 1, date);
+}
+
+/** Owner and admins only: what the enrolment form needs to suggest pay and show Seedrix's share. */
+export async function loadPricing(s: SupabaseClient) {
+  const today = todayDubai();
+  const [prices, rates, rules, steps, settings] = await Promise.all([loadPriceList(s), loadTeacherRates(s), loadPayRules(s), loadTeacherSteps(s, today), loadSettings(s)]);
+  return { prices, rates, rule: ruleOn(rules, today), steps, vatRate: settings.vat_enabled && settings.trn ? settings.vat_rate : 0, today };
+}
+
+/** Owner and admins only. */
+export const loadApprovals = (s: SupabaseClient) => fetchAll<Approval>(s, "approvals", { order: "created_at" });
 
 /** Everything the money screens need, in one go. */
 export async function loadLedger(supabase: SupabaseClient) {

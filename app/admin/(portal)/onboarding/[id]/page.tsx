@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { acceptOnboardingForm, changeOnboardingLink, returnOnboardingForm } from "@/app/admin/actions/onboarding-forms";
 import { ActionForm } from "@/components/portal/action-form";
 import { CopyLink } from "@/components/portal/copy-link";
+import { DocumentList } from "@/components/portal/documents-card";
 import { Card, Field, Notice, PageHeader, Pill, SectionTitle, inputCls, linkBtnOutline, linkBtnPrimary, textareaCls } from "@/components/portal/ui";
 import { whatsappUrlFor } from "@/lib/invoices/message";
 import { phoneKey } from "@/lib/leads/phone";
@@ -10,7 +11,7 @@ import { fmtDate, fmtDateTime } from "@/lib/ledger/dates";
 import { AGREEMENTS, SECTIONS, STUDENT_FIELDS, formUrl, inviteText, type FormField } from "@/lib/onboarding/fields";
 import { FORM_STATUS, formState, type OnboardingFormRow } from "@/lib/onboarding/status";
 import { isManager, requireStaff } from "@/lib/portal/auth";
-import { loadClients, loadStaff, loadTeachersFull, staffByUser } from "@/lib/portal/data";
+import { loadClients, loadDocuments, loadStaff, loadTeachersFull, staffByUser } from "@/lib/portal/data";
 import { publicOrigin } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
@@ -45,8 +46,9 @@ export default async function OnboardingReviewPage({ params }: { params: Promise
   const open = state === "sent" || state === "changes";
   const [staff, existing] = await Promise.all([
     loadStaff(supabase),
-    manager && f.status === "submitted" ? (f.kind === "client" ? loadClients(supabase) : loadTeachersFull(supabase)) : Promise.resolve([]),
+    manager && f.status === "submitted" && f.kind !== "student" ? (f.kind === "client" ? loadClients(supabase) : loadTeachersFull(supabase)) : Promise.resolve([]),
   ]);
+  const { docs, views } = manager && f.kind === "teacher" ? await loadDocuments(supabase, { form_id: id }) : { docs: [], views: [] };
   const key = phoneKey(String(f.data.phone ?? ""));
   const mail = String(f.data.email ?? "").toLowerCase();
   const people = existing as Array<{ id: string; name: string; phone: string | null; email: string | null }>;
@@ -64,13 +66,13 @@ export default async function OnboardingReviewPage({ params }: { params: Promise
         title={f.recipient}
         sub={
           <span className="flex flex-wrap items-center gap-2">
-            {f.kind === "client" ? "Client form" : "Teacher form"}
+            {{ client: "Client form", teacher: "Teacher form", student: "Student form" }[f.kind]}
             <Pill tone={FORM_STATUS[state].tone}>{FORM_STATUS[state].label}</Pill>
             {f.submitted_at ? <span>received {fmtDateTime(f.submitted_at)}</span> : null}
           </span>
         }
       >
-        {profile && (manager || f.kind === "client") ? (
+        {profile && (manager || f.kind !== "teacher") ? (
           <Link href={profile} className={linkBtnPrimary}>
             Open profile
           </Link>
@@ -90,7 +92,7 @@ export default async function OnboardingReviewPage({ params }: { params: Promise
               </a>
             ) : null}
             {f.email ? (
-              <a href={`mailto:${f.email}?subject=${encodeURIComponent(f.locale === "ar" ? "نموذج سيدركس للتعليم" : "Your Seedrix Learning form")}&body=${encodeURIComponent(text)}`} className={linkBtnOutline}>
+              <a href={`mailto:${f.email}?subject=${encodeURIComponent(f.locale === "ar" ? "نموذج سيدركس للتعلّم" : "Your Seedrix Learning form")}&body=${encodeURIComponent(text)}`} className={linkBtnOutline}>
                 Send by email
               </a>
             ) : null}
@@ -138,15 +140,29 @@ export default async function OnboardingReviewPage({ params }: { params: Promise
               </p>
             </Card>
           ) : null}
+          {f.kind === "teacher" && manager && f.status !== "accepted" ? (
+            <Card className="border-red-200">
+              <SectionTitle className="mb-2 text-red-800">Documents (owner and admins only)</SectionTitle>
+              <DocumentList docs={docs} views={views} who={staffByUser(staff)} />
+            </Card>
+          ) : null}
           <Card>
             <SectionTitle className="mb-2">Agreed and signed</SectionTitle>
             <ul className="list-disc ps-5 text-sm">
-              {AGREEMENTS[f.kind].map((a) => (
-                <li key={a.name}>{a.label.en}</li>
+              {/* the wording the person saw; forms from before this was kept show today's wording */}
+              {((f.data.agreed as string[] | undefined) ?? AGREEMENTS[f.kind].map((a) => a.label.en)).map((a) => (
+                <li key={a} dir="auto">
+                  {a}
+                </li>
               ))}
             </ul>
+            {f.kind !== "teacher" ? (
+              <p className="mt-2 text-sm">
+                News and offers: <b>{f.data.marketing_ok === true ? "yes, agreed" : "no"}</b>
+              </p>
+            ) : null}
             <p className="mt-2 text-sm" dir="auto">
-              Signed: <b>{String(f.data.signature ?? "")}</b> · terms version {f.terms_version}
+              Signed: <b>{String(f.data.signature ?? "")}</b> · wording version {f.terms_version} · {fmtDateTime(f.submitted_at)}
             </p>
           </Card>
         </>
@@ -155,16 +171,18 @@ export default async function OnboardingReviewPage({ params }: { params: Promise
       {f.status === "submitted" && manager ? (
         <>
           <Card className="flex flex-col gap-3 border-seedrix-green">
-            <SectionTitle>Accept and create the profile</SectionTitle>
+            <SectionTitle>{f.kind === "student" ? "Accept and add the student" : "Accept and create the profile"}</SectionTitle>
             {same.length ? <Notice tone="warn">Someone with this phone or email is already in the CRM. Choose that profile so it isn&apos;t added twice.</Notice> : null}
             <p className="text-sm text-seedrix-black/60">
-              {f.kind === "client"
+              {f.kind === "student"
+                ? "This adds the student to the client, or fills in the student they already have with the same name."
+                : f.kind === "client"
                 ? "This creates the client and each student. Add the course and teacher on the student's page afterwards."
-                : "The teacher is added as “onboarding”. ID, certificates, demo class, contract and your approval are still needed."}{" "}
-              Using an existing profile replaces its name and phone, and other details they filled in.
+                : "The teacher is added as “onboarding”. ID, certificates, demo class, contract and your approval are still needed."}
+              {f.kind === "student" ? null : " Using an existing profile replaces its name and phone, and other details they filled in."}
             </p>
             <ActionForm action={acceptOnboardingForm.bind(null, id, f.kind)} submitLabel="Accept">
-              <Field label="Profile">
+              {f.kind === "student" ? <input type="hidden" name="existing" value="new" /> : <Field label="Profile">
                 <select className={inputCls} name="existing" required defaultValue={same.length ? "" : "new"}>
                   {same.length ? <option value="">Choose…</option> : null}
                   {same.map((p) => (
@@ -179,7 +197,7 @@ export default async function OnboardingReviewPage({ params }: { params: Promise
                     </option>
                   ))}
                 </select>
-              </Field>
+              </Field>}
               <Field label="Private note (optional)">
                 <input className={inputCls} name="note" />
               </Field>

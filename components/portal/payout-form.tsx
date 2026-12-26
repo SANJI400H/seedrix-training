@@ -9,7 +9,7 @@ import type { PaymentLike, PayoutLike } from "@/lib/ledger/types";
 import type { ActionState } from "@/lib/portal/action-state";
 import { METHOD_LABEL, NEW_PAYOUT_METHODS, PAYOUT_LABEL, PAYOUT_TYPES, methodChoices, type Payout, type PayoutType } from "@/lib/portal/types";
 
-export type PaymentOption = PaymentLike & { label: string; teacher_id: string | null; rep_id: string | null; share_pending: boolean };
+export type PaymentOption = PaymentLike & { label: string; teacher_id: string | null; rep_id: string | null; share_pending: boolean; in_bank: boolean; old_rules: boolean };
 
 export function PayoutForm({
   action,
@@ -68,7 +68,7 @@ export function PayoutForm({
           </select>
         </Field>
       </Grid>
-      <Field label="For which client payment" hint="Link teacher pay and commission to the payment they come from.">
+      <Field label="For which client payment" hint="Needed for commission and refunds. A refund takes back the same part of the commission.">
         <select className={inputCls} name="client_payment_id" value={paymentId} onChange={(e) => onPaymentChange(e.target.value)}>
           <option value="">Not linked</option>
           {payments.map((p) => (
@@ -83,6 +83,14 @@ export function PayoutForm({
           Teacher share needed on this payment. Enter it there first
           {type === "commission" ? ": commission can't be paid before that." : "."}
         </div>
+      ) : pay && type === "teacher" && !pay.old_rules && !payout ? (
+        <div className="rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-800">
+          This course is paid from confirmed classes. Open the teacher&apos;s page and choose the classes there.
+        </div>
+      ) : pay && type === "commission" && !pay.in_bank ? (
+        <div className="rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-800">
+          Commission can&apos;t be paid yet: this client payment is not matched to the bank.
+        </div>
       ) : pay && check.due !== null ? (
         <div
           className={`rounded-[8px] px-3 py-2 text-sm ${check.overpay ? "border border-red-200 bg-red-50 text-red-800" : "bg-seedrix-darkest/[0.04]"}`}
@@ -96,6 +104,10 @@ export function PayoutForm({
               Left after this: <b className="font-mono">{aed(check.remainingAfter)}</b>
             </>
           )}
+        </div>
+      ) : !pay && type !== "other" && type !== "unconfirmed" && !payout ? (
+        <div className="rounded-[8px] border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          {type === "teacher" ? "Teachers are paid from confirmed classes, on the teacher's page. Use this form only for a course the client paid for before the pay rules started." : "Choose the client payment first."}
         </div>
       ) : !pay && (type === "teacher" || type === "commission") ? (
         <div className="rounded-[8px] border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">

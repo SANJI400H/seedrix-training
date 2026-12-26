@@ -8,6 +8,7 @@ import { Header } from "@/components/marketing/header";
 import { Footer } from "@/components/marketing/footer";
 import { WhatsAppFloat } from "@/components/marketing/whatsapp-float";
 import { AttributionCapture } from "@/components/marketing/attribution-capture";
+import { shareImage } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 type Props = {
@@ -35,7 +36,9 @@ export async function generateMetadata({
       locale: locale === "ar" ? "ar_AE" : "en_AE",
       type: "website",
       siteName: site.name,
+      images: [shareImage(locale)],
     },
+    twitter: { card: "summary_large_image", images: [shareImage(locale).url] },
   };
 }
 

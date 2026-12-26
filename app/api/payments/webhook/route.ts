@@ -107,17 +107,18 @@ async function markPaid(opts: {
       throw new Error(`Ledger entry failed: ${insErr.message}`);
     }
   } else {
-    const { data: updated } = await supabase
-      .from("invoices")
-      .update({
-        status: "paid",
-        paid_at: new Date().toISOString(),
-        payment_method: opts.method,
-      })
-      .eq("id", invoice.id)
-      .neq("status", "paid")
-      .select("id");
-    if (!updated?.length) return { invoice, settled: false }; // another delivery won the race
+    const { data: paymentId, error: settleErr } = await supabase.rpc("settle_website_invoice", {
+      p_invoice: invoice.id,
+      p_amount: plan.amount,
+      p_method: "card",
+      p_ref: `online:${ref}`,
+      p_note: `Paid online (${provider}, ${opts.method}) for invoice ${invoice.invoice_number}.`,
+    });
+    if (settleErr) {
+      if (settleErr.code === "23505") return { invoice, settled: false }; // concurrent duplicate
+      throw new Error(`Ledger entry failed: ${settleErr.message}`);
+    }
+    if (!paymentId) return { invoice, settled: false }; // another delivery won the race
   }
 
   await supabase.from("payments").insert({

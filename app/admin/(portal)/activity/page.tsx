@@ -44,7 +44,7 @@ export default async function ActivityPage({
         }
       />
       <form className="flex flex-wrap gap-2" method="get">
-        <select name="table" defaultValue={sp.table ?? ""} className={cn(inputCls, "flex-[1_1_160px]")}>
+        <select name="table" aria-label="Record type" defaultValue={sp.table ?? ""} className={cn(inputCls, "flex-[1_1_160px]")}>
           <option value="">Everything (except statement lines)</option>
           {Object.entries(TABLE_LABEL).filter(([k]) => k !== "outside_payment_reports" || me.role === "owner").map(([k, v]) => (
             <option key={k} value={k}>
@@ -53,7 +53,7 @@ export default async function ActivityPage({
           ))}
         </select>
         {manager ? (
-        <select name="actor" defaultValue={sp.actor ?? ""} className={cn(inputCls, "flex-[1_1_160px]")}>
+        <select name="actor" aria-label="Person" defaultValue={sp.actor ?? ""} className={cn(inputCls, "flex-[1_1_160px]")}>
           <option value="">Anyone</option>
           {staff
             .filter((s) => s.user_id)

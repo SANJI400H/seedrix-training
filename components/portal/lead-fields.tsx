@@ -52,6 +52,9 @@ export function LeadFields({
             </select>
           </Field>
         ) : null}
+        <Field label="Referred by" hint="Name of the client or person who sent them.">
+          <input className={inputCls} name="referred_by" maxLength={200} defaultValue={lead?.referred_by ?? ""} />
+        </Field>
         <Field label="Campaign / ad (if known)">
           <input className={inputCls} name="campaign" defaultValue={lead?.campaign ?? ""} />
         </Field>

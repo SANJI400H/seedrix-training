@@ -2,7 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase";
-import { splitVat } from "@/lib/packages";
+import { publishedPriceToInvoice } from "@/lib/packages";
+import { loadSettings } from "@/lib/portal/data";
 
 const schema = z.object({
   locale: z.enum(["en", "ar"]).default("en"),
@@ -36,7 +37,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "not_configured" }, { status: 503 });
   }
 
-  const money = splitVat(parsed.data.amountAed, false);
+  // the quoted amount is what the client pays; VAT is shown inside it only when VAT is on
+  const settings = await loadSettings(supabase);
+  const vatRate = settings.vat_enabled && settings.trn ? settings.vat_rate : 0;
+  const money = publishedPriceToInvoice(parsed.data.amountAed, vatRate);
   const { data: numberRow, error: numErr } = await supabase.rpc(
     "next_invoice_number",
   );
@@ -56,6 +60,7 @@ export async function POST(request: Request) {
       amount_aed: money.amountAed,
       vat_aed: money.vatAed,
       total_aed: money.totalAed,
+      vat_rate: vatRate,
       client_name: parsed.data.clientName,
       client_mobile: parsed.data.clientMobile,
       client_email: parsed.data.clientEmail ?? null,

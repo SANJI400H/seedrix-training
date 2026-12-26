@@ -69,6 +69,8 @@ export default async function PayoutPage({
                 <Link href={`/admin/payments/${payment.id}`} className="font-bold text-seedrix-green underline">
                   {fmtDate(payment.paid_on)} · {student?.name} · AED {aed(payment.amount)}
                 </Link>
+              ) : o.from_classes ? (
+                <Pill tone="good">Paid from confirmed classes</Pill>
               ) : (
                 <Pill tone="warn">Not linked</Pill>
               )}

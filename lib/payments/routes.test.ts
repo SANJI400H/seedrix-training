@@ -195,6 +195,15 @@ describe("the payment webhook", () => {
     expect(invoice().status).toBe("issued");
     expect(h.problem).toHaveBeenCalledTimes(1);
   });
+  it("puts a website purchase in the ledger once and emails the receipt", async () => {
+    setup({ kind: null, student_id: null });
+    await webhook();
+    await webhook();
+    expect(db.tables.client_payments).toHaveLength(1);
+    expect(db.tables.client_payments[0]).toMatchObject({ amount: 1000, bank_ref: "online:order-1", teacher_share_pending: true });
+    expect(invoice()).toMatchObject({ status: "paid", kind: "bill" });
+    expect(h.confirmation).toHaveBeenCalledTimes(1);
+  });
   it("keeps money for a cancelled invoice out of the ledger and tells the team once", async () => {
     setup({ status: "cancelled" });
     await webhook();
@@ -221,5 +230,30 @@ describe("the payment webhook", () => {
     const res = await GET(new Request(`https://0.0.0.0:3000/api/payments/webhook?invoice=${INVOICE}`));
     expect(res.status).toBe(403);
     expect(invoice().status).toBe("issued");
+  });
+});
+
+describe("quoted invoices", () => {
+  async function quote(settings: Record<string, unknown>) {
+    vi.stubEnv("INVOICE_ADMIN_SECRET", "s3cret");
+    setup();
+    db.tables.settings = [settings];
+    const { POST } = await import("@/app/api/invoices/route");
+    const res = await POST(
+      new Request("https://0.0.0.0:3000/api/invoices", {
+        method: "POST",
+        headers: { "x-admin-secret": "s3cret" },
+        body: JSON.stringify({ service: "Tuition", amountAed: 1050, clientName: "Umm Saif", clientMobile: "0501234567" }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    return db.tables.invoices[1];
+  }
+  it("has no VAT while VAT is off, or when no TRN is set", async () => {
+    expect(await quote({ vat_enabled: false, vat_rate: 5, trn: "1" })).toMatchObject({ amount_aed: 1050, vat_aed: 0, total_aed: 1050 });
+    expect(await quote({ vat_enabled: true, vat_rate: 5, trn: "" })).toMatchObject({ vat_aed: 0, total_aed: 1050 });
+  });
+  it("shows the VAT inside the quoted amount when VAT is on", async () => {
+    expect(await quote({ vat_enabled: true, vat_rate: 5, trn: "100" })).toMatchObject({ amount_aed: 1000, vat_aed: 50, total_aed: 1050, vat_rate: 5 });
   });
 });

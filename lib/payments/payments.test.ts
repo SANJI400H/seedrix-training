@@ -58,7 +58,7 @@ describe("planSettlement", () => {
     expect(planSettlement(bill({ student_id: null }), 1000).action).toBe("reject");
   });
   it("marks a website invoice paid only when the full total arrived", () => {
-    expect(planSettlement(website(), 1050)).toEqual({ action: "mark_paid", amount: 1050 });
+    expect(planSettlement(website(), 1050)).toEqual({ action: "website", amount: 1050 });
     expect(planSettlement(website(), 100).action).toBe("reject");
     expect(planSettlement(website({ status: "paid" }), 1050).action).toBe("already_paid");
   });
@@ -132,6 +132,9 @@ describe("published prices", () => {
     const { publishedPriceToInvoice, PACKAGES, SELF_SERVE_CODES } = await import("../packages");
     expect(publishedPriceToInvoice(1200, null)).toEqual({ amountAed: 1200, vatAed: 0, totalAed: 1200 });
     expect(publishedPriceToInvoice(1050, 5)).toEqual({ amountAed: 1000, vatAed: 50, totalAed: 1050 });
+    // the three month package is off sale, and still readable for old invoices
+    expect(SELF_SERVE_CODES).not.toContain("online-language-3m");
+    expect(PACKAGES["online-language-3m"].priceAed).toBe(3000);
     expect(SELF_SERVE_CODES.every((c) => PACKAGES[c].group === "online")).toBe(true);
   });
 });

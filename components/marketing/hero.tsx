@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { Fragment } from "react";
+import { HeroVideo } from "./hero-video";
 import { whatsappUrl } from "@/lib/site";
 import { EMIRATE_VALUES, SERVICE_VALUES } from "@/lib/validation";
 
@@ -19,17 +20,6 @@ export async function Hero() {
   return (
     <section className="hero relative isolate flex min-h-[min(100svh,56rem)] items-end overflow-hidden bg-seedrix-darkest">
       <div className="hero-media absolute inset-0" aria-hidden="true">
-        <video
-          className="hero-video absolute inset-0 size-full object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster="/brand/hero-poster.jpg"
-        >
-          <source src="/brand/hero.mp4" type="video/mp4" />
-        </video>
         <Image
           src="/brand/hero-poster.jpg"
           alt=""
@@ -38,6 +28,7 @@ export async function Hero() {
           sizes="100vw"
           className="hero-poster object-cover"
         />
+        <HeroVideo />
       </div>
       <div aria-hidden className="hero-shade pointer-events-none absolute inset-0" />
       <div aria-hidden className="letterbox letterbox-top" />

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { restorePayment, savePayment, voidPayment } from "@/app/admin/actions/payments";
 import { ActionForm } from "@/components/portal/action-form";
 import { BankMatchPanel } from "@/components/portal/bank-match-panel";
-import { MethodLabel, SharePill } from "@/components/portal/bits";
+import { KeptPill, MethodLabel, SharePill } from "@/components/portal/bits";
 import { PaymentForm } from "@/components/portal/payment-form";
 import { TeacherShareForm } from "@/components/portal/teacher-share";
 import { RowHistory } from "@/components/portal/row-history";
@@ -11,11 +11,12 @@ import { Card, Field, Money, Notice, PageHeader, Pill, SectionTitle, Table, Td, 
 import { checkPayout, paidByStudent } from "@/lib/ledger/balances";
 import { fmtDate, fmtDateTime, todayDubai } from "@/lib/ledger/dates";
 import { aed } from "@/lib/ledger/money";
+import { SALE_LABEL, keptPct } from "@/lib/ledger/pay-rules";
 import { unitsFromText } from "@/lib/ledger/share";
 import { enrolmentLabel } from "@/lib/portal/enrolments";
 import { isManager, requireStaff } from "@/lib/portal/auth";
 import { loadBankContext } from "@/lib/portal/bank-view";
-import { loadEnrolments, loadPayments, loadStaff, loadStudents, staffByUser } from "@/lib/portal/data";
+import { loadEnrolments, loadPayRules, loadPayments, loadClassRate, loadPriceList, loadStaff, loadStudents, numifyPayment, staffByUser } from "@/lib/portal/data";
 import { PAYOUT_LABEL, type ClientPayment, type Payout, type Teacher } from "@/lib/portal/types";
 import { cn } from "@/lib/utils";
 
@@ -34,16 +35,8 @@ export default async function PaymentPage({
   const manager = isManager(me.role);
   const { data } = await supabase.from("client_payments").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
-  const p: ClientPayment = {
-    ...(data as ClientPayment),
-    amount: Number(data.amount),
-    teacher_share: Number(data.teacher_share),
-    commission: Number(data.commission),
-    academy: Number(data.academy),
-    sales_pct: Number(data.sales_pct),
-    commission_fixed: data.commission_fixed === null || data.commission_fixed === undefined ? null : Number(data.commission_fixed),
-  };
-  const [students, payments, staff, { data: outs }, { data: inv }, bank, enrolments] = await Promise.all([
+  const p = numifyPayment(data as ClientPayment);
+  const [students, payments, staff, { data: outs }, { data: inv }, bank, enrolments, rules, priceList] = await Promise.all([
     loadStudents(supabase),
     loadPayments(supabase),
     loadStaff(supabase),
@@ -51,19 +44,27 @@ export default async function PaymentPage({
     p.invoice_id ? supabase.from("invoices").select("invoice_number, kind, total_aed, hours, description, service").eq("id", p.invoice_id).maybeSingle() : Promise.resolve({ data: null }),
     loadBankContext(supabase, "payment", p, manager),
     loadEnrolments(supabase),
+    loadPayRules(supabase),
+    loadPriceList(supabase),
   ]);
   const payouts = ((outs ?? []) as Payout[]).map((o) => ({ ...o, amount: Number(o.amount) }));
   const student = students.find((s) => s.id === p.student_id);
   const who = staffByUser(staff);
   const staffName = new Map(staff.map((s) => [s.id, s.full_name]));
   const enrolment = enrolments.find((e) => e.id === p.enrolment_id);
+  const teacherId = enrolment?.teacher_id ?? student?.teacher_id;
   const { data: teacher } =
-    manager && p.teacher_share_pending && student?.teacher_id
-      ? await supabase.from("teachers").select("name, rate_aed, pay_unit").eq("id", student.teacher_id).maybeSingle<Pick<Teacher, "name" | "rate_aed" | "pay_unit">>()
+    manager && p.teacher_share_pending && teacherId
+      ? await supabase.from("teachers").select("name, rate_aed, pay_unit").eq("id", teacherId).maybeSingle<Pick<Teacher, "name" | "rate_aed" | "pay_unit">>()
       : { data: null };
-  const unit = teacher?.pay_unit ?? null;
+  // the rate table wins; a teacher's own rate is used only when the course has no class type
+  const classType = enrolment?.class_type ?? null;
+  const tableRate = teacher && teacherId && classType ? await loadClassRate(supabase, teacherId, classType, p.paid_on) : null;
+  const unit = tableRate !== null ? "class" : (teacher?.pay_unit ?? null);
+  const rate = tableRate ?? (teacher?.rate_aed == null ? null : Number(teacher.rate_aed));
+  const packageClasses = enrolment?.classes ?? priceList.find((x) => x.code === enrolment?.package_code)?.classes ?? null;
   // the number of classes or hours, only when the invoice says so
-  const units = unit && unit !== "course" ? (unit === "class" ? (inv?.hours ?? null) : null) ?? unitsFromText(`${inv?.service ?? ""} ${inv?.description ?? ""}`, unit) : null;
+  const units = unit && unit !== "course" ? (unit === "class" ? (packageClasses ?? inv?.hours ?? null) : null) ?? unitsFromText(`${inv?.service ?? ""} ${inv?.description ?? ""}`, unit) : null;
   const canEdit = !p.void || manager;
 
   return (
@@ -105,10 +106,11 @@ export default async function PaymentPage({
             <TeacherShareForm
               paymentId={id}
               amount={p.amount}
-              total={inv?.kind === "bill" ? Number(inv.total_aed) : (student?.agreed_fee ?? null) || null}
+              extras={{ vatRate: p.vat_rate, fee: p.fee_amount }}
+              total={tableRate !== null && enrolment?.agreed_fee ? enrolment.agreed_fee : inv?.kind === "bill" ? Number(inv.total_aed) : (student?.agreed_fee ?? null) || null}
               salesPct={p.sales_pct}
               teacherName={teacher?.name ?? null}
-              rate={teacher?.rate_aed == null ? null : Number(teacher.rate_aed)}
+              rate={rate}
               unit={unit}
               units={units}
             />
@@ -145,14 +147,18 @@ export default async function PaymentPage({
             <dd>{p.rep_id ? staffName.get(p.rep_id) : "—"}</dd>
             {manager ? (
               <>
-                <dt className="text-seedrix-black/55">{p.commission_fixed !== null && p.commission_fixed !== undefined ? "Split (agreed commission)" : `Split (${p.sales_pct}% sales)`}</dt>
+                <dt className="text-seedrix-black/55">{p.commission_fixed !== null && p.commission_fixed !== undefined ? "Split (agreed commission)" : `Split (${p.sale_type ? `${SALE_LABEL[p.sale_type].toLowerCase()}, ` : ""}${p.sales_pct}% commission)`}</dt>
                 <dd>
                   {p.teacher_share_pending ? (
                     <SharePill />
                   ) : (
                     <>
-                  Teacher <Money value={p.teacher_share} /> · Commission <Money value={p.commission} /> · Academy{" "}
+                  Teacher <Money value={p.teacher_share} /> · Commission <Money value={p.commission} /> · Seedrix{" "}
                   <Money value={p.academy} />
+                  {p.vat_amount ? <> · VAT <Money value={p.vat_amount} /></> : null}
+                  {p.fee_amount ? <> · Fee <Money value={p.fee_amount} />{p.fee_actual == null ? " (estimate)" : ""}</> : null}
+                  {p.commission_reversed ? <> · Commission taken back <Money value={p.commission_reversed} /></> : null}{" "}
+                  <KeptPill pct={keptPct(p)} />
                     </>
                   )}
                 </dd>
@@ -259,9 +265,11 @@ export default async function PaymentPage({
                 payment={p}
                 students={students
                   .filter((s) => s.status !== "archived" || s.id === p.student_id)
-                  .map((s) => ({ id: s.id, name: s.name, agreed_fee: s.agreed_fee, paid: paidByStudent(s.id, payments), rep_id: s.rep_id, payer_name: s.payer_name }))}
+                  .map((s) => ({ id: s.id, name: s.name, agreed_fee: s.agreed_fee, paid: paidByStudent(s.id, payments), rep_id: s.rep_id, payer_name: s.payer_name, client_id: s.client_id }))}
                 staff={staff.filter((s) => s.active || s.id === p.rep_id).map((s) => ({ id: s.id, full_name: s.full_name }))}
-                salesPct={p.sales_pct}
+                oldPct={p.sales_pct}
+                rules={rules}
+                refunded={p.commission_reversed ? payouts.filter((o) => o.type === "refund" && !o.void).reduce((a, o) => a + o.amount, 0) : 0}
                 today={todayDubai()}
                 canAssign={manager}
                 enrolments={enrolments.map((e) => ({ id: e.id, student_id: e.student_id, label: enrolmentLabel(e, students), active: e.status === "active" }))}

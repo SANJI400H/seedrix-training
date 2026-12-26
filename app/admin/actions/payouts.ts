@@ -7,6 +7,7 @@ import { checkPayout } from "@/lib/ledger/balances";
 import { todayDubai } from "@/lib/ledger/dates";
 import { aed, toCents } from "@/lib/ledger/money";
 import type { ActionState } from "@/lib/portal/action-state";
+import { ownerOr } from "@/lib/portal/approvals";
 import { isManager, requireManager } from "@/lib/portal/auth";
 import { confirmed, dbError, formObject, isoDate, money, optText, optUuid, reqText, zodErrors } from "@/lib/portal/forms";
 import {
@@ -81,6 +82,12 @@ export async function savePayout(id: string | null, _: ActionState, fd: FormData
     if (v.type === "commission" && (payment as ClientPayment).teacher_share_pending) {
       return { error: "Commission can't be paid yet: enter the teacher share on this payment first." };
     }
+    if (v.type === "commission") {
+      const { data: m } = await supabase.from("bank_matches").select("matched_amount").eq("client_payment_id", v.client_payment_id).is("unmatched_at", null).maybeSingle();
+      if (!m || toCents(m.matched_amount) !== toCents(payment.amount)) {
+        return { error: "Commission can't be paid yet: match the client's payment to the bank first." };
+      }
+    }
     if ((payment as ClientPayment).void) warnings.push("The linked client payment is void.");
     const c = checkPayout(
       { ...(payment as ClientPayment), amount: Number(payment.amount) },
@@ -95,6 +102,8 @@ export async function savePayout(id: string | null, _: ActionState, fd: FormData
       );
       overpayConfirmed = true;
     }
+  } else if ((v.type === "commission" || v.type === "refund") && !existing) {
+    return { error: "Choose the client payment this belongs to.", fieldErrors: { client_payment_id: "Required" } };
   } else if (v.type === "teacher" || v.type === "commission") {
     warnings.push(`This ${PAYOUT_LABEL[v.type].toLowerCase()} is not linked to a client payment, so nobody can check it was due.`);
   }
@@ -133,10 +142,10 @@ export async function savePayout(id: string | null, _: ActionState, fd: FormData
   let savedId = id;
   if (id) {
     const { error } = await supabase.from("payouts").update(row).eq("id", id);
-    if (error) return dbError(error);
+    if (error) return ownerOr(supabase, fd, error, { kind: v.type === "refund" ? "refund" : v.type === "commission" ? "commission_payout" : "teacher_payout", table: "payouts", id, row });
   } else {
     const { data, error } = await supabase.from("payouts").insert(row).select("id").single();
-    if (error || !data) return dbError(error);
+    if (error || !data) return ownerOr(supabase, fd, error, { kind: v.type === "refund" ? "refund" : v.type === "commission" ? "commission_payout" : "teacher_payout", table: "payouts", id, row });
     savedId = data.id;
   }
   revalidatePath("/admin/payouts");

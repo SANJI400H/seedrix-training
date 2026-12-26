@@ -86,10 +86,6 @@ html[lang="ar"] h3 {
   animation: accordion-up 0.2s ease-out;
 }
 
-.hero-poster {
-  display: none;
-}
-
 /* ---------- Hero: one orchestrated opening ---------- */
 .hero-shade {
   background:
@@ -144,6 +140,18 @@ html[dir="rtl"] .hero-shade {
 @keyframes settle {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+/* On a phone the words come first: no curtain, no waiting for the headline. */
+@media (max-width: 767px) {
+  .letterbox {
+    display: none;
+  }
+  .hero-media,
+  .hero-title .word > span,
+  .hero-sub {
+    animation: none;
+  }
 }
 
 /* The inline selects of the "I'm looking for…" sentence */
@@ -261,9 +269,5 @@ html[dir="rtl"] .steps .rail-fill { transform-origin: right; }
   .index-row::before,
   .index-row h3 {
     transition: none;
-  }
-
-  .hero-poster {
-    display: block;
   }
 }

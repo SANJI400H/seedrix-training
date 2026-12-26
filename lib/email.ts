@@ -138,7 +138,7 @@ export async function notifyPaymentProblem(opts: {
 }
 
 /** Tells the team a form is waiting. The answers stay in the staff portal, not in email. */
-export async function notifyOnboarding(kind: "client" | "teacher") {
+export async function notifyOnboarding(kind: "client" | "teacher" | "student") {
   const resend = getResend();
   if (!resend) return;
   const { error } = await resend.emails.send({
@@ -148,6 +148,20 @@ export async function notifyOnboarding(kind: "client" | "teacher") {
     html: `<p>A ${kind} has sent an onboarding form. Review it in the staff portal: <a href="${publicOrigin()}/admin/onboarding">Onboarding</a>.</p>`,
   });
   if (error) console.error("onboarding email", error);
+}
+
+export async function notifyPermits(to: string[], rows: Array<{ teacher: string; expires_on: string; days_left: number }>) {
+  const resend = getResend();
+  if (!resend) return;
+  const line = (r: (typeof rows)[number]) =>
+    `<li>${escapeHtml(r.teacher)}: ${r.days_left < 0 ? "expired on" : "expires on"} ${r.expires_on}${r.days_left >= 0 ? ` (${r.days_left} days left)` : ". New matches are blocked"}</li>`;
+  const { error } = await resend.emails.send({
+    from: fromAddress(),
+    to: to.length ? to : process.env.SEEDRIX_TEAM_EMAIL || site.email,
+    subject: `Teacher permits to renew: ${rows.length}`,
+    html: `<p>These teaching permits need attention:</p><ul>${rows.map(line).join("")}</ul><p><a href="${publicOrigin()}/admin/teachers">Open Teachers</a></p>`,
+  });
+  if (error) console.error("permit email", error);
 }
 
 function wrapEmail(inner: string, rtl: boolean) {

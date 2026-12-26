@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { textareaCls } from "@/components/portal/ui";
 import { Button } from "@/components/ui/button";
 import type { ActionState } from "@/lib/portal/action-state";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,7 @@ export function ActionForm({
     startTransition(async () => {
       const next = await action(state, fd);
       setState(next ?? {});
-      if (!next?.confirm) setConfirmed(false);
+      if (!next?.confirm && !next?.approval) setConfirmed(false);
       if (next?.ok && resetOnSuccess) formRef.current?.reset();
     });
   }
@@ -73,6 +74,15 @@ export function ActionForm({
             </label>
           </div>
         ) : null}
+        {state.approval ? (
+          <div className="rounded-[8px] border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <div className="font-bold">{state.approval}</div>
+            <label className="mt-2 flex flex-col gap-1">
+              Reason, for the owner
+              <textarea name="approval_reason" required maxLength={1000} className={textareaCls} />
+            </label>
+          </div>
+        ) : null}
         {state.error ? (
           <div role="alert" className="rounded-[8px] border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-800">
             {state.error}
@@ -91,7 +101,7 @@ export function ActionForm({
             disabled={pending || (!!state.confirm?.length && !confirmed)}
             className="h-11 md:h-10"
           >
-            {pending ? "Saving…" : state.confirm?.length ? `${submitLabel} anyway` : submitLabel}
+            {pending ? "Saving…" : state.approval ? "Ask the owner" : state.confirm?.length ? `${submitLabel} anyway` : submitLabel}
           </Button>
         </div>
       </form>

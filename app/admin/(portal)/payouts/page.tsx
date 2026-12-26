@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { BankPill, SharePill } from "@/components/portal/bits";
+import { BankPill, SalePill, SharePill } from "@/components/portal/bits";
 import { Empty, Kpi, Money, PageHeader, Pill, Table, Td, Th, inputCls, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
-import { bankState, payoutsOverDue } from "@/lib/ledger/balances";
+import { bankState, commissionPayable, payoutsOverDue } from "@/lib/ledger/balances";
 import { fmtDate } from "@/lib/ledger/dates";
 import { aed, sum } from "@/lib/ledger/money";
 import { isManager, requireStaff } from "@/lib/portal/auth";
@@ -31,7 +31,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
       (!q || [o.payee, o.note].join(" ").toLowerCase().includes(q)) &&
       (!sp.type || o.type === sp.type) &&
       (!sp.bank || (!o.void && bankState(o, "payout", matches) === sp.bank)) &&
-      (!sp.linked || (sp.linked === "no" ? !o.client_payment_id && (o.type === "teacher" || o.type === "commission") : !!o.client_payment_id)) &&
+      (!sp.linked || (sp.linked === "no" ? !o.client_payment_id && !o.from_classes && (o.type === "teacher" || o.type === "commission") : !!o.client_payment_id || !!o.from_classes)) &&
       (!sp.over || (!o.void && overKeys.has(`${o.client_payment_id}:${o.type}`))),
   );
 
@@ -44,7 +44,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
       </PageHeader>
       <form className="flex flex-wrap gap-2" method="get">
         <input name="q" defaultValue={sp.q} placeholder="Search payee or note" className={cn(inputCls, "flex-[2_1_200px]")} />
-        <select name="type" defaultValue={sp.type ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
+        <select name="type" aria-label="Type" defaultValue={sp.type ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
           <option value="">All types</option>
           {PAYOUT_TYPES.map((t) => (
             <option key={t} value={t}>
@@ -52,13 +52,13 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
             </option>
           ))}
         </select>
-        <select name="bank" defaultValue={sp.bank ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
+        <select name="bank" aria-label="Bank status" defaultValue={sp.bank ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
           <option value="">Any bank status</option>
           <option value="none">Not matched</option>
           <option value="ok">Bank ✓</option>
           <option value="changed">Changed after confirm</option>
         </select>
-        <select name="linked" defaultValue={sp.linked ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
+        <select name="linked" aria-label="Linked" defaultValue={sp.linked ?? ""} className={cn(inputCls, "flex-[1_1_130px]")}>
           <option value="">Linked or not</option>
           <option value="no">Not linked (teacher/commission)</option>
           <option value="yes">Linked</option>
@@ -106,6 +106,10 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
                       <Link href={`/admin/payments/${p.id}`} className="hover:underline">
                         {fmtDate(p.paid_on)} · {studentById.get(p.student_id)?.name}
                       </Link>
+                    ) : o.from_classes ? (
+                      <Link href={`/admin/payouts/${o.id}`} className="hover:underline">
+                        Confirmed classes
+                      </Link>
                     ) : o.enrolment_id ? (
                       <Link href={`/admin/enrolments/${o.enrolment_id}`} className="hover:underline">
                         Linked to enrolment
@@ -151,14 +155,15 @@ async function MyCommission() {
   const due = sum(mine.map((p) => p.commission));
   const paidOut = ledger.payouts.filter((o) => !o.void && o.type === "commission" && o.staff_id === me.staff.id);
   const paid = sum(paidOut.map((o) => o.amount));
+  const payable = commissionPayable(ledger.payments, ledger.payouts, ledger.matches, me.staff.id);
   const students = byId(ledger.students);
   return (
     <>
-      <PageHeader title="My commission" sub="Commission is worked out on each payment from your students, once the teacher share is entered. Only the owner or an admin can pay it out." />
+      <PageHeader title="My commission" sub="Commission is worked out on each payment from your students, once the teacher share is entered. It can be paid after the client's money is matched to the bank, and a refund takes it back. Only the owner or an admin can pay it out." />
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Kpi label="Commission earned" value={due} note={`${mine.length} payment(s)`} />
-        <Kpi label="Paid to you" value={paid} />
-        <Kpi hero label="Still owed to you" value={Math.round((due - paid) * 100) / 100} />
+        <Kpi label="Paid to you" value={paid} note={`Still owed ${aed(Math.round((due - paid) * 100) / 100)}`} />
+        <Kpi hero label="Can be paid now" value={payable} note="Only payments already matched to the bank" />
       </div>
       <Table>
         <thead>
@@ -177,7 +182,9 @@ async function MyCommission() {
                   {fmtDate(p.paid_on)}
                 </Link>
               </Td>
-              <Td>{students.get(p.student_id)?.name}</Td>
+              <Td>
+                {students.get(p.student_id)?.name} <SalePill type={p.sale_type} /> <BankPill state={bankState(p, "payment", ledger.matches)} />
+              </Td>
               <Td num>
                 <Money value={p.amount} />
               </Td>

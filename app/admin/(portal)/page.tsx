@@ -2,11 +2,13 @@ import Link from "next/link";
 import { BankPill } from "@/components/portal/bits";
 import { Card, Kpi, Notice, PageHeader, Pill, SectionTitle, linkBtnOutline, linkBtnPrimary } from "@/components/portal/ui";
 import { unmatchedBankLines } from "@/lib/ledger/bank";
-import { bankState, overdueBalances, payoutsOverDue, totals } from "@/lib/ledger/balances";
-import { fmtDate, monthStartDubai, todayDubai } from "@/lib/ledger/dates";
+import { bankState, commissionPayable, overdueBalances, payoutsOverDue, totals } from "@/lib/ledger/balances";
+import { permitState } from "@/lib/documents/kinds";
+import { addDays, fmtDate, monthStartDubai, todayDubai } from "@/lib/ledger/dates";
+import { renewals, renewalsToAsk } from "@/lib/ledger/renewals";
 import { aed, toCents } from "@/lib/ledger/money";
 import { isManager, requireStaff } from "@/lib/portal/auth";
-import { byId, loadBankLines, loadLeads, loadLedger, loadOutsideReports } from "@/lib/portal/data";
+import { byId, loadBankLines, loadClasses, loadEnrolments, loadLeads, loadLedger, loadOutsideReports } from "@/lib/portal/data";
 import { isNewLead } from "@/lib/portal/leads";
 import { StagePill } from "@/components/portal/bits";
 import { METHOD_LABEL, OUTSIDE_ACCOUNT, PAYOUT_LABEL } from "@/lib/portal/types";
@@ -33,6 +35,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const studentById = byId(students);
 
   const t = totals(payments, payouts, students);
+  const payable = commissionPayable(payments, payouts, matches);
   const livePayments = payments.filter((p) => !p.void);
   const livePayouts = payouts.filter((o) => !o.void);
   const inThisMonth = livePayments.filter((p) => p.paid_on >= monthStart).reduce((a, p) => a + toCents(p.amount), 0) / 100;
@@ -86,7 +89,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       text: `${unmatchedIn.length} payment${unmatchedIn.length > 1 ? "s" : ""} (AED ${aed(unmatchedIn.reduce((a, p) => a + p.amount, 0))}) not yet matched to the bank statement.`,
       href: "/admin/payments?bank=none",
     });
-  const unlinked = livePayouts.filter((o) => (o.type === "teacher" || o.type === "commission") && !o.client_payment_id);
+  const unlinked = livePayouts.filter((o) => (o.type === "teacher" || o.type === "commission") && !o.client_payment_id && !o.from_classes);
   if (unlinked.length)
     items.push({
       tone: "warn",
@@ -105,6 +108,22 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   if (manager) {
     const { count } = await supabase.from("onboarding_forms").select("id", { count: "exact", head: true }).eq("status", "submitted");
     if (count) items.unshift({ tone: "warn", text: `${count} onboarding form${count > 1 ? "s are" : " is"} waiting for review.`, href: "/admin/onboarding" });
+    const [{ count: asks }, { count: disputed }, { data: permitRows }] = await Promise.all([
+      supabase.from("approvals").select("id", { count: "exact", head: true }).eq("status", "waiting"),
+      supabase.from("classes").select("id", { count: "exact", head: true }).eq("status", "disputed"),
+      supabase.from("teachers").select("id, name, permit_expires_on").neq("status", "inactive").lte("permit_expires_on", addDays(today, 60)).order("permit_expires_on", { ascending: false }),
+    ]);
+    const permits = ((permitRows ?? []) as Array<{ id: string; name: string; permit_expires_on: string }>).map((t) => ({ ...t, state: permitState(t.permit_expires_on, today)! }));
+    for (const p of permits)
+      items.unshift({
+        tone: p.state.tone === "bad" ? "bad" : "warn",
+        text: p.state.text === "Permit expired" ? `The teaching permit of ${p.name} expired on ${fmtDate(p.permit_expires_on)}. New matches are blocked.` : `${p.state.text}: ${p.name} (${fmtDate(p.permit_expires_on)}).`,
+        href: `/admin/teachers/${p.id}`,
+      });
+    const ask = renewalsToAsk(renewals(await loadEnrolments(supabase), await loadClasses(supabase)), today).length;
+    if (ask) items.unshift({ tone: "warn", text: `${ask} course${ask > 1 ? "s are" : " is"} ready for a renewal call.`, href: "/admin/renewals" });
+    if (disputed) items.unshift({ tone: "bad", text: `${disputed} class${disputed > 1 ? "es were" : " was"} disputed by a parent.`, href: "/admin/enrolments?classes=disputed" });
+    if (asks) items.unshift({ tone: "warn", text: `${asks} request${asks > 1 ? "s are" : " is"} waiting for ${me.role === "owner" ? "your" : "the owner's"} approval.`, href: "/admin/approvals" });
     const unmatchedCredits = unmatchedBankLines(bankLines, matches).filter((l) => l.amount > 0);
     if (unmatchedCredits.length)
       items.push({
@@ -146,9 +165,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           label="Commission still owed"
           value={t.commissionOwed}
           tone={t.commissionOwed < 0 ? "bad" : undefined}
-          note={`Due ${aed(t.commissionDue)} · paid ${aed(t.commissionPaid)}${t.unconfirmed > 0 ? ". Some payouts to confirm may belong here" : ""}`}
+          note={`Can be paid now ${aed(payable)} (matched to the bank). Due ${aed(t.commissionDue)}, paid ${aed(t.commissionPaid)}${t.unconfirmed > 0 ? ". Some payouts to confirm may belong here" : ""}`}
         />
-        <Kpi label="Academy share" value={t.academy} note={`${100 - ledger.settings.sales_pct}% after teacher pay`} />
+        <Kpi label="Seedrix share" value={t.academy} note="After teacher pay, commission, VAT and fees" />
         <Kpi label="Clients still owe" value={t.clientsOwe} note="Agreed fees not yet paid" href="/admin/students?filter=owes" />
         {t.unconfirmed > 0 ? (
           <Kpi label="Payouts to confirm" value={t.unconfirmed} tone="warn" note="Nobody has said who this was for" href="/admin/payouts?type=unconfirmed" />
@@ -255,8 +274,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 /** Sales dashboard: only their own follow-ups, new leads, students with balances and commission. */
 async function SalesDashboard({ denied }: { denied: boolean }) {
   const { supabase, me } = await requireStaff();
-  const [ledger, leads] = await Promise.all([loadLedger(supabase), loadLeads(supabase)]);
+  const [ledger, leads, courses, classes] = await Promise.all([loadLedger(supabase), loadLeads(supabase), loadEnrolments(supabase), loadClasses(supabase)]);
   const today = todayDubai();
+  const ask = renewalsToAsk(renewals(courses, classes), today).length;
   const followUps = leads
     .filter((l) => l.next_follow_up && l.next_follow_up <= today && l.stage !== "enrolled" && l.stage !== "lost")
     .sort((a, b) => (a.next_follow_up ?? "").localeCompare(b.next_follow_up ?? ""));
@@ -283,6 +303,13 @@ async function SalesDashboard({ denied }: { denied: boolean }) {
         </Link>
       </PageHeader>
       {denied ? <Notice tone="bad">That page is for the owner or an admin.</Notice> : null}
+      {ask ? (
+        <Link href="/admin/renewals" className="block">
+          <Notice tone="warn">
+            {ask} course{ask > 1 ? "s are" : " is"} ready for a renewal call. Open the list.
+          </Notice>
+        </Link>
+      ) : null}
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <Link href="/admin/leads?due=1" className="block">
           <div className="h-full rounded-[12px] border border-seedrix-darkest/10 bg-seedrix-white p-3">
@@ -293,7 +320,7 @@ async function SalesDashboard({ denied }: { denied: boolean }) {
         </Link>
         <Kpi label="Your students still owe" value={owing.reduce((a, x) => a + x.balance, 0)} note={`${owing.length} student(s)`} href="/admin/students?filter=owes" />
         <Kpi label="Paid in this month" value={monthIn} note="From your students" href="/admin/payments" />
-        <Kpi hero label="Commission still owed to you" value={Math.round((earned - paid) * 100) / 100} note={`Earned ${aed(earned)} · paid ${aed(paid)}`} href="/admin/payouts" />
+        <Kpi hero label="Commission still owed to you" value={Math.round((earned - paid) * 100) / 100} note={`Earned ${aed(earned)}, paid ${aed(paid)}. Can be paid now ${aed(commissionPayable(ledger.payments, ledger.payouts, ledger.matches, me.staff.id))}`} href="/admin/payouts" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

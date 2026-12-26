@@ -76,7 +76,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         {queue ? <input type="hidden" name="queue" value="unassigned" /> : null}
         <input name="q" defaultValue={sp.q} placeholder="Search name, phone, course" className={cn(inputCls, "min-w-0 flex-[2_1_200px]")} />
         {manager && !queue ? (
-          <select name="rep" defaultValue={sp.rep ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
+          <select name="rep" aria-label="Sales rep" defaultValue={sp.rep ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
             <option value="">All reps</option>
             <option value="none">Unassigned</option>
             {reps.map((s) => (
@@ -86,7 +86,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             ))}
           </select>
         ) : null}
-        <select name="stage" defaultValue={sp.stage ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
+        <select name="stage" aria-label="Stage" defaultValue={sp.stage ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
           <option value="">All stages</option>
           {LEAD_STAGES.map((s) => (
             <option key={s} value={s}>
@@ -94,7 +94,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             </option>
           ))}
         </select>
-        <select name="source" defaultValue={sp.source ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
+        <select name="source" aria-label="Source" defaultValue={sp.source ?? ""} className={cn(inputCls, "flex-[1_1_140px]")}>
           <option value="">All sources</option>
           {LEAD_SOURCES.map((s) => (
             <option key={s} value={s}>

@@ -44,6 +44,9 @@ export function ClientFields({ client, staff, canAssign }: { client?: Client; st
             ))}
           </select>
         </Field>
+        <Field label="Referred by" hint="Name of the client or person who sent them.">
+          <input className={inputCls} name="referred_by" maxLength={200} defaultValue={client?.referred_by ?? ""} />
+        </Field>
         {canAssign ? (
           <Field label="Sales rep">
             <select className={inputCls} name="rep_id" defaultValue={client?.rep_id ?? ""}>

@@ -37,17 +37,16 @@ export async function saveCompany(_: ActionState, fd: FormData): Promise<ActionS
   return updateSettings(parsed.data, "Company and invoice details saved.");
 }
 
-const splitSchema = z.object({
-  sales_pct: z.coerce.number().min(0, "0–100").max(100, "0–100"),
+const vatSchema = z.object({
   vat_enabled: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
   vat_rate: z.coerce.number().min(0).max(100).default(5),
 });
 
-export async function saveSplit(_: ActionState, fd: FormData): Promise<ActionState> {
+export async function saveVat(_: ActionState, fd: FormData): Promise<ActionState> {
   await requireOwner();
-  const parsed = splitSchema.safeParse(formObject(fd));
+  const parsed = vatSchema.safeParse(formObject(fd));
   if (!parsed.success) return zodErrors(parsed.error);
-  return updateSettings(parsed.data, "Saved. The split % applies to payments recorded from now on; VAT applies to invoices issued from now on (only when a TRN is set).");
+  return updateSettings(parsed.data, "Saved. VAT applies to invoices and payments from now on, and only when a TRN is set.");
 }
 
 export async function saveLeadRouting(_: ActionState, fd: FormData): Promise<ActionState> {
